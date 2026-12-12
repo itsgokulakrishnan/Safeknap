@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
@@ -14,6 +14,8 @@ type AuthCapabilities = {
 
 export function SignInForm({ capabilities }: { capabilities: AuthCapabilities }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackURL = getSafeCallbackURL(searchParams.get("next"));
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [phoneStep, setPhoneStep] = useState<"number" | "code">("number");
   const [name, setName] = useState("");
@@ -40,7 +42,7 @@ export function SignInForm({ capabilities }: { capabilities: AuthCapabilities })
           name,
           email,
           password,
-          callbackURL: "/account",
+          callbackURL,
         });
         if (result.error) setError(result.error.message ?? "We couldn't create your account.");
         else setMessage("Check your email for a verification link before signing in.");
@@ -48,7 +50,7 @@ export function SignInForm({ capabilities }: { capabilities: AuthCapabilities })
         const result = await authClient.signIn.email({
           email,
           password,
-          callbackURL: "/account",
+          callbackURL,
         });
         if (result.error) setError(result.error.message ?? "We couldn't sign you in.");
         else router.replace("/account");
@@ -66,7 +68,7 @@ export function SignInForm({ capabilities }: { capabilities: AuthCapabilities })
     try {
       const result = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/account",
+        callbackURL,
       });
       if (result.error) {
         setError(result.error.message ?? "Google sign-in could not be started.");
@@ -125,7 +127,7 @@ export function SignInForm({ capabilities }: { capabilities: AuthCapabilities })
       if (result.error) {
         setError(result.error.message ?? "That code could not be verified.");
       } else {
-        router.replace("/account");
+        router.replace(callbackURL);
       }
     } catch {
       setError("The mobile sign-in service could not complete that request.");
@@ -136,7 +138,7 @@ export function SignInForm({ capabilities }: { capabilities: AuthCapabilities })
 
   return (
     <section className="auth-card" aria-labelledby="auth-heading">
-      <p className="eyebrow">OORA ACCOUNT</p>
+      <p className="eyebrow">SAFEKNAP ACCOUNT</p>
       <h2 id="auth-heading">{mode === "signin" ? "Welcome back." : "Create your account."}</h2>
 
       {!capabilities.ready && (
@@ -292,4 +294,16 @@ export function SignInForm({ capabilities }: { capabilities: AuthCapabilities })
       </p>
     </section>
   );
+}
+
+function getSafeCallbackURL(next: string | null) {
+  if (!next?.startsWith("/") || next.startsWith("//") || next.includes("\\")) {
+    return "/account";
+  }
+
+  const origin = "https://safeknap.invalid";
+  const destination = new URL(next, origin);
+  if (destination.origin !== origin) return "/account";
+
+  return `${destination.pathname}${destination.search}${destination.hash}`;
 }

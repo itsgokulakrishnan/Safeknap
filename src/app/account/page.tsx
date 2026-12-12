@@ -7,10 +7,16 @@ import { desc, eq } from "drizzle-orm";
 import { Suspense } from "react";
 import { ArrowRight } from "lucide-react";
 import { SignOutButton } from "@/app/account/sign-out-button";
+import { FavouriteButton } from "@/components/favourite-button";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getDatabase, isDatabaseConfigured } from "@/db";
-import { bookingEnquiries, properties } from "@/db/schema";
+import {
+  bookingEnquiries,
+  favourites,
+  properties,
+  propertyLocations,
+} from "@/db/schema";
 import { getAuth, getAuthCapabilities } from "@/lib/auth";
 
 type EnquiryStatus = (typeof bookingEnquiries.$inferSelect)["status"];
@@ -76,25 +82,44 @@ async function AccountContent() {
   const session = await getAuth().api.getSession({ headers: await headers() });
   if (!session) redirect("/login?next=%2Faccount");
 
-  const enquiries = await getDatabase()
-    .select({
-      id: bookingEnquiries.id,
-      reference: bookingEnquiries.reference,
-      status: bookingEnquiries.status,
-      moveInDate: bookingEnquiries.moveInDate,
-      createdAt: bookingEnquiries.createdAt,
-      statusUpdatedAt: bookingEnquiries.statusUpdatedAt,
-      ownerResponse: bookingEnquiries.ownerResponse,
-      requestedRoomName: bookingEnquiries.requestedRoomName,
-      requestedMonthlyRentPaise: bookingEnquiries.requestedMonthlyRentPaise,
-      propertyName: properties.name,
-      propertySlug: properties.slug,
-    })
-    .from(bookingEnquiries)
-    .innerJoin(properties, eq(properties.id, bookingEnquiries.propertyId))
-    .where(eq(bookingEnquiries.userId, session.user.id))
-    .orderBy(desc(bookingEnquiries.createdAt))
-    .limit(50);
+  const database = getDatabase();
+  const [enquiries, savedProperties] = await Promise.all([
+    database
+      .select({
+        id: bookingEnquiries.id,
+        reference: bookingEnquiries.reference,
+        status: bookingEnquiries.status,
+        moveInDate: bookingEnquiries.moveInDate,
+        createdAt: bookingEnquiries.createdAt,
+        statusUpdatedAt: bookingEnquiries.statusUpdatedAt,
+        ownerResponse: bookingEnquiries.ownerResponse,
+        requestedRoomName: bookingEnquiries.requestedRoomName,
+        requestedMonthlyRentPaise: bookingEnquiries.requestedMonthlyRentPaise,
+        propertyName: properties.name,
+        propertySlug: properties.slug,
+      })
+      .from(bookingEnquiries)
+      .innerJoin(properties, eq(properties.id, bookingEnquiries.propertyId))
+      .where(eq(bookingEnquiries.userId, session.user.id))
+      .orderBy(desc(bookingEnquiries.createdAt))
+      .limit(50),
+    database
+      .select({
+        propertyId: favourites.propertyId,
+        propertySlug: properties.slug,
+        propertyName: properties.name,
+        propertyStatus: properties.status,
+        locality: propertyLocations.locality,
+        city: propertyLocations.city,
+        savedAt: favourites.createdAt,
+      })
+      .from(favourites)
+      .innerJoin(properties, eq(properties.id, favourites.propertyId))
+      .innerJoin(propertyLocations, eq(propertyLocations.propertyId, properties.id))
+      .where(eq(favourites.userId, session.user.id))
+      .orderBy(desc(favourites.createdAt))
+      .limit(50),
+  ]);
 
   return (
     <div className="account-content">
@@ -106,6 +131,61 @@ async function AccountContent() {
         </div>
         <SignOutButton />
       </div>
+      <section className="account-section">
+        <div className="account-section-heading">
+          <div>
+            <p className="eyebrow">YOUR SHORTLIST</p>
+            <h2>Saved PGs</h2>
+          </div>
+          <Link className="text-link" href="/pgs">
+            Find another home <ArrowRight size={16} />
+          </Link>
+        </div>
+        {savedProperties.length === 0 ? (
+          <div className="account-empty-state">
+            <p className="eyebrow">KEEP YOUR OPTIONS CLOSE</p>
+            <h3>No saved PGs yet.</h3>
+            <p>
+              Save a published home from its listing or details page, and it
+              will be waiting here when you return.
+            </p>
+            <Link href="/pgs?city=Bengaluru">
+              Explore Bengaluru <ArrowRight size={15} />
+            </Link>
+          </div>
+        ) : (
+          <div className="saved-properties-list">
+            {savedProperties.map((saved) => (
+              <article className="saved-property-card" key={saved.propertyId}>
+                <div>
+                  <p className="eyebrow">SAVED {formatDate(saved.savedAt)}</p>
+                  <h3>{saved.propertyName}</h3>
+                  <p>{saved.locality}, {saved.city}</p>
+                </div>
+                <div className="saved-property-actions">
+                  {saved.propertyStatus === "published" ? (
+                    <Link href={`/pgs/${saved.propertySlug}`}>
+                      View PG <ArrowRight size={14} />
+                    </Link>
+                  ) : (
+                    <span className="saved-property-unavailable">
+                      This listing is no longer published
+                    </span>
+                  )}
+                  <FavouriteButton
+                    propertyId={saved.propertyId}
+                    propertySlug={saved.propertySlug}
+                    isFavourite
+                    authReady
+                    isAuthenticated
+                    variant="remove"
+                  />
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
       <section className="account-section">
         <div className="account-section-heading">
           <div>

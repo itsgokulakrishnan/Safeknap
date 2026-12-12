@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
+import { FavouriteButton } from "@/components/favourite-button";
 import { formatRupees } from "@/lib/format";
 import type { ListingFilters } from "@/lib/listing-filters";
 import type { searchPublishedProperties } from "@/lib/properties";
@@ -24,7 +25,17 @@ const occupancyLabels: Record<
   four_sharing: "4 sharing",
 };
 
-export function PropertyCard({ property }: { property: PropertyCardData }) {
+export function PropertyCard({
+  property,
+  favouriteState,
+}: {
+  property: PropertyCardData;
+  favouriteState: {
+    authReady: boolean;
+    isAuthenticated: boolean;
+    isFavourite: boolean;
+  };
+}) {
   return (
     <article className="property-card">
       <Link
@@ -99,6 +110,16 @@ export function PropertyCard({ property }: { property: PropertyCardData }) {
         <Link className="property-card-cta" href={`/pgs/${property.slug}`}>
           View rooms <ArrowRight size={16} />
         </Link>
+        {!property.isDemo && (
+          <FavouriteButton
+            propertyId={property.id}
+            propertySlug={property.slug}
+            isFavourite={favouriteState.isFavourite}
+            authReady={favouriteState.authReady}
+            isAuthenticated={favouriteState.isAuthenticated}
+            variant="card"
+          />
+        )}
         <span className="property-card-disclosure">
           Enquiry is not a confirmed booking
         </span>

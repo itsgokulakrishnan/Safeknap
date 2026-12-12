@@ -51,7 +51,7 @@ secrets in environment configuration; never commit `.env.local`.
 - `/pgs/[slug]` — property details and room options.
 - `/booking/[slug]` — non-binding enquiry request; it never confirms a stay.
 - `/login` and `/account` — provider-configured authentication and linked
-  customer enquiries.
+  customer enquiries and saved PGs.
 - `/about`, `/contact`, `/privacy` and `/terms` — company information,
   contact availability and draft legal disclosures.
 
@@ -62,7 +62,7 @@ secrets in environment configuration; never commit `.env.local`.
 - Connect owner enquiry notifications; requests are stored, but owners are not
   notified automatically in this release.
 - Add verified property inventory and an owner-side publishing workflow.
-- Implement customer favourites/profile editing and booking lifecycle actions.
+- Implement profile editing and booking lifecycle actions.
 - Have privacy and terms reviewed by qualified Indian counsel and complete
   the operating entity, retention and grievance details.
 - Test database migrations against a disposable PostgreSQL database, then

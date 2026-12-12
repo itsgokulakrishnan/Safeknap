@@ -14,11 +14,13 @@ import {
   Wifi,
 } from "lucide-react";
 import { PropertyCard } from "@/components/property-card";
+import { FavouriteButton } from "@/components/favourite-button";
 import { DemoListingNotice } from "@/components/demo-listing-notice";
 import { PropertyGallery } from "@/components/property-gallery";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { formatRupees } from "@/lib/format";
+import { getFavouriteState } from "@/lib/favourites";
 import { getPublishedPropertyBySlug, searchPublishedProperties } from "@/lib/properties";
 
 export const metadata: Metadata = {
@@ -91,6 +93,11 @@ async function PropertyContent({
   const similarProperties = similarResult.items
     .filter((item) => item.id !== property.id)
     .slice(0, 3);
+  const favouriteState = await getFavouriteState(
+    [property, ...similarProperties]
+      .filter((item) => !item.isDemo)
+      .map((item) => item.id),
+  );
   const fullAddress = [
     property.addressLine1,
     property.addressLine2,
@@ -271,6 +278,16 @@ async function PropertyContent({
           <Link className="primary-button" href={`/booking/${property.slug}`}>
             {property.isDemo ? "Preview enquiry steps" : "Send booking request"} <ArrowRight size={17} />
           </Link>
+          {!property.isDemo && (
+            <FavouriteButton
+              propertyId={property.id}
+              propertySlug={property.slug}
+              isFavourite={favouriteState.favouriteIds.has(property.id)}
+              authReady={favouriteState.authReady}
+              isAuthenticated={favouriteState.isAuthenticated}
+              variant="detail"
+            />
+          )}
           <span className="request-disclaimer">
             {property.isDemo
               ? "Demo preview only. No contact or request is sent."
@@ -321,7 +338,15 @@ async function PropertyContent({
           </div>
           <div className="property-grid">
             {similarProperties.map((similar) => (
-              <PropertyCard key={similar.id} property={similar} />
+              <PropertyCard
+                key={similar.id}
+                property={similar}
+                favouriteState={{
+                  authReady: favouriteState.authReady,
+                  isAuthenticated: favouriteState.isAuthenticated,
+                  isFavourite: favouriteState.favouriteIds.has(similar.id),
+                }}
+              />
             ))}
           </div>
         </section>

@@ -10,6 +10,7 @@ import { connection } from "next/server";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { PropertyCard } from "@/components/property-card";
+import { getFavouriteState } from "@/lib/favourites";
 import { PgSearchForm } from "@/components/pg-search-form";
 import { DemoListingNotice } from "@/components/demo-listing-notice";
 import type { ListingFilters } from "@/lib/listing-filters";
@@ -423,6 +424,11 @@ async function HomeListings() {
     );
   }
 
+  const visibleItems = items.slice(0, 3);
+  const favouriteState = await getFavouriteState(
+    visibleItems.filter((property) => !property.isDemo).map((property) => property.id),
+  );
+
   return (
     <>
       <div className="section-heading">
@@ -442,8 +448,16 @@ async function HomeListings() {
       </div>
       {isDemo && <DemoListingNotice />}
       <div className="property-grid home-property-grid">
-        {items.slice(0, 3).map((property) => (
-          <PropertyCard key={property.id} property={property} />
+        {visibleItems.map((property) => (
+          <PropertyCard
+            key={property.id}
+            property={property}
+            favouriteState={{
+              authReady: favouriteState.authReady,
+              isAuthenticated: favouriteState.isAuthenticated,
+              isFavourite: favouriteState.favouriteIds.has(property.id),
+            }}
+          />
         ))}
       </div>
     </>

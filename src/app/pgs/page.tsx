@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Search } from "lucide-react";
 import { PropertyCard } from "@/components/property-card";
 import { PgSearchForm } from "@/components/pg-search-form";
 import { DemoListingNotice } from "@/components/demo-listing-notice";
+import { getFavouriteState } from "@/lib/favourites";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import {
@@ -252,6 +253,11 @@ async function SearchExperience({
 
 async function PropertyResults({ filters }: { filters: ListingFilters }) {
   const results = await searchPublishedProperties(filters);
+  const favouriteState = await getFavouriteState(
+    results.items
+      .filter((property) => !property.isDemo)
+      .map((property) => property.id),
+  );
   const firstResult = results.total === 0 ? 0 : (filters.page - 1) * results.pageSize + 1;
   const lastResult = Math.min(filters.page * results.pageSize, results.total);
   const activeFilters = getActiveFilterLabels(filters);
@@ -304,7 +310,15 @@ async function PropertyResults({ filters }: { filters: ListingFilters }) {
       {results.items.length > 0 ? (
         <div className="property-grid">
           {results.items.map((property) => (
-            <PropertyCard key={property.id} property={property} />
+            <PropertyCard
+              key={property.id}
+              property={property}
+              favouriteState={{
+                authReady: favouriteState.authReady,
+                isAuthenticated: favouriteState.isAuthenticated,
+                isFavourite: favouriteState.favouriteIds.has(property.id),
+              }}
+            />
           ))}
         </div>
       ) : (

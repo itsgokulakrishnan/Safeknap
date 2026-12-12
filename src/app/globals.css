@@ -6743,3 +6743,128 @@ textarea {
     text-align: left;
   }
 }
+
+.favourite-action-form {
+  margin: 0;
+}
+
+.favourite-action {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #dfe5ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #475467;
+  font-size: 10px;
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.favourite-action:hover {
+  border-color: #e6a8b2;
+  background: #fff7f8;
+  color: #b54759;
+}
+
+.favourite-action-card {
+  width: 100%;
+}
+
+.favourite-action-detail {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+}
+
+.favourite-action-remove {
+  min-height: 34px;
+  padding: 0 11px;
+  border-color: #eadde0;
+  color: #9c3d4b;
+}
+
+.favourite-action.is-saved {
+  border-color: #f0cbd1;
+  background: #fff7f8;
+  color: #b54759;
+}
+
+.home-property-grid .favourite-action-form,
+.similar-properties .favourite-action-form {
+  grid-column: 1 / -1;
+}
+
+.saved-properties-list {
+  border-top: 1px solid #e2e7f0;
+}
+
+.saved-property-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 4px;
+  border-bottom: 1px solid #e2e7f0;
+}
+
+.saved-property-card .eyebrow {
+  color: #667085;
+}
+
+.saved-property-card h3 {
+  margin: 7px 0 5px;
+  color: var(--forest-deep);
+  font-family: var(--sans);
+  font-size: 19px;
+  font-weight: 550;
+}
+
+.saved-property-card p:not(.eyebrow) {
+  margin: 0;
+  color: #667085;
+  font-size: 11px;
+}
+
+.saved-property-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+
+.saved-property-actions > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--forest);
+  font-size: 10px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.saved-property-unavailable {
+  color: #7b8498;
+  font-size: 10px;
+}
+
+@media (max-width: 640px) {
+  .saved-property-card {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .saved-property-actions {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+}
