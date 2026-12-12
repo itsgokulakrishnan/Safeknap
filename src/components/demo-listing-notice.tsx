@@ -3,10 +3,8 @@ export function DemoListingNotice() {
     <aside className="demo-listing-notice" role="note">
       <strong>SAMPLE LISTINGS · NOT REAL PROPERTIES</strong>
       <p>
-        These fictional Bengaluru examples are for preview only. Prices,
-        addresses, rules, amenities and photos are illustrative; availability
-        is not verified, no real contacts are provided, and enquiries are
-        disabled.
+        Fictional preview only. Prices, photos and amenities are illustrative.
+        No real contacts or verified availability; enquiries are disabled.
       </p>
     </aside>
   );

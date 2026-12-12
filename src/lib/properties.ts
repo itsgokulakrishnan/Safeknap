@@ -8,6 +8,7 @@ import {
   exists,
   gte,
   ilike,
+  inArray,
   lte,
   ne,
   or,
@@ -226,8 +227,31 @@ export async function searchPublishedProperties(filters: ListingFilters) {
   const total = totalRow[0]?.total ?? 0;
   if (total === 0) return searchDemoProperties(filters);
 
+  const amenityRows =
+    items.length > 0
+      ? await db
+          .select({
+            propertyId: propertyAmenities.propertyId,
+            name: amenities.name,
+          })
+          .from(propertyAmenities)
+          .innerJoin(amenities, eq(amenities.id, propertyAmenities.amenityId))
+          .where(inArray(propertyAmenities.propertyId, items.map((item) => item.id)))
+          .orderBy(asc(amenities.name))
+      : [];
+  const amenitiesByProperty = new Map<string, string[]>();
+  for (const row of amenityRows) {
+    const amenityNames = amenitiesByProperty.get(row.propertyId) ?? [];
+    amenityNames.push(row.name);
+    amenitiesByProperty.set(row.propertyId, amenityNames);
+  }
+
   return {
-    items: items.map((item) => ({ ...item, isDemo: false as const })),
+    items: items.map((item) => ({
+      ...item,
+      amenities: amenitiesByProperty.get(item.id) ?? [],
+      isDemo: false as const,
+    })),
     total,
     page: filters.page,
     pageSize,

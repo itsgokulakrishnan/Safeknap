@@ -91,6 +91,18 @@ export function PropertyCard({
                   : "Food not included"}
             </span>
           </div>
+          {property.amenities.length > 0 && (
+            <ul className="property-card-amenities" aria-label="Property amenities">
+              {property.amenities.slice(0, 2).map((amenity, index) => (
+                <li key={`${amenity}-${index}`}>{amenity}</li>
+              ))}
+              {property.amenities.length > 2 && (
+                <li className="property-card-more-amenities">
+                  +{property.amenities.length - 2} more
+                </li>
+              )}
+            </ul>
+          )}
         </div>
       </Link>
       <div className="property-card-side">
