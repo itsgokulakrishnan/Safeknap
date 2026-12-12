@@ -27,20 +27,27 @@ const occupancyLabels: Record<
 
 export function PropertyCard({
   property,
+  stayDates,
   favouriteState,
 }: {
   property: PropertyCardData;
+  stayDates?: {
+    moveInDate?: string;
+    expectedMoveOutDate?: string;
+  };
   favouriteState: {
     authReady: boolean;
     isAuthenticated: boolean;
     isFavourite: boolean;
   };
 }) {
+  const propertyHref = getPropertyHref(property.slug, stayDates);
+
   return (
     <article className="property-card">
       <Link
         className="property-card-link"
-        href={`/pgs/${property.slug}`}
+        href={propertyHref}
         aria-label={`View ${property.name} in ${property.locality}`}
       >
         <div
@@ -119,7 +126,7 @@ export function PropertyCard({
               ? "Availability recently verified"
               : "Ask the property to confirm"}
         </p>
-        <Link className="property-card-cta" href={`/pgs/${property.slug}`}>
+        <Link className="property-card-cta" href={propertyHref}>
           View rooms <ArrowRight size={16} />
         </Link>
         {!property.isDemo && (
@@ -132,10 +139,20 @@ export function PropertyCard({
             variant="card"
           />
         )}
-        <span className="property-card-disclosure">
-          Enquiry is not a confirmed booking
-        </span>
       </div>
     </article>
   );
+}
+
+function getPropertyHref(
+  slug: string,
+  stayDates?: { moveInDate?: string; expectedMoveOutDate?: string },
+) {
+  const params = new URLSearchParams();
+  if (stayDates?.moveInDate) params.set("moveInDate", stayDates.moveInDate);
+  if (stayDates?.expectedMoveOutDate) {
+    params.set("expectedMoveOutDate", stayDates.expectedMoveOutDate);
+  }
+  const query = params.toString();
+  return `/pgs/${slug}${query ? `?${query}` : ""}`;
 }

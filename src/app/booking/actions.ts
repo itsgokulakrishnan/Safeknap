@@ -13,27 +13,51 @@ import {
 } from "@/db/schema";
 import { getAuth, getAuthCapabilities } from "@/lib/auth";
 
-const enquirySchema = z.object({
-  propertySlug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  roomCategoryId: z.string().uuid(),
-  customerName: z.string().trim().min(2).max(100),
-  customerEmail: z.email().max(254).transform((email) => email.toLowerCase()),
-  customerPhone: z
-    .string()
-    .trim()
-    .regex(/^[+\d\s().-]{10,20}$/)
-    .transform((phone) => phone.replace(/\D/g, ""))
-    .refine((digits) => digits.length === 10 || (digits.length === 12 && digits.startsWith("91")), {
-      message: "Enter a valid Indian mobile number.",
-    })
-    .transform((digits) => (digits.length === 10 ? `+91${digits}` : `+${digits}`)),
-  message: z.string().trim().max(1000).optional(),
-  moveInDate: z.iso.date().refine(
-    (date) => date >= new Date().toISOString().slice(0, 10),
-    { message: "Move-in date must be today or later." },
-  ),
-  stayMonths: z.coerce.number().int().min(1).max(36),
-});
+const enquirySchema = z
+  .object({
+    propertySlug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    roomCategoryId: z.string().uuid(),
+    customerName: z.string().trim().min(2).max(100),
+    customerEmail: z.email().max(254).transform((email) => email.toLowerCase()),
+    customerPhone: z
+      .string()
+      .trim()
+      .regex(/^[+\d\s().-]{10,20}$/)
+      .transform((phone) => phone.replace(/\D/g, ""))
+      .refine((digits) => digits.length === 10 || (digits.length === 12 && digits.startsWith("91")), {
+        message: "Enter a valid Indian mobile number.",
+      })
+      .transform((digits) => (digits.length === 10 ? `+91${digits}` : `+${digits}`)),
+    message: z.string().trim().max(1000).optional(),
+    moveInDate: z.iso.date().refine(
+      (date) => date >= new Date().toISOString().slice(0, 10),
+      { message: "Move-in date must be today or later." },
+    ),
+    expectedMoveOutDate: z.iso.date(),
+  })
+  .refine(
+    ({ moveInDate, expectedMoveOutDate }) =>
+      expectedMoveOutDate > moveInDate,
+    {
+      message: "Move-out date must be after your move-in date.",
+      path: ["expectedMoveOutDate"],
+    },
+  )
+  .transform((data) => ({
+    ...data,
+    stayMonths: calculateStayMonths(data.moveInDate, data.expectedMoveOutDate),
+  }))
+  .refine((data) => data.stayMonths <= 36, {
+    message: "Choose a stay of 36 months or less.",
+    path: ["expectedMoveOutDate"],
+  });
+
+function calculateStayMonths(moveInDate: string, moveOutDate: string) {
+  const [startYear, startMonth, startDay] = moveInDate.split("-").map(Number);
+  const [endYear, endMonth, endDay] = moveOutDate.split("-").map(Number);
+  const months = (endYear - startYear) * 12 + endMonth - startMonth;
+  return Math.max(1, months + (endDay > startDay ? 1 : 0));
+}
 
 export type EnquiryFormState = {
   status: "idle" | "error" | "success";
@@ -93,7 +117,7 @@ export async function submitBookingEnquiry(
     customerPhone: formData.get("customerPhone"),
     message: formData.get("message") || undefined,
     moveInDate: formData.get("moveInDate"),
-    stayMonths: formData.get("stayMonths"),
+    expectedMoveOutDate: formData.get("expectedMoveOutDate"),
   });
 
   if (!parsed.success) {
@@ -194,6 +218,7 @@ export async function submitBookingEnquiry(
     customerPhone: parsed.data.customerPhone,
     message: parsed.data.message || null,
     moveInDate: parsed.data.moveInDate,
+    expectedMoveOutDate: parsed.data.expectedMoveOutDate,
     stayMonths: parsed.data.stayMonths,
     requestedRoomName: room.name,
     requestedMonthlyRentPaise: room.monthlyRentPaise,

@@ -11,7 +11,6 @@ import {
   inArray,
   lte,
   ne,
-  or,
   sql,
   type SQL,
 } from "drizzle-orm";
@@ -71,15 +70,11 @@ function roomFilterConditions(filters: ListingFilters): SQL[] {
 
   if (filters.moveInDate) {
     const verifiedAfter = new Date(Date.now() - availabilityFreshnessMs);
-    const availableByMoveIn = or(
-      sql`${roomCategories.availableFrom} is null`,
-      lte(roomCategories.availableFrom, filters.moveInDate),
-    );
     conditions.push(
       eq(roomCategories.availability, "verified_available"),
       gte(roomCategories.availabilityVerifiedAt, verifiedAfter),
+      lte(roomCategories.availableFrom, filters.moveInDate),
     );
-    if (availableByMoveIn) conditions.push(availableByMoveIn);
   }
 
   return conditions;
@@ -186,6 +181,7 @@ export async function searchPublishedProperties(filters: ListingFilters) {
         summary: properties.shortDescription,
         genderPreference: properties.genderPreference,
         foodPlan: properties.foodPlan,
+        featuredRank: properties.featuredRank,
         city: cities.name,
         locality: localities.name,
         minRentPaise: matchedCategories.minRentPaise,

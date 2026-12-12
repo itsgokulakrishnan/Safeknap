@@ -22,11 +22,15 @@ export function EnquiryForm({
   propertyName,
   roomOptions,
   defaultRoomCategoryId,
+  defaultMoveInDate,
+  defaultExpectedMoveOutDate,
 }: {
   propertySlug: string;
   propertyName: string;
   roomOptions: RoomOption[];
   defaultRoomCategoryId: string;
+  defaultMoveInDate: string;
+  defaultExpectedMoveOutDate: string;
 }) {
   const [state, formAction, pending] = useActionState(
     submitBookingEnquiry,
@@ -109,25 +113,34 @@ export function EnquiryForm({
         </label>
         <label>
           <span>Move-in date</span>
-          <input name="moveInDate" type="date" min={new Date().toISOString().slice(0, 10)} required />
+          <input
+            name="moveInDate"
+            type="date"
+            defaultValue={defaultMoveInDate}
+            required
+          />
           {state.fieldErrors?.moveInDate?.[0] && (
             <small>{state.fieldErrors.moveInDate[0]}</small>
           )}
         </label>
         <label>
-          <span>Expected stay</span>
-          <select name="stayMonths" defaultValue="6" required>
-            <option value="1">1 month</option>
-            <option value="3">3 months</option>
-            <option value="6">6 months</option>
-            <option value="9">9 months</option>
-            <option value="12">12 months</option>
-            <option value="18">18 months</option>
-            <option value="24">24 months</option>
-            <option value="36">36 months</option>
-          </select>
+          <span>Expected move-out date</span>
+          <input
+            name="expectedMoveOutDate"
+            type="date"
+            min={defaultMoveInDate || undefined}
+            defaultValue={defaultExpectedMoveOutDate}
+            required
+          />
+          {state.fieldErrors?.expectedMoveOutDate?.[0] && (
+            <small>{state.fieldErrors.expectedMoveOutDate[0]}</small>
+          )}
         </label>
       </div>
+      <p className="enquiry-duration-note">
+        Your stay length is based on these dates. The property will confirm the
+        available dates and final terms.
+      </p>
       <label>
         <span>Anything the property should know? <small>Optional</small></span>
         <textarea name="message" rows={3} maxLength={1000} placeholder="Share a question or a helpful detail." />

@@ -90,6 +90,7 @@ async function AccountContent() {
         reference: bookingEnquiries.reference,
         status: bookingEnquiries.status,
         moveInDate: bookingEnquiries.moveInDate,
+        expectedMoveOutDate: bookingEnquiries.expectedMoveOutDate,
         createdAt: bookingEnquiries.createdAt,
         statusUpdatedAt: bookingEnquiries.statusUpdatedAt,
         ownerResponse: bookingEnquiries.ownerResponse,
@@ -213,7 +214,12 @@ async function AccountContent() {
                 <div>
                   <p className="eyebrow">REFERENCE {enquiry.reference}</p>
                   <h3>{enquiry.propertyName}</h3>
-                  <p>{enquiry.requestedRoomName ?? "Room option"} · Move-in {enquiry.moveInDate}</p>
+                  <p>
+                    {enquiry.requestedRoomName ?? "Room option"} · Move-in{" "}
+                    {enquiry.moveInDate}
+                    {enquiry.expectedMoveOutDate &&
+                      ` · Move-out ${enquiry.expectedMoveOutDate}`}
+                  </p>
                 </div>
                 <div className="enquiry-history-status">
                   <span className={`enquiry-status enquiry-status-${enquiry.status}`}>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { EnquiryForm } from "@/app/booking/enquiry-form";
@@ -8,6 +9,10 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getPublishedPropertyBySlug } from "@/lib/properties";
 import { formatRupees } from "@/lib/format";
+import {
+  parseListingFilters,
+  type ListingSearchParams,
+} from "@/lib/listing-filters";
 
 export const metadata: Metadata = {
   title: "Send a PG booking request | Safeknap",
@@ -17,7 +22,7 @@ export const metadata: Metadata = {
 
 type BookingSearchParams = {
   roomCategory?: string | string[];
-};
+} & ListingSearchParams;
 
 export default function BookingPage(
   props: PageProps<"/booking/[slug]"> & {
@@ -44,9 +49,25 @@ async function BookingContent({
   params: Promise<{ slug: string }>;
   searchParams: Promise<BookingSearchParams>;
 }) {
+  await connection();
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const property = await getPublishedPropertyBySlug(slug);
   if (!property) notFound();
+  const parsedStaySearch = parseListingFilters({
+    ...query,
+    city: property.city,
+  });
+  const stayDates = parsedStaySearch.success
+    ? {
+        moveInDate: parsedStaySearch.data.moveInDate ?? "",
+        expectedMoveOutDate:
+          parsedStaySearch.data.expectedMoveOutDate ?? "",
+      }
+    : { moveInDate: "", expectedMoveOutDate: "" };
+  const propertyHref = buildStayHref(
+    `/pgs/${property.slug}`,
+    stayDates,
+  );
 
   if (property.rooms.length === 0) {
     return (
@@ -74,7 +95,7 @@ async function BookingContent({
   return (
     <>
       <div className="booking-breadcrumb">
-        <Link href={`/pgs/${property.slug}`}><ArrowLeft size={15} /> Property details</Link>
+        <Link href={propertyHref}><ArrowLeft size={15} /> Property details</Link>
         <span>{property.locality}, {property.city}</span>
       </div>
       <ol className="booking-progress" aria-label="Enquiry progress">
@@ -141,12 +162,27 @@ async function BookingContent({
                 monthlyRentPaise: room.monthlyRentPaise,
               }))}
               defaultRoomCategoryId={defaultRoomCategoryId}
+              defaultMoveInDate={stayDates.moveInDate}
+              defaultExpectedMoveOutDate={stayDates.expectedMoveOutDate}
             />
           )}
         </section>
       </div>
     </>
   );
+}
+
+function buildStayHref(
+  path: string,
+  stayDates: { moveInDate: string; expectedMoveOutDate: string },
+) {
+  const params = new URLSearchParams();
+  if (stayDates.moveInDate) params.set("moveInDate", stayDates.moveInDate);
+  if (stayDates.expectedMoveOutDate) {
+    params.set("expectedMoveOutDate", stayDates.expectedMoveOutDate);
+  }
+  const query = params.toString();
+  return `${path}${query ? `?${query}` : ""}`;
 }
 
 function BookingLoading() {

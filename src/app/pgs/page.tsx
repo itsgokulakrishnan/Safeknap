@@ -20,13 +20,16 @@ import { searchPublishedProperties } from "@/lib/properties";
 export const metadata: Metadata = {
   title: "Explore PGs in Bengaluru and across India | Safeknap",
   description:
-    "Search published PG accommodations by city, rent, occupancy, amenities and move-in date.",
+    "Search published PG accommodations by city, rent, room sharing, amenities and your planned stay dates.",
 };
 
 const amenityOptions = [
   { slug: "wifi", label: "Wi-Fi" },
   { slug: "laundry", label: "Laundry" },
   { slug: "parking", label: "Parking" },
+  { slug: "security", label: "Entry security" },
+  { slug: "study_area", label: "Study area" },
+  { slug: "power_backup", label: "Power backup" },
 ];
 
 export default function ExplorePage(props: PageProps<"/pgs">) {
@@ -81,6 +84,7 @@ async function SearchExperience({
         city={filters?.city ?? firstParam(rawParams.city) ?? "Bengaluru"}
         locality={filters?.locality ?? firstParam(rawParams.locality) ?? ""}
         moveInDate={filters?.moveInDate ?? ""}
+        expectedMoveOutDate={filters?.expectedMoveOutDate ?? ""}
         occupancy={filters?.occupancy ?? ""}
       />
     </section>
@@ -95,7 +99,7 @@ async function SearchExperience({
             <Search size={18} aria-hidden="true" />
           </div>
           <p className="filter-panel-context">
-            Location, move-in date and room sharing are set in the search bar above.
+            Location, stay dates and room sharing are set in the search bar above.
           </p>
           <form id="listing-filter-form" action="/pgs" method="get" className="filter-form">
             <input
@@ -112,6 +116,11 @@ async function SearchExperience({
               type="hidden"
               name="moveInDate"
               value={filters?.moveInDate ?? ""}
+            />
+            <input
+              type="hidden"
+              name="expectedMoveOutDate"
+              value={filters?.expectedMoveOutDate ?? ""}
             />
             <input
               type="hidden"
@@ -145,11 +154,11 @@ async function SearchExperience({
               </label>
             </div>
             <label>
-              <span>PG preference</span>
+              <span>Accommodation preference</span>
               <select name="gender" defaultValue={filters?.gender ?? ""}>
-                <option value="">Any preference</option>
-                <option value="men_only">Men</option>
-                <option value="women_only">Women</option>
+                <option value="">Any accommodation</option>
+                <option value="men_only">Men-only PG</option>
+                <option value="women_only">Women-only PG</option>
                 <option value="co_living">Co-living</option>
               </select>
             </label>
@@ -234,8 +243,9 @@ async function SearchExperience({
               </div>
             </details>
             <p className="availability-disclosure">
-              Move-in matches only include availability confirmed by a property
-              within the last 7 days. Sample rooms are never treated as available.
+              Move-in matches require a property availability update from the
+              last 7 days. Your selected end date is a request, not a guarantee
+              of availability for the full stay.
             </p>
             <div className="filter-actions">
               <button type="submit" className="primary-button">Apply filters</button>
@@ -352,6 +362,10 @@ async function PropertyResults({ filters }: { filters: ListingFilters }) {
             <PropertyCard
               key={property.id}
               property={property}
+              stayDates={{
+                moveInDate: filters.moveInDate,
+                expectedMoveOutDate: filters.expectedMoveOutDate,
+              }}
               favouriteState={{
                 authReady: favouriteState.authReady,
                 isAuthenticated: favouriteState.isAuthenticated,
@@ -371,7 +385,7 @@ async function PropertyResults({ filters }: { filters: ListingFilters }) {
           <p>
             {results.isDemo
               ? filters.moveInDate
-                ? "Sample rooms have no verified move-in dates, so they are excluded when you choose a date. Clear the date to browse the examples."
+                ? "Sample rooms have no verified availability, so they are excluded when you choose stay dates. Clear the dates to browse the examples."
                 : "Try another area or widen your room and rent filters. The sample catalogue only includes Bengaluru."
               : "Try a nearby area or widen your rent and room preferences. Only published property listings appear here."}
           </p>
@@ -417,6 +431,9 @@ function paginationHref(filters: ListingFilters, page: number) {
   if (filters.food) params.set("food", filters.food);
   if (filters.furnishing) params.set("furnishing", filters.furnishing);
   if (filters.moveInDate) params.set("moveInDate", filters.moveInDate);
+  if (filters.expectedMoveOutDate) {
+    params.set("expectedMoveOutDate", filters.expectedMoveOutDate);
+  }
   for (const amenity of filters.amenities) params.append("amenities", amenity);
   return `/pgs?${params.toString()}`;
 }
@@ -443,9 +460,9 @@ function getActiveFilterLabels(filters: ListingFilters) {
   if (filters.gender) {
     labels.push(
       filters.gender === "men_only"
-        ? "Men"
+        ? "Men-only PG"
         : filters.gender === "women_only"
-          ? "Women"
+          ? "Women-only PG"
           : "Co-living",
     );
   }
@@ -477,6 +494,9 @@ function getActiveFilterLabels(filters: ListingFilters) {
     labels.push(filters.food === "included" ? "Food included" : "Food excluded");
   }
   if (filters.moveInDate) labels.push(`Move-in ${filters.moveInDate}`);
+  if (filters.expectedMoveOutDate) {
+    labels.push(`Move-out ${filters.expectedMoveOutDate}`);
+  }
   if (filters.attachedBathroom) labels.push("Attached bathroom");
   for (const slug of filters.amenities) {
     labels.push(amenityOptions.find((amenity) => amenity.slug === slug)?.label ?? slug);

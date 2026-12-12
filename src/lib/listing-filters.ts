@@ -18,6 +18,7 @@ const listingFilterSchema = z
     food: z.enum(["included", "excluded"]).optional(),
     furnishing: z.enum(["furnished", "semi_furnished"]).optional(),
     moveInDate: z.iso.date().optional(),
+    expectedMoveOutDate: z.iso.date().optional(),
     amenities: z.array(z.string().trim().min(1).max(40)).max(12).default([]),
     sort: z.enum(["relevance", "price_asc", "price_desc", "newest"]).default("relevance"),
     page: z.coerce.number().int().min(1).max(1000).default(1),
@@ -30,6 +31,25 @@ const listingFilterSchema = z
     {
       message: "Minimum rent cannot be greater than maximum rent.",
       path: ["maxRent"],
+    },
+  )
+  .refine(
+    (filters) =>
+      !filters.expectedMoveOutDate ||
+      (!!filters.moveInDate &&
+        filters.expectedMoveOutDate > filters.moveInDate),
+    {
+      message: "Choose an end date after your move-in date.",
+      path: ["expectedMoveOutDate"],
+    },
+  )
+  .refine(
+    (filters) =>
+      !filters.moveInDate ||
+      filters.moveInDate >= new Date().toISOString().slice(0, 10),
+    {
+      message: "Move-in date must be today or later.",
+      path: ["moveInDate"],
     },
   );
 

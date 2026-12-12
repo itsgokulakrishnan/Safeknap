@@ -20,6 +20,10 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { formatRupees } from "@/lib/format";
 import { getFavouriteState } from "@/lib/favourites";
+import {
+  parseListingFilters,
+  type ListingSearchParams,
+} from "@/lib/listing-filters";
 import { getPublishedPropertyBySlug, searchPublishedProperties } from "@/lib/properties";
 
 export const metadata: Metadata = {
@@ -47,13 +51,17 @@ const foodLabels = {
   not_available: "Meals not provided",
 } as const;
 
-export default function PropertyPage(props: PageProps<"/pgs/[slug]">) {
+export default function PropertyPage(
+  props: PageProps<"/pgs/[slug]"> & {
+    searchParams: Promise<ListingSearchParams>;
+  },
+) {
   return (
     <>
       <SiteHeader />
       <main className="property-page">
         <Suspense fallback={<PropertyLoading />}>
-          <PropertyContent params={props.params} />
+          <PropertyContent params={props.params} searchParams={props.searchParams} />
         </Suspense>
       </main>
       <SiteFooter />
@@ -63,13 +71,31 @@ export default function PropertyPage(props: PageProps<"/pgs/[slug]">) {
 
 async function PropertyContent({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<ListingSearchParams>;
 }) {
   await connection();
-  const { slug } = await params;
+  const [{ slug }, rawSearchParams] = await Promise.all([params, searchParams]);
   const property = await getPublishedPropertyBySlug(slug);
   if (!property) notFound();
+
+  const parsedStaySearch = parseListingFilters({
+    ...rawSearchParams,
+    city: property.city,
+  });
+  const stayDates = parsedStaySearch.success
+    ? {
+        moveInDate: parsedStaySearch.data.moveInDate,
+        expectedMoveOutDate: parsedStaySearch.data.expectedMoveOutDate,
+      }
+    : undefined;
+  const bookingHref = buildStayHref(`/booking/${property.slug}`, stayDates);
+  const searchHref = buildStayHref(
+    `/pgs?city=${encodeURIComponent(property.city)}&locality=${encodeURIComponent(property.locality)}`,
+    stayDates,
+  );
 
   const [similarResult] = await Promise.all([
     searchPublishedProperties({
@@ -83,7 +109,8 @@ async function PropertyContent({
       attachedBathroom: undefined,
       food: undefined,
       furnishing: undefined,
-      moveInDate: undefined,
+      moveInDate: stayDates?.moveInDate,
+      expectedMoveOutDate: stayDates?.expectedMoveOutDate,
       amenities: [],
       sort: "relevance",
       page: 1,
@@ -115,7 +142,7 @@ async function PropertyContent({
   return (
     <>
       <div className="property-breadcrumb">
-        <Link href="/pgs"><ArrowLeft size={15} /> Back to search</Link>
+        <Link href={searchHref}><ArrowLeft size={15} /> Back to search</Link>
         <span>{property.locality}, {property.city}</span>
       </div>
       <section className="property-hero">
@@ -176,11 +203,18 @@ async function PropertyContent({
                       <span className={isAvailabilityFresh(room.availability, room.availabilityVerifiedAt) ? "availability-live" : ""} />
                       {property.isDemo
                         ? "Sample only — availability is not live"
-                        : availabilityLabel(room.availability, room.availabilityVerifiedAt)}
+                        : availabilityLabel(
+                            room.availability,
+                            room.availabilityVerifiedAt,
+                            room.availableFrom,
+                          )}
                     </p>
                     <Link
                       className="text-link"
-                      href={`/booking/${property.slug}?roomCategory=${room.id}`}
+                      href={buildStayHref(
+                        `/booking/${property.slug}?roomCategory=${room.id}`,
+                        stayDates,
+                      )}
                     >
                       {property.isDemo ? "Preview enquiry steps" : "Send an enquiry"} <ArrowRight size={15} />
                     </Link>
@@ -273,7 +307,7 @@ async function PropertyContent({
             ? "This fictional PG has no real owner or contact details. The next screen is a preview only."
             : "Send a request to the property representative. Your stay is not confirmed until they approve it."
           }</p>
-          <Link className="primary-button" href={`/booking/${property.slug}`}>
+          <Link className="primary-button" href={bookingHref}>
             {property.isDemo ? "Preview enquiry steps" : "Send booking request"} <ArrowRight size={17} />
           </Link>
           {!property.isDemo && (
@@ -317,7 +351,7 @@ async function PropertyContent({
             </strong>
             <small>Availability needs confirmation</small>
           </div>
-          <Link className="primary-button" href={`/booking/${property.slug}`}>
+          <Link className="primary-button" href={bookingHref}>
             {property.isDemo ? "Preview" : "Enquire"} <ArrowRight size={16} />
           </Link>
         </div>
@@ -330,7 +364,7 @@ async function PropertyContent({
               <p className="eyebrow">KEEP LOOKING</p>
               <h2>More nearby <em>homes.</em></h2>
             </div>
-            <Link href={`/pgs?city=${encodeURIComponent(property.city)}&locality=${encodeURIComponent(property.locality)}`} className="text-link">
+            <Link href={searchHref} className="text-link">
               See all in {property.locality} <ArrowRight size={15} />
             </Link>
           </div>
@@ -339,6 +373,7 @@ async function PropertyContent({
               <PropertyCard
                 key={similar.id}
                 property={similar}
+                stayDates={stayDates}
                 favouriteState={{
                   authReady: favouriteState.authReady,
                   isAuthenticated: favouriteState.isAuthenticated,
@@ -351,6 +386,23 @@ async function PropertyContent({
       )}
     </>
   );
+}
+
+function buildStayHref(
+  path: string,
+  stayDates?: {
+    moveInDate?: string;
+    expectedMoveOutDate?: string;
+  },
+) {
+  const [basePath, currentQuery] = path.split("?");
+  const params = new URLSearchParams(currentQuery);
+  if (stayDates?.moveInDate) params.set("moveInDate", stayDates.moveInDate);
+  if (stayDates?.expectedMoveOutDate) {
+    params.set("expectedMoveOutDate", stayDates.expectedMoveOutDate);
+  }
+  const query = params.toString();
+  return `${basePath}${query ? `?${query}` : ""}`;
 }
 
 function isAvailabilityFresh(
@@ -367,9 +419,14 @@ function isAvailabilityFresh(
 function availabilityLabel(
   status: "unknown" | "verified_available" | "unavailable",
   verifiedAt: Date | null,
+  availableFrom: string | null,
 ) {
   if (status === "unavailable") return "Property reports no current availability";
-  if (isAvailabilityFresh(status, verifiedAt)) return "Availability recently verified";
+  if (isAvailabilityFresh(status, verifiedAt)) {
+    return availableFrom
+      ? `Recently verified · available from ${availableFrom}`
+      : "Availability recently verified";
+  }
   return "Availability not confirmed — ask the property";
 }
 

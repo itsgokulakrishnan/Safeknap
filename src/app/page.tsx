@@ -135,7 +135,7 @@ export default function Home() {
           </h1>
           <p className="hero-description">
             Compare property details, room options and monthly rent.
-            Start with the area and move-in date that work for you.
+            Start with the area and stay dates that work for you.
           </p>
         </div>
         <PgSearchForm variant="hero" />
@@ -392,7 +392,7 @@ export default function Home() {
 
       <section className="home-listings section-wrap">
         <Suspense fallback={<HomeListingsLoading />}>
-          <HomeListings />
+          <HomePropertyCollections />
         </Suspense>
       </section>
 
@@ -434,17 +434,41 @@ export default function Home() {
   );
 }
 
-async function HomeListings() {
+async function HomePropertyCollections() {
   await connection();
-  const filters: ListingFilters = {
+  const moveInDate = new Date().toISOString().slice(0, 10);
+  const baseFilters: ListingFilters = {
     city: "Bengaluru",
     page: 1,
-    sort: "newest",
+    sort: "relevance",
     amenities: [],
   };
-  const { items, isDemo } = await searchPublishedProperties(filters);
+  const [featuredResults, readyResults, newestResults] = await Promise.all([
+    searchPublishedProperties(baseFilters),
+    searchPublishedProperties({ ...baseFilters, moveInDate }),
+    searchPublishedProperties({ ...baseFilters, sort: "newest" }),
+  ]);
+  const featuredItems = featuredResults.items
+    .filter((property) => !property.isDemo && property.featuredRank !== null)
+    .slice(0, 3);
+  const featuredIds = new Set(featuredItems.map((property) => property.id));
+  const availableItems = readyResults.items
+    .filter(
+      (property) =>
+        !property.isDemo &&
+        property.hasFreshVerifiedAvailability &&
+        !featuredIds.has(property.id),
+    )
+    .slice(0, 3);
+  const readyIds = new Set(availableItems.map((property) => property.id));
+  const newestItems = newestResults.items
+    .filter(
+      (property) =>
+        !featuredIds.has(property.id) && !readyIds.has(property.id),
+    )
+    .slice(0, 3);
 
-  if (items.length === 0) {
+  if (newestResults.items.length === 0) {
     return (
       <div className="home-listings-empty" role="status">
         <p className="eyebrow">NO PUBLISHED HOMES YET</p>
@@ -453,41 +477,105 @@ async function HomeListings() {
     );
   }
 
-  const visibleItems = items.slice(0, 3);
-  const favouriteState = await getFavouriteState(
-    visibleItems.filter((property) => !property.isDemo).map((property) => property.id),
-  );
+  const favouriteIds = [
+    ...featuredItems,
+    ...availableItems,
+    ...newestItems,
+  ]
+    .filter((property) => !property.isDemo)
+    .map((property) => property.id);
+  const favouriteState = await getFavouriteState(favouriteIds);
+
+  const cardFavouriteState = (propertyId: string) => ({
+    authReady: favouriteState.authReady,
+    isAuthenticated: favouriteState.isAuthenticated,
+    isFavourite: favouriteState.favouriteIds.has(propertyId),
+  });
 
   return (
     <>
-      <div className="section-heading">
-        <div>
-          <p className="eyebrow">
-            {isDemo ? "SAMPLE LISTINGS · NOT REAL" : "RECENTLY ADDED PGs"}
-          </p>
-          <h2>
-            {isDemo
-              ? <>See a PG profile<br /><em>in full detail.</em></>
-              : <>New options as<br /><em>they come online.</em></>}
-          </h2>
+      {featuredItems.length > 0 && (
+        <div className="home-listing-block">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">FEATURED BENGALURU HOMES</p>
+              <h2>Standout stays,<br /><em>clearly presented.</em></h2>
+            </div>
+            <Link className="text-link" href="/pgs?city=Bengaluru">
+              Explore all homes <ArrowRight size={16} />
+            </Link>
+          </div>
+          <div className="property-grid home-property-grid">
+            {featuredItems.map((property) => (
+              <PropertyCard
+                key={property.id}
+                property={property}
+                favouriteState={cardFavouriteState(property.id)}
+              />
+            ))}
+          </div>
         </div>
-        <Link className="text-link" href="/pgs?city=Bengaluru">
-          Explore all homes <ArrowRight size={16} />
-        </Link>
-      </div>
-      <div className="property-grid home-property-grid">
-        {visibleItems.map((property) => (
-          <PropertyCard
-            key={property.id}
-            property={property}
-            favouriteState={{
-              authReady: favouriteState.authReady,
-              isAuthenticated: favouriteState.isAuthenticated,
-              isFavourite: favouriteState.favouriteIds.has(property.id),
-            }}
-          />
-        ))}
-      </div>
+      )}
+      {availableItems.length > 0 && (
+        <div className="home-listing-block">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">RECENTLY VERIFIED AVAILABILITY</p>
+              <h2>Ready to move,<br /><em>when confirmed.</em></h2>
+            </div>
+            <Link
+              className="text-link"
+              href={`/pgs?city=Bengaluru&moveInDate=${moveInDate}`}
+            >
+              See available matches <ArrowRight size={16} />
+            </Link>
+          </div>
+          <p className="ready-to-move-note">
+            These properties have a recent availability update. Confirm your
+            dates directly with the property before making plans.
+          </p>
+          <div className="property-grid home-property-grid">
+            {availableItems.map((property) => (
+              <PropertyCard
+                key={property.id}
+                property={property}
+                stayDates={{ moveInDate }}
+                favouriteState={cardFavouriteState(property.id)}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+      {newestItems.length > 0 && (
+        <div className="home-listing-block">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">
+                {newestResults.isDemo
+                  ? "SAMPLE LISTINGS · NOT REAL"
+                  : "RECENTLY ADDED PGs"}
+              </p>
+              <h2>
+                {newestResults.isDemo
+                  ? <>See a PG profile<br /><em>in full detail.</em></>
+                  : <>New options as<br /><em>they come online.</em></>}
+              </h2>
+            </div>
+            <Link className="text-link" href="/pgs?city=Bengaluru">
+              Explore all homes <ArrowRight size={16} />
+            </Link>
+          </div>
+          <div className="property-grid home-property-grid">
+            {newestItems.map((property) => (
+              <PropertyCard
+                key={property.id}
+                property={property}
+                favouriteState={cardFavouriteState(property.id)}
+              />
+            ))}
+          </div>
+        </div>
+      )}
     </>
   );
 }

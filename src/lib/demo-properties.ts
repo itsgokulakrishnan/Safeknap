@@ -704,6 +704,7 @@ export function searchDemoProperties(filters: ListingFilters) {
         summary: property.shortDescription,
         genderPreference: property.genderPreference,
         foodPlan: property.foodPlan,
+        featuredRank: null,
         city: property.city,
         locality: property.locality,
         minRentPaise,

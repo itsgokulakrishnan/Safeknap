@@ -68,6 +68,7 @@ export const bookingEnquiries = pgTable(
     customerPhone: text("customer_phone").notNull(),
     message: text("message"),
     moveInDate: date("move_in_date").notNull(),
+    expectedMoveOutDate: date("expected_move_out_date"),
     stayMonths: integer("stay_months").notNull(),
     requestedRoomName: text("requested_room_name"),
     requestedMonthlyRentPaise: integer("requested_monthly_rent_paise"),

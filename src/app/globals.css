@@ -784,6 +784,17 @@ h2 em {
   margin-bottom: 8px;
 }
 
+.home-listing-block + .home-listing-block {
+  margin-top: 76px;
+}
+
+.ready-to-move-note {
+  margin: -20px 0 30px;
+  color: #667085;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
 .home-listings-empty {
   display: flex;
   min-height: 196px;
@@ -1889,6 +1900,15 @@ h2 em {
   .home-listings-empty {
     min-height: 166px;
     padding: 24px;
+  }
+
+  .home-listing-block + .home-listing-block {
+    margin-top: 54px;
+  }
+
+  .ready-to-move-note {
+    margin-top: -9px;
+    margin-bottom: 22px;
   }
 
   .faq-section {
@@ -3191,6 +3211,13 @@ h2 em {
   color: #667085;
   font-size: 9px;
   line-height: 1.7;
+}
+
+.enquiry-duration-note {
+  margin: -4px 0 16px;
+  color: #667085;
+  font-size: 11px;
+  line-height: 1.65;
 }
 
 .enquiry-consent a {
@@ -5179,12 +5206,12 @@ textarea {
   z-index: 2;
   grid-column: 1 / -1;
   grid-row: 2;
-  grid-template-columns: 1.05fr 1.15fr 1fr 1.1fr auto;
+  grid-template-columns: 1fr 1.1fr 1fr 1fr 1fr 1fr auto;
   margin-top: -28px;
 }
 
 .pg-search-form-compact {
-  grid-template-columns: 1fr 1.15fr 1fr 1.1fr auto;
+  grid-template-columns: 1fr 1.1fr 1fr 1fr 1fr 1fr auto;
 }
 
 .pg-search-field {
@@ -5594,14 +5621,6 @@ textarea {
   background: #2848c9;
 }
 
-.property-card-disclosure {
-  margin-top: 8px;
-  color: #7b8498;
-  font-size: 9px;
-  line-height: 1.4;
-  text-align: center;
-}
-
 .home-property-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -5667,11 +5686,6 @@ textarea {
 .similar-properties .property-card-cta {
   grid-column: 1 / -1;
   margin-top: 8px;
-}
-
-.home-property-grid .property-card-disclosure,
-.similar-properties .property-card-disclosure {
-  grid-column: 1 / -1;
 }
 
 .property-page {
@@ -5809,12 +5823,16 @@ textarea {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .pg-search-field:nth-of-type(2) {
+  .pg-search-field:nth-of-type(2),
+  .pg-search-field:nth-of-type(4),
+  .pg-search-field:nth-of-type(6) {
     border-right: 0;
   }
 
   .pg-search-field:nth-of-type(3),
-  .pg-search-field:nth-of-type(4) {
+  .pg-search-field:nth-of-type(4),
+  .pg-search-field:nth-of-type(5),
+  .pg-search-field:nth-of-type(6) {
     border-top: 1px solid #e8ecf3;
   }
 
@@ -6218,11 +6236,6 @@ textarea {
     padding: 0 14px;
   }
 
-  .listing-page .property-card-disclosure {
-    grid-column: 1 / -1;
-    text-align: left;
-  }
-
   .property-hero {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -6300,8 +6313,42 @@ textarea {
 
   .pg-search-field:nth-of-type(2),
   .pg-search-field:nth-of-type(3),
-  .pg-search-field:nth-of-type(4) {
+  .pg-search-field:nth-of-type(4),
+  .pg-search-field:nth-of-type(5),
+  .pg-search-field:nth-of-type(6) {
     border-top: 0;
+  }
+
+  .pg-search-form-hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 6px;
+  }
+
+  .pg-search-form-hero .pg-search-field:nth-of-type(1),
+  .pg-search-form-hero .pg-search-field:nth-of-type(2) {
+    grid-column: 1 / -1;
+  }
+
+  .pg-search-form-hero .pg-search-field {
+    display: grid;
+    min-height: 59px;
+    grid-template-columns: 19px minmax(0, 1fr);
+    gap: 6px;
+    padding: 7px 5px;
+  }
+
+  .pg-search-form-hero .pg-search-field-icon {
+    width: 19px;
+    flex-basis: 19px;
+  }
+
+  .pg-search-form-hero .pg-search-field-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .pg-search-form-hero .pg-search-submit {
+    grid-column: 1 / -1;
   }
 
   .pg-search-submit {
@@ -6440,11 +6487,7 @@ textarea {
 }
 
 .main-nav {
-  gap: 5px;
-  padding: 5px;
-  border: 1px solid #edf0f5;
-  border-radius: 12px;
-  background: #f8f9fc;
+  gap: 7px;
 }
 
 .main-nav a {
@@ -8108,8 +8151,8 @@ textarea {
     border-bottom: 1px solid #e8ecf3;
   }
 
-  .listing-search-dock .pg-search-form-compact .pg-search-field:nth-of-type(3),
-  .listing-search-dock .pg-search-form-compact .pg-search-field:nth-of-type(4) {
+  .listing-search-dock .pg-search-form-compact .pg-search-field:nth-of-type(5),
+  .listing-search-dock .pg-search-form-compact .pg-search-field:nth-of-type(6) {
     border-bottom: 0;
   }
 
@@ -8394,10 +8437,6 @@ textarea {
   font-size: 13px;
 }
 
-.property-card-disclosure {
-  font-size: 10px;
-}
-
 @media (max-width: 760px) {
   .filter-panel-content .filter-form {
     grid-template-columns: minmax(0, 1fr);
@@ -8524,31 +8563,74 @@ textarea {
     font-size: 13px;
   }
 
-  .property-card-disclosure {
-    font-size: 11px;
-  }
-}
-
-@media (max-width: 520px) {
-  .listing-page .property-card-image {
-    min-height: 185px;
-  }
 }
 
 @media (max-width: 760px) {
+  .listing-page .property-card-link {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .listing-page .property-card-image {
+    min-height: 190px;
+    height: 190px;
+  }
+
+  .listing-page .property-card-body {
+    padding: 14px 16px;
+  }
+
+  .listing-page .property-card h2 {
+    margin: 6px 0 4px;
+    font-size: 19px;
+  }
+
+  .listing-page .property-card-summary {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .listing-page .property-card-tags {
+    gap: 5px;
+    margin-top: 9px;
+  }
+
+  .listing-page .property-card-tags span {
+    padding: 4px 7px;
+    font-size: 10px;
+  }
+
+  .listing-page .property-card-amenities {
+    gap: 4px 9px;
+    margin-top: 7px;
+    font-size: 10px;
+  }
+
   .listing-page .property-card-side {
     grid-template-columns: minmax(0, 1fr) 128px;
-    gap: 5px 10px;
+    gap: 4px 10px;
+    padding: 11px 16px;
+  }
+
+  .listing-page .property-card-price-label {
+    font-size: 10px;
   }
 
   .listing-page .property-card-price {
     white-space: nowrap;
   }
 
+  .listing-page .property-card-price strong {
+    font-size: 20px;
+  }
+
   .listing-page .property-card-cta {
+    min-height: 40px;
     width: 100%;
     min-width: 0;
     padding: 0 8px;
+    font-size: 12px;
     white-space: nowrap;
   }
 }
@@ -8562,8 +8644,7 @@ textarea {
   .listing-page .property-card-price-label,
   .listing-page .property-card-price,
   .listing-page .availability-note,
-  .listing-page .property-card-cta,
-  .listing-page .property-card-disclosure {
+  .listing-page .property-card-cta {
     grid-column: 1;
     grid-row: auto;
   }
@@ -8572,7 +8653,4 @@ textarea {
     margin: 0;
   }
 
-  .listing-page .property-card-disclosure {
-    text-align: left;
-  }
 }

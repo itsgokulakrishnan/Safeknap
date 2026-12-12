@@ -1,0 +1,1 @@
+ALTER TABLE "booking_enquiries" ADD COLUMN "expected_move_out_date" date;
