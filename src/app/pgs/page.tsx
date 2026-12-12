@@ -6,7 +6,6 @@ import { ArrowLeft, ArrowRight, ChevronDown, Search } from "lucide-react";
 import { PropertyCard } from "@/components/property-card";
 import { PgSearchForm } from "@/components/pg-search-form";
 import { ResponsiveFilterPanel } from "@/components/responsive-filter-panel";
-import { DemoListingNotice } from "@/components/demo-listing-notice";
 import { getFavouriteState } from "@/lib/favourites";
 import { demoProperties } from "@/lib/demo-properties";
 import { SiteFooter } from "@/components/site-footer";
@@ -317,7 +316,6 @@ async function PropertyResults({ filters }: { filters: ListingFilters }) {
           </select>
         </label>
       </div>
-      {results.isDemo && <DemoListingNotice />}
       {activeFilters.length > 0 && (
         <div className="active-filter-summary" aria-label="Applied search filters">
           <span className="active-filter-title">FILTERS APPLIED</span>

@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { EnquiryForm } from "@/app/booking/enquiry-form";
-import { DemoListingNotice } from "@/components/demo-listing-notice";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getPublishedPropertyBySlug } from "@/lib/properties";
@@ -78,7 +77,6 @@ async function BookingContent({
         <Link href={`/pgs/${property.slug}`}><ArrowLeft size={15} /> Property details</Link>
         <span>{property.locality}, {property.city}</span>
       </div>
-      {property.isDemo && <DemoListingNotice />}
       <ol className="booking-progress" aria-label="Enquiry progress">
         <li className="is-complete"><span>1</span><span>Choose a PG</span></li>
         <li className="is-current" aria-current="step">

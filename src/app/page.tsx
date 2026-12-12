@@ -12,7 +12,6 @@ import { SiteHeader } from "@/components/site-header";
 import { PropertyCard } from "@/components/property-card";
 import { getFavouriteState } from "@/lib/favourites";
 import { PgSearchForm } from "@/components/pg-search-form";
-import { DemoListingNotice } from "@/components/demo-listing-notice";
 import type { ListingFilters } from "@/lib/listing-filters";
 import { searchPublishedProperties } from "@/lib/properties";
 import {
@@ -50,24 +49,67 @@ const budgetShortcuts = [
     note: "Set a lower monthly ceiling",
     minRent: undefined,
     maxRent: 10_000,
+    level: 25,
   },
   {
     label: "₹10,000–₹15,000",
     note: "Explore a mid-range budget",
     minRent: 10_000,
     maxRent: 15_000,
+    level: 50,
   },
   {
     label: "₹15,000–₹20,000",
     note: "See more room options",
     minRent: 15_000,
     maxRent: 20_000,
+    level: 75,
   },
   {
     label: "₹20,000 and above",
     note: "Explore higher monthly budgets",
     minRent: 20_000,
     maxRent: undefined,
+    level: 100,
+  },
+];
+
+const popularCities = [
+  {
+    name: "Bengaluru",
+    region: "Karnataka",
+    image:
+      "https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=480&q=80",
+  },
+  {
+    name: "Mumbai",
+    region: "Maharashtra",
+    image:
+      "https://images.unsplash.com/photo-1595658658481-d53d3f999875?auto=format&fit=crop&w=480&q=80",
+  },
+  {
+    name: "Hyderabad",
+    region: "Telangana",
+    image:
+      "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=480&q=80",
+  },
+  {
+    name: "Pune",
+    region: "Maharashtra",
+    image:
+      "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=480&q=80",
+  },
+  {
+    name: "Chennai",
+    region: "Tamil Nadu",
+    image:
+      "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=480&q=80",
+  },
+  {
+    name: "Delhi",
+    region: "Delhi NCR",
+    image:
+      "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=480&q=80",
   },
 ];
 
@@ -130,15 +172,28 @@ export default function Home() {
             <h2 id="city-heading">Where are you<br /><em>headed next?</em></h2>
           </div>
           <p className="section-aside">
-            Bengaluru is our first collection. Search other Indian cities too;
-            real results appear when properties are published there.
+            Bengaluru is our first collection. City photos are illustrative;
+            PG results appear as properties are published in each location.
           </p>
         </div>
         <div className="city-links">
-          {["Bengaluru", "Mumbai", "Hyderabad", "Pune", "Chennai", "Delhi"].map((city) => (
-            <Link href={`/pgs?city=${encodeURIComponent(city)}`} key={city}>
-              <span>{city}</span>
-              <ArrowRight size={16} />
+          {popularCities.map((city) => (
+            <Link
+              href={`/pgs?city=${encodeURIComponent(city.name)}`}
+              key={city.name}
+            >
+              <span
+                className="city-image"
+                style={{ backgroundImage: `url("${city.image}")` }}
+                aria-hidden="true"
+              />
+              <span className="city-link-label">
+                <span className="city-link-name">
+                  {city.name}
+                  <ArrowRight size={14} aria-hidden="true" />
+                </span>
+                <span className="city-link-region">{city.region}</span>
+              </span>
             </Link>
           ))}
         </div>
@@ -156,7 +211,7 @@ export default function Home() {
           </p>
         </div>
         <div className="budget-shortcut-grid">
-          {budgetShortcuts.map((budget, index) => {
+          {budgetShortcuts.map((budget) => {
             const params = new URLSearchParams({ city: "Bengaluru" });
             if (budget.minRent !== undefined) {
               params.set("minRent", String(budget.minRent));
@@ -171,12 +226,17 @@ export default function Home() {
                 href={`/pgs?${params.toString()}`}
                 key={budget.label}
               >
-                <span className="shortcut-index">0{index + 1}</span>
+                <span className="budget-shortcut-top">
+                  <span className="budget-shortcut-kicker">RENT RANGE</span>
+                  <ArrowRight size={17} aria-hidden="true" />
+                </span>
                 <span className="budget-shortcut-copy">
                   <strong>{budget.label}</strong>
                   <span>{budget.note}</span>
                 </span>
-                <ArrowRight size={18} aria-hidden="true" />
+                <span className="budget-range-meter" aria-hidden="true">
+                  <span style={{ width: `${budget.level}%` }} />
+                </span>
               </Link>
             );
           })}
@@ -415,7 +475,6 @@ async function HomeListings() {
           Explore all homes <ArrowRight size={16} />
         </Link>
       </div>
-      {isDemo && <DemoListingNotice />}
       <div className="property-grid home-property-grid">
         {visibleItems.map((property) => (
           <PropertyCard

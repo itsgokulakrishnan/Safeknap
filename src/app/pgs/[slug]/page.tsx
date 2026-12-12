@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { PropertyCard } from "@/components/property-card";
 import { FavouriteButton } from "@/components/favourite-button";
-import { DemoListingNotice } from "@/components/demo-listing-notice";
 import { PropertyGallery } from "@/components/property-gallery";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -119,7 +118,6 @@ async function PropertyContent({
         <Link href="/pgs"><ArrowLeft size={15} /> Back to search</Link>
         <span>{property.locality}, {property.city}</span>
       </div>
-      {property.isDemo && <DemoListingNotice />}
       <section className="property-hero">
         <div className="property-hero-copy">
           <p className="eyebrow">

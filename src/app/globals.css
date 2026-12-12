@@ -5286,33 +5286,81 @@ textarea {
 .city-links {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 
 .city-links a {
-  display: flex;
-  min-height: 68px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 14px;
-  border: 1px solid #e3e8f1;
-  border-radius: 10px;
-  background: #fff;
+  display: grid;
+  min-height: 174px;
+  align-content: start;
+  justify-items: center;
+  gap: 12px;
+  padding: 14px 10px;
+  border: 1px solid transparent;
+  border-radius: 18px;
   color: var(--forest-deep);
-  font-size: 13px;
-  font-weight: 700;
-  transition: border-color 160ms ease, background-color 160ms ease;
+  text-align: center;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
 }
 
-.city-links a svg {
+.city-image {
+  display: block;
+  width: 104px;
+  aspect-ratio: 1;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background-color: #edf1f8;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  box-shadow: 0 10px 24px rgb(22 34 61 / 12%);
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+.city-link-label {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+}
+
+.city-link-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.city-link-name svg {
   flex: 0 0 auto;
   color: var(--forest);
+  transition: transform 180ms ease;
 }
 
 .city-links a:hover {
-  border-color: #bdcbff;
-  background: #f5f7ff;
+  transform: translateY(-2px);
+  border-color: #e8ecf5;
+  background: #fff;
+  box-shadow: 0 12px 28px rgb(22 34 61 / 6%);
+}
+
+.city-links a:hover .city-image {
+  transform: scale(1.035);
+  box-shadow: 0 14px 28px rgb(22 34 61 / 16%);
+}
+
+.city-links a:hover .city-link-name svg {
+  transform: translateX(2px);
+}
+
+.city-link-region {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
 }
 
 .neighbourhood-section {
@@ -5556,6 +5604,18 @@ textarea {
 
 .home-property-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  .home-property-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .home-property-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .home-property-grid .property-card,
@@ -5831,16 +5891,19 @@ textarea {
   }
 
   .budget-shortcut {
-    display: flex;
-    min-height: 112px;
-    align-items: center;
-    gap: 13px;
-    padding: 18px 16px;
+    display: grid;
+    min-height: 156px;
+    grid-template-rows: auto 1fr auto;
+    gap: 14px;
+    padding: 17px;
     border: 1px solid #e2e7f0;
-    border-radius: 13px;
+    border-radius: 16px;
     background: #fff;
     color: var(--forest-deep);
-    transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease;
   }
 
   .budget-shortcut:hover {
@@ -5849,7 +5912,30 @@ textarea {
     box-shadow: 0 12px 26px rgb(30 45 75 / 8%);
   }
 
-  .shortcut-index,
+  .budget-shortcut-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .budget-shortcut-kicker {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: 0.1em;
+  }
+
+  .budget-shortcut-top svg {
+    width: 29px;
+    height: 29px;
+    padding: 7px;
+    border-radius: 50%;
+    background: #f0f3ff;
+    color: var(--forest);
+    transition: transform 160ms ease, background-color 160ms ease;
+  }
+
   .room-shortcut-index {
     display: grid;
     width: 35px;
@@ -5866,29 +5952,43 @@ textarea {
   .budget-shortcut-copy {
     display: grid;
     min-width: 0;
-    gap: 5px;
+    align-content: center;
+    gap: 7px;
   }
 
   .budget-shortcut-copy strong {
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: -0.25px;
+    font-size: 17px;
+    font-weight: 750;
+    letter-spacing: -0.4px;
+    line-height: 1.25;
   }
 
   .budget-shortcut-copy > span {
     color: var(--muted);
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1.45;
   }
 
-  .budget-shortcut > svg {
-    flex: 0 0 auto;
-    margin-left: auto;
-    color: var(--forest);
-    transition: transform 160ms ease;
+  .budget-range-meter {
+    display: block;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #edf0f7;
   }
 
-  .budget-shortcut:hover > svg,
+  .budget-range-meter > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--forest);
+  }
+
+  .budget-shortcut:hover .budget-shortcut-top svg {
+    transform: translateX(2px);
+    background: #e4e9ff;
+  }
+
   .room-shortcut:hover .room-shortcut-arrow {
     transform: translateX(3px);
   }
@@ -6004,13 +6104,23 @@ textarea {
     }
 
     .budget-shortcut-grid {
-      grid-template-columns: 1fr;
-      gap: 9px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
 
     .budget-shortcut {
-      min-height: 80px;
+      min-height: 144px;
+      gap: 10px;
       padding: 13px;
+    }
+
+    .budget-shortcut-copy strong {
+      font-size: 14px;
+      letter-spacing: -0.3px;
+    }
+
+    .budget-shortcut-copy > span {
+      font-size: 10px;
     }
 
     .room-discovery {
@@ -6205,9 +6315,32 @@ textarea {
   }
 
   .city-links a {
-    min-height: 56px;
-    padding: 11px;
+    min-height: 142px;
+    gap: 9px;
+    padding: 10px 8px;
+  }
+
+  .city-image {
+    width: 78px;
+    border-width: 3px;
+  }
+
+  .city-link-name {
+    gap: 4px;
     font-size: 12px;
+  }
+
+  .city-link-name svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .city-link-region {
+    font-size: 9px;
+  }
+
+  .budget-shortcut {
+    min-height: 148px;
   }
 
   .listing-page {
@@ -6245,30 +6378,10 @@ textarea {
   }
 }
 
-.demo-listing-notice {
-  display: grid;
-  grid-template-columns: minmax(145px, 210px) minmax(0, 1fr);
-  gap: 12px 20px;
-  align-items: start;
-  margin: 0 0 20px;
-  padding: 16px 18px;
-  border: 1px solid #e8d494;
-  border-radius: 10px;
-  background: #fff9e8;
-  color: #59461b;
-}
-
-.demo-listing-notice strong {
-  padding-top: 2px;
-  color: #735a18;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-}
-
-.demo-listing-notice p {
-  margin: 0;
-  font-size: 11px;
-  line-height: 1.65;
+@media (max-width: 380px) {
+  .budget-shortcut-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .property-demo-label {
@@ -6317,13 +6430,6 @@ textarea {
   color: #667085;
   font-size: 12px;
   line-height: 1.7;
-}
-
-@media (max-width: 760px) {
-  .demo-listing-notice {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 7px;
-  }
 }
 
 .site-header {
@@ -8083,12 +8189,6 @@ textarea {
     border-radius: 10px;
   }
 
-  .demo-listing-notice {
-    margin-bottom: 15px;
-    padding: 13px 15px;
-    border-radius: 12px;
-  }
-
   .neighbourhood-browse {
     display: grid;
     gap: 10px;
@@ -8254,14 +8354,6 @@ textarea {
   font-size: 13px;
 }
 
-.demo-listing-notice strong {
-  font-size: 11px;
-}
-
-.demo-listing-notice p {
-  font-size: 12px;
-}
-
 .property-card-location {
   font-size: 11px;
 }
@@ -8375,15 +8467,6 @@ textarea {
     width: 100%;
     min-width: 0;
     min-height: 42px;
-  }
-
-  .demo-listing-notice strong {
-    font-size: 11px;
-  }
-
-  .demo-listing-notice p {
-    font-size: 12px;
-    line-height: 1.55;
   }
 
   .filter-panel-context,
