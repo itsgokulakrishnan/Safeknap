@@ -1,0 +1,331 @@
+import "server-only";
+import {
+  and,
+  asc,
+  countDistinct,
+  desc,
+  eq,
+  exists,
+  gte,
+  ilike,
+  lte,
+  ne,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
+import { getDatabase, isDatabaseConfigured } from "@/db";
+import {
+  amenities,
+  cities,
+  localities,
+  propertyAmenities,
+  propertyAudiences,
+  propertyImages,
+  propertyLocations,
+  properties,
+  roomCategories,
+} from "@/db/schema";
+import type { ListingFilters } from "@/lib/listing-filters";
+import {
+  getDemoPropertyBySlug,
+  searchDemoProperties,
+} from "@/lib/demo-properties";
+
+const pageSize = 12;
+const availabilityFreshnessMs = 7 * 24 * 60 * 60 * 1000;
+
+function escapeLike(value: string) {
+  return value.replace(/[\\%_]/g, "\\$&");
+}
+
+function roomFilterConditions(filters: ListingFilters): SQL[] {
+  const conditions: SQL[] = [eq(roomCategories.published, true)];
+
+  if (filters.minRent !== undefined) {
+    conditions.push(gte(roomCategories.monthlyRentPaise, filters.minRent * 100));
+  }
+
+  if (filters.maxRent !== undefined) {
+    conditions.push(lte(roomCategories.monthlyRentPaise, filters.maxRent * 100));
+  }
+
+  if (filters.occupancy) {
+    conditions.push(eq(roomCategories.occupancy, filters.occupancy));
+  }
+
+  if (filters.airConditioned !== undefined) {
+    conditions.push(eq(roomCategories.airConditioned, filters.airConditioned));
+  }
+
+  if (filters.attachedBathroom !== undefined) {
+    conditions.push(
+      eq(roomCategories.attachedBathroom, filters.attachedBathroom),
+    );
+  }
+
+  if (filters.furnishing) {
+    conditions.push(eq(roomCategories.furnishing, filters.furnishing));
+  }
+
+  if (filters.moveInDate) {
+    const verifiedAfter = new Date(Date.now() - availabilityFreshnessMs);
+    const availableByMoveIn = or(
+      sql`${roomCategories.availableFrom} is null`,
+      lte(roomCategories.availableFrom, filters.moveInDate),
+    );
+    conditions.push(
+      eq(roomCategories.availability, "verified_available"),
+      gte(roomCategories.availabilityVerifiedAt, verifiedAfter),
+    );
+    if (availableByMoveIn) conditions.push(availableByMoveIn);
+  }
+
+  return conditions;
+}
+
+function propertyFilterConditions(filters: ListingFilters): SQL[] {
+  const conditions: SQL[] = [
+    eq(properties.status, "published"),
+    ilike(cities.name, escapeLike(filters.city)),
+  ];
+
+  if (filters.locality) {
+    conditions.push(
+      ilike(localities.name, `%${escapeLike(filters.locality)}%`),
+    );
+  }
+
+  if (filters.gender) {
+    conditions.push(eq(properties.genderPreference, filters.gender));
+  }
+
+  if (filters.audience) {
+    conditions.push(
+      exists(
+        getDatabase()
+          .select({ propertyId: propertyAudiences.propertyId })
+          .from(propertyAudiences)
+          .where(
+            and(
+              eq(propertyAudiences.propertyId, properties.id),
+              eq(propertyAudiences.audience, filters.audience),
+            ),
+          ),
+      ),
+    );
+  }
+
+  if (filters.food === "included") {
+    conditions.push(eq(properties.foodPlan, "included"));
+  } else if (filters.food === "excluded") {
+    conditions.push(ne(properties.foodPlan, "included"));
+  }
+
+  for (const amenitySlug of filters.amenities) {
+    conditions.push(
+      exists(
+        getDatabase()
+          .select({ id: propertyAmenities.amenityId })
+          .from(propertyAmenities)
+          .innerJoin(amenities, eq(amenities.id, propertyAmenities.amenityId))
+          .where(
+            and(
+              eq(propertyAmenities.propertyId, properties.id),
+              eq(amenities.slug, amenitySlug),
+            ),
+          ),
+      ),
+    );
+  }
+
+  return conditions;
+}
+
+export async function searchPublishedProperties(filters: ListingFilters) {
+  if (!isDatabaseConfigured()) return searchDemoProperties(filters);
+
+  const db = getDatabase();
+  const matchedCategories = db
+    .select({
+      propertyId: roomCategories.propertyId,
+      minRentPaise: sql<number>`min(${roomCategories.monthlyRentPaise})`.as(
+        "min_rent_paise",
+      ),
+      occupancies: sql<NonNullable<ListingFilters["occupancy"]>[]>`
+        array_agg(distinct ${roomCategories.occupancy} order by ${roomCategories.occupancy})
+      `.as("occupancies"),
+      hasFreshVerifiedAvailability: sql<boolean>`bool_or(
+        ${roomCategories.availability} = 'verified_available'
+        and ${roomCategories.availabilityVerifiedAt} >= ${new Date(Date.now() - availabilityFreshnessMs)}
+      )`.as("has_fresh_verified_availability"),
+    })
+    .from(roomCategories)
+    .where(and(...roomFilterConditions(filters)))
+    .groupBy(roomCategories.propertyId)
+    .as("matched_categories");
+
+  const propertyConditions = propertyFilterConditions(filters);
+  const offset = (filters.page - 1) * pageSize;
+
+  const [totalRow, items] = await Promise.all([
+    db
+      .select({ total: countDistinct(properties.id) })
+      .from(properties)
+      .innerJoin(propertyLocations, eq(propertyLocations.propertyId, properties.id))
+      .innerJoin(localities, eq(localities.id, propertyLocations.localityId))
+      .innerJoin(cities, eq(cities.id, localities.cityId))
+      .innerJoin(matchedCategories, eq(matchedCategories.propertyId, properties.id))
+      .where(and(...propertyConditions)),
+    db
+      .select({
+        id: properties.id,
+        slug: properties.slug,
+        name: properties.name,
+        summary: properties.shortDescription,
+        genderPreference: properties.genderPreference,
+        foodPlan: properties.foodPlan,
+        city: cities.name,
+        locality: localities.name,
+        minRentPaise: matchedCategories.minRentPaise,
+        occupancies: matchedCategories.occupancies,
+        hasFreshVerifiedAvailability:
+          matchedCategories.hasFreshVerifiedAvailability,
+        coverImage: propertyImages.publicUrl,
+        coverImageAlt: propertyImages.altText,
+      })
+      .from(properties)
+      .innerJoin(propertyLocations, eq(propertyLocations.propertyId, properties.id))
+      .innerJoin(localities, eq(localities.id, propertyLocations.localityId))
+      .innerJoin(cities, eq(cities.id, localities.cityId))
+      .innerJoin(matchedCategories, eq(matchedCategories.propertyId, properties.id))
+      .leftJoin(
+        propertyImages,
+        and(
+          eq(propertyImages.propertyId, properties.id),
+          eq(propertyImages.isCover, true),
+        ),
+      )
+      .where(and(...propertyConditions))
+      .orderBy(
+        ...(filters.sort === "price_asc"
+          ? [asc(matchedCategories.minRentPaise)]
+          : filters.sort === "price_desc"
+            ? [desc(matchedCategories.minRentPaise)]
+            : filters.sort === "newest"
+              ? [desc(properties.publishedAt)]
+              : [
+                  sql`${properties.featuredRank} desc nulls last`,
+                  desc(properties.publishedAt),
+                ]),
+      )
+      .limit(pageSize)
+      .offset(offset),
+  ]);
+
+  const total = totalRow[0]?.total ?? 0;
+  if (total === 0) return searchDemoProperties(filters);
+
+  return {
+    items: items.map((item) => ({ ...item, isDemo: false as const })),
+    total,
+    page: filters.page,
+    pageSize,
+    pageCount: Math.ceil(total / pageSize),
+    isDemo: false as const,
+  };
+}
+
+export async function getPublishedPropertyBySlug(slug: string) {
+  if (!isDatabaseConfigured()) return getDemoPropertyBySlug(slug);
+
+  const db = getDatabase();
+  const [property] = await db
+    .select({
+      id: properties.id,
+      slug: properties.slug,
+      name: properties.name,
+      shortDescription: properties.shortDescription,
+      description: properties.description,
+      genderPreference: properties.genderPreference,
+      foodPlan: properties.foodPlan,
+      checkInFrom: properties.checkInFrom,
+      checkInUntil: properties.checkInUntil,
+      cancellationPolicy: properties.cancellationPolicy,
+      houseRules: properties.houseRules,
+      representativeName: properties.representativeName,
+      publicEmail: properties.publicEmail,
+      publicPhone: properties.publicPhone,
+      addressLine1: propertyLocations.addressLine1,
+      addressLine2: propertyLocations.addressLine2,
+      landmark: propertyLocations.landmark,
+      locality: localities.name,
+      city: cities.name,
+      state: cities.stateName,
+      postalCode: propertyLocations.postalCode,
+      latitude: propertyLocations.latitude,
+      longitude: propertyLocations.longitude,
+    })
+    .from(properties)
+    .innerJoin(propertyLocations, eq(propertyLocations.propertyId, properties.id))
+    .innerJoin(localities, eq(localities.id, propertyLocations.localityId))
+    .innerJoin(cities, eq(cities.id, localities.cityId))
+    .where(and(eq(properties.slug, slug), eq(properties.status, "published")))
+    .limit(1);
+
+  if (!property) return getDemoPropertyBySlug(slug);
+
+  const [rooms, images, propertyAmenityRows] = await Promise.all([
+    db
+      .select({
+        id: roomCategories.id,
+        name: roomCategories.name,
+        occupancy: roomCategories.occupancy,
+        furnishing: roomCategories.furnishing,
+        airConditioned: roomCategories.airConditioned,
+        attachedBathroom: roomCategories.attachedBathroom,
+        monthlyRentPaise: roomCategories.monthlyRentPaise,
+        securityDepositPaise: roomCategories.securityDepositPaise,
+        availability: roomCategories.availability,
+        availableFrom: roomCategories.availableFrom,
+        availabilityVerifiedAt: roomCategories.availabilityVerifiedAt,
+      })
+      .from(roomCategories)
+      .where(
+        and(
+          eq(roomCategories.propertyId, property.id),
+          eq(roomCategories.published, true),
+        ),
+      )
+      .orderBy(asc(roomCategories.monthlyRentPaise)),
+    db
+      .select({
+        id: propertyImages.id,
+        url: propertyImages.publicUrl,
+        alt: propertyImages.altText,
+        sortOrder: propertyImages.sortOrder,
+        roomCategoryId: propertyImages.roomCategoryId,
+      })
+      .from(propertyImages)
+      .where(eq(propertyImages.propertyId, property.id))
+      .orderBy(asc(propertyImages.sortOrder)),
+    db
+      .select({
+        slug: amenities.slug,
+        name: amenities.name,
+        category: amenities.category,
+      })
+      .from(propertyAmenities)
+      .innerJoin(amenities, eq(amenities.id, propertyAmenities.amenityId))
+      .where(eq(propertyAmenities.propertyId, property.id))
+      .orderBy(asc(amenities.category), asc(amenities.name)),
+  ]);
+
+  return {
+    ...property,
+    rooms,
+    images,
+    amenities: propertyAmenityRows,
+    isDemo: false as const,
+  };
+}

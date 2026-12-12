@@ -1,0 +1,108 @@
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
+import { formatRupees } from "@/lib/format";
+import type { ListingFilters } from "@/lib/listing-filters";
+import type { searchPublishedProperties } from "@/lib/properties";
+
+type PropertyCardData = Awaited<
+  ReturnType<typeof searchPublishedProperties>
+>["items"][number];
+
+const genderLabels = {
+  men_only: "Men",
+  women_only: "Women",
+  co_living: "Co-living",
+} as const;
+
+const occupancyLabels: Record<
+  NonNullable<ListingFilters["occupancy"]>,
+  string
+> = {
+  single: "Private room",
+  double: "2 sharing",
+  triple: "3 sharing",
+  four_sharing: "4 sharing",
+};
+
+export function PropertyCard({ property }: { property: PropertyCardData }) {
+  return (
+    <article className="property-card">
+      <Link
+        className="property-card-link"
+        href={`/pgs/${property.slug}`}
+        aria-label={`View ${property.name} in ${property.locality}`}
+      >
+        <div
+          className={`property-card-image${property.coverImage ? "" : " property-card-image-empty"}`}
+          role="img"
+          aria-label={
+            property.coverImageAlt ??
+            `No property photograph is available for ${property.name}`
+          }
+          style={
+            property.coverImage
+              ? { backgroundImage: `url("${property.coverImage}")` }
+              : undefined
+          }
+        >
+          {!property.coverImage && (
+            <span className="property-image-placeholder">Photographs coming soon</span>
+          )}
+          <span className="property-gender">
+            {genderLabels[property.genderPreference]}
+          </span>
+          <span className="property-card-arrow" aria-hidden="true">
+            <ArrowUpRight size={18} />
+          </span>
+        </div>
+        <div className="property-card-body">
+          <div className="property-card-location">
+            <MapPin size={13} />
+            <span>{property.locality}, {property.city}</span>
+          </div>
+          {property.isDemo && (
+            <span className="property-demo-label">DEMO LISTING · NOT REAL</span>
+          )}
+          <h2>{property.name}</h2>
+          <p className="property-card-summary">{property.summary}</p>
+          <div className="property-card-tags">
+            {property.occupancies.slice(0, 3).map((occupancy) => (
+              <span key={occupancy}>{occupancyLabels[occupancy]}</span>
+            ))}
+            {property.occupancies.length > 3 && (
+              <span>+{property.occupancies.length - 3} more</span>
+            )}
+            <span>
+              {property.foodPlan === "included"
+                ? "Food included"
+                : property.foodPlan === "available_at_extra_cost"
+                  ? "Food available"
+                  : "Food not included"}
+            </span>
+          </div>
+        </div>
+      </Link>
+      <div className="property-card-side">
+        <p className="property-card-price-label">Monthly rent from</p>
+        <p className="property-card-price">
+          <strong>{formatRupees(property.minRentPaise)}</strong>
+          <span> / month</span>
+        </p>
+        <p className={`availability-note${property.hasFreshVerifiedAvailability ? " is-verified" : ""}`}>
+          <span aria-hidden="true" />
+          {property.isDemo
+            ? "Sample only · not live availability"
+            : property.hasFreshVerifiedAvailability
+              ? "Availability recently verified"
+              : "Ask the property to confirm"}
+        </p>
+        <Link className="property-card-cta" href={`/pgs/${property.slug}`}>
+          View rooms <ArrowRight size={16} />
+        </Link>
+        <span className="property-card-disclosure">
+          Enquiry is not a confirmed booking
+        </span>
+      </div>
+    </article>
+  );
+}

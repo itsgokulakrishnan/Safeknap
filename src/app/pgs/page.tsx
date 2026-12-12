@@ -1,0 +1,442 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { ArrowLeft, ArrowRight, Search } from "lucide-react";
+import { PropertyCard } from "@/components/property-card";
+import { PgSearchForm } from "@/components/pg-search-form";
+import { DemoListingNotice } from "@/components/demo-listing-notice";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import {
+  parseListingFilters,
+  type ListingFilters,
+  type ListingSearchParams,
+} from "@/lib/listing-filters";
+import { searchPublishedProperties } from "@/lib/properties";
+
+export const metadata: Metadata = {
+  title: "Explore PGs in Bengaluru and across India | Safeknap",
+  description:
+    "Search published PG accommodations by city, rent, occupancy, amenities and move-in date.",
+};
+
+const amenityOptions = [
+  { slug: "wifi", label: "Wi-Fi" },
+  { slug: "laundry", label: "Laundry" },
+  { slug: "parking", label: "Parking" },
+];
+
+export default function ExplorePage(props: PageProps<"/pgs">) {
+  return (
+    <>
+      <SiteHeader />
+      <main className="listing-page">
+        <section className="listing-page-heading">
+          <p className="eyebrow">PG ACCOMMODATION IN INDIA</p>
+          <h1>Find your next <em>PG stay.</em></h1>
+          <p>
+            Search by city, area, rent and room sharing. Availability is shown
+            only when it has been confirmed by the property.
+          </p>
+        </section>
+        <Suspense fallback={<SearchLoading />}>
+          <SearchExperience searchParams={props.searchParams} />
+        </Suspense>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
+
+async function SearchExperience({
+  searchParams,
+}: {
+  searchParams: Promise<ListingSearchParams>;
+}) {
+  await connection();
+  const rawParams = await searchParams;
+  const parsed = parseListingFilters(rawParams);
+  const filters = parsed.success ? parsed.data : undefined;
+  const amenities = filters?.amenities ?? [];
+
+  return (
+    <>
+    <section className="listing-search-dock" aria-label="Search PGs">
+      <PgSearchForm
+        variant="compact"
+        city={filters?.city ?? firstParam(rawParams.city) ?? "Bengaluru"}
+        locality={filters?.locality ?? firstParam(rawParams.locality) ?? ""}
+        moveInDate={filters?.moveInDate ?? ""}
+        occupancy={filters?.occupancy ?? ""}
+      />
+    </section>
+    <div className="listing-results-layout">
+      <aside className="filter-panel">
+        <div className="filter-panel-heading">
+          <div>
+            <p className="eyebrow">MAKE IT YOURS</p>
+            <h2>Refine your search</h2>
+          </div>
+          <Search size={18} aria-hidden="true" />
+        </div>
+        <form id="listing-filter-form" action="/pgs" method="get" className="filter-form">
+          <label>
+            <span>City</span>
+            <input
+              name="city"
+              type="text"
+              maxLength={80}
+              defaultValue={filters?.city ?? firstParam(rawParams.city) ?? "Bengaluru"}
+              required
+            />
+          </label>
+          <label>
+            <span>Neighbourhood</span>
+            <input
+              name="locality"
+              type="search"
+              maxLength={80}
+              placeholder="Any neighbourhood"
+              defaultValue={filters?.locality ?? firstParam(rawParams.locality) ?? ""}
+            />
+          </label>
+          <div className="filter-two-column">
+            <label>
+              <span>Min rent / month</span>
+              <input
+                name="minRent"
+                type="number"
+                min={0}
+                max={10_000_000}
+                step={500}
+                placeholder="No minimum"
+                defaultValue={filters?.minRent ?? ""}
+              />
+            </label>
+            <label>
+              <span>Max rent / month</span>
+              <input
+                name="maxRent"
+                type="number"
+                min={0}
+                max={10_000_000}
+                step={500}
+                placeholder="No maximum"
+                defaultValue={filters?.maxRent ?? ""}
+              />
+            </label>
+          </div>
+          <label>
+            <span>PG preference</span>
+            <select name="gender" defaultValue={filters?.gender ?? ""}>
+              <option value="">Any preference</option>
+              <option value="men_only">Men</option>
+              <option value="women_only">Women</option>
+              <option value="co_living">Co-living</option>
+            </select>
+          </label>
+          <label>
+            <span>Who is this home for?</span>
+            <select name="audience" defaultValue={filters?.audience ?? ""}>
+              <option value="">Any resident</option>
+              <option value="student">Students</option>
+              <option value="working_professional">Working professionals</option>
+            </select>
+          </label>
+          <label>
+            <span>Room sharing</span>
+            <select name="occupancy" defaultValue={filters?.occupancy ?? ""}>
+              <option value="">Any occupancy</option>
+              <option value="single">Single</option>
+              <option value="double">Double sharing</option>
+              <option value="triple">Triple sharing</option>
+              <option value="four_sharing">Four sharing</option>
+            </select>
+          </label>
+          <div className="filter-two-column">
+            <label>
+              <span>Air conditioning</span>
+              <select
+                name="airConditioned"
+                defaultValue={
+                  filters?.airConditioned === undefined
+                    ? ""
+                    : String(filters.airConditioned)
+                }
+              >
+                <option value="">Any</option>
+                <option value="true">AC</option>
+                <option value="false">Non-AC</option>
+              </select>
+            </label>
+            <label>
+              <span>Furnishing</span>
+              <select name="furnishing" defaultValue={filters?.furnishing ?? ""}>
+                <option value="">Any</option>
+                <option value="furnished">Furnished</option>
+                <option value="semi_furnished">Semi-furnished</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            <span>Food</span>
+            <select name="food" defaultValue={filters?.food ?? ""}>
+              <option value="">Any food plan</option>
+              <option value="included">Included in rent</option>
+              <option value="excluded">Not included in rent</option>
+            </select>
+          </label>
+          <label>
+            <span>Move-in date</span>
+            <input
+              name="moveInDate"
+              type="date"
+              defaultValue={filters?.moveInDate ?? ""}
+            />
+          </label>
+          <fieldset className="amenity-filters">
+            <legend>Amenities</legend>
+            {amenityOptions.map((amenity) => (
+              <label className="check-option" key={amenity.slug}>
+                <input
+                  type="checkbox"
+                  name="amenities"
+                  value={amenity.slug}
+                  defaultChecked={amenities.includes(amenity.slug)}
+                />
+                <span>{amenity.label}</span>
+              </label>
+            ))}
+            <label className="check-option">
+              <input
+                type="checkbox"
+                name="attachedBathroom"
+                value="true"
+                defaultChecked={filters?.attachedBathroom === true}
+              />
+              <span>Attached bathroom</span>
+            </label>
+          </fieldset>
+          <p className="availability-disclosure">
+            Move-in matches only include availability confirmed by a property
+            within the last 7 days. Sample rooms are never treated as available.
+          </p>
+          <div className="filter-actions">
+            <button type="submit" className="primary-button">Apply filters</button>
+            <Link href="/pgs?city=Bengaluru" className="clear-filters">
+              Clear filters
+            </Link>
+          </div>
+        </form>
+      </aside>
+
+      <section className="results-panel" aria-live="polite">
+        {!parsed.success && (
+          <div className="service-state error-state" role="alert">
+            <h2>Check those filters</h2>
+            <p>{parsed.error.issues[0]?.message ?? "One or more filters are invalid."}</p>
+          </div>
+        )}
+
+        {filters && (
+          <Suspense fallback={<SearchLoading />}>
+            <PropertyResults filters={filters} />
+          </Suspense>
+        )}
+      </section>
+    </div>
+    </>
+  );
+}
+
+async function PropertyResults({ filters }: { filters: ListingFilters }) {
+  const results = await searchPublishedProperties(filters);
+  const firstResult = results.total === 0 ? 0 : (filters.page - 1) * results.pageSize + 1;
+  const lastResult = Math.min(filters.page * results.pageSize, results.total);
+  const activeFilters = getActiveFilterLabels(filters);
+
+  return (
+    <>
+      <div className="results-topline">
+        <div>
+          <p className="eyebrow">
+            {results.isDemo ? "SAMPLE SEARCH DATA" : "PUBLISHED PG STAYS"}
+          </p>
+          <h2>{filters.locality || filters.city}</h2>
+        </div>
+        <label className="results-sort" htmlFor="results-sort">
+          <span>Sort by</span>
+          <select
+            id="results-sort"
+            form="listing-filter-form"
+            name="sort"
+            defaultValue={filters.sort}
+          >
+            <option value="relevance">Recommended</option>
+            <option value="price_asc">Price: low to high</option>
+            <option value="price_desc">Price: high to low</option>
+            <option value="newest">{results.isDemo ? "Sample order" : "Recently added"}</option>
+          </select>
+        </label>
+      </div>
+      {results.isDemo && <DemoListingNotice />}
+      {activeFilters.length > 0 && (
+        <div className="active-filter-summary" aria-label="Applied search filters">
+          <span className="active-filter-title">FILTERS APPLIED</span>
+          <ul>
+            {activeFilters.map((filter, index) => (
+              <li key={`${filter}-${index}`}>{filter}</li>
+            ))}
+          </ul>
+          <span className="active-filter-hint">Adjust these in the filter panel.</span>
+        </div>
+      )}
+      <div className="results-count">
+        {results.total === 0
+          ? results.isDemo
+            ? "No sample homes match these filters."
+            : "No published homes match these filters."
+          : results.isDemo
+            ? `Showing ${firstResult}–${lastResult} of ${results.total} sample ${results.total === 1 ? "listing" : "listings"}`
+            : `Showing ${firstResult}–${lastResult} of ${results.total} published ${results.total === 1 ? "home" : "homes"}`}
+      </div>
+      {results.items.length > 0 ? (
+        <div className="property-grid">
+          {results.items.map((property) => (
+            <PropertyCard key={property.id} property={property} />
+          ))}
+        </div>
+      ) : (
+        <div className="service-state empty-state" role="status">
+          <span className="service-state-mark"><Search size={20} /></span>
+          <h2>
+            {results.isDemo
+              ? "No sample PGs match this search."
+              : "No homes match this search yet."}
+          </h2>
+          <p>
+            {results.isDemo
+              ? filters.moveInDate
+                ? "Sample rooms have no verified move-in dates, so they are excluded when you choose a date. Clear the date to browse the examples."
+                : "Try another area or widen your room and rent filters. The sample catalogue only includes Bengaluru."
+              : "Try a nearby area or widen your rent and room preferences. Only published property listings appear here."}
+          </p>
+        </div>
+      )}
+      {results.pageCount > 1 && (
+        <nav className="pagination" aria-label="Search result pages">
+          {filters.page > 1 && (
+            <Link href={paginationHref(filters, filters.page - 1)}>
+              <ArrowLeft size={15} /> Previous
+            </Link>
+          )}
+          <span>Page {filters.page} of {results.pageCount}</span>
+          {filters.page < results.pageCount && (
+            <Link href={paginationHref(filters, filters.page + 1)}>
+              Next <ArrowRight size={15} />
+            </Link>
+          )}
+        </nav>
+      )}
+    </>
+  );
+}
+
+function paginationHref(filters: ListingFilters, page: number) {
+  const params = new URLSearchParams({
+    city: filters.city,
+    sort: filters.sort,
+    page: String(page),
+  });
+  if (filters.locality) params.set("locality", filters.locality);
+  if (filters.minRent !== undefined) params.set("minRent", String(filters.minRent));
+  if (filters.maxRent !== undefined) params.set("maxRent", String(filters.maxRent));
+  if (filters.gender) params.set("gender", filters.gender);
+  if (filters.audience) params.set("audience", filters.audience);
+  if (filters.occupancy) params.set("occupancy", filters.occupancy);
+  if (filters.airConditioned !== undefined) {
+    params.set("airConditioned", String(filters.airConditioned));
+  }
+  if (filters.attachedBathroom !== undefined) {
+    params.set("attachedBathroom", String(filters.attachedBathroom));
+  }
+  if (filters.food) params.set("food", filters.food);
+  if (filters.furnishing) params.set("furnishing", filters.furnishing);
+  if (filters.moveInDate) params.set("moveInDate", filters.moveInDate);
+  for (const amenity of filters.amenities) params.append("amenities", amenity);
+  return `/pgs?${params.toString()}`;
+}
+
+function firstParam(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function getActiveFilterLabels(filters: ListingFilters) {
+  const labels: string[] = [];
+  const money = (amount: number) =>
+    new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0,
+    }).format(amount);
+
+  if (filters.locality) labels.push(filters.locality);
+  if (filters.minRent !== undefined || filters.maxRent !== undefined) {
+    const min = filters.minRent === undefined ? "Any" : money(filters.minRent);
+    const max = filters.maxRent === undefined ? "Any" : money(filters.maxRent);
+    labels.push(`${min}–${max} / month`);
+  }
+  if (filters.gender) {
+    labels.push(
+      filters.gender === "men_only"
+        ? "Men"
+        : filters.gender === "women_only"
+          ? "Women"
+          : "Co-living",
+    );
+  }
+  if (filters.audience) {
+    labels.push(
+      filters.audience === "student"
+        ? "For students"
+        : "For working professionals",
+    );
+  }
+  if (filters.occupancy) {
+    labels.push(
+      filters.occupancy === "single"
+        ? "Private room"
+        : filters.occupancy === "double"
+          ? "2 sharing"
+          : filters.occupancy === "triple"
+            ? "3 sharing"
+            : "4 sharing",
+    );
+  }
+  if (filters.airConditioned !== undefined) {
+    labels.push(filters.airConditioned ? "AC" : "Non-AC");
+  }
+  if (filters.furnishing) {
+    labels.push(filters.furnishing === "furnished" ? "Furnished" : "Semi-furnished");
+  }
+  if (filters.food) {
+    labels.push(filters.food === "included" ? "Food included" : "Food excluded");
+  }
+  if (filters.moveInDate) labels.push(`Move-in ${filters.moveInDate}`);
+  if (filters.attachedBathroom) labels.push("Attached bathroom");
+  for (const slug of filters.amenities) {
+    labels.push(amenityOptions.find((amenity) => amenity.slug === slug)?.label ?? slug);
+  }
+
+  return labels;
+}
+
+function SearchLoading() {
+  return (
+    <div className="service-state loading-state" role="status">
+      <span className="loading-dot" />
+      <p>Loading published homes…</p>
+    </div>
+  );
+}
