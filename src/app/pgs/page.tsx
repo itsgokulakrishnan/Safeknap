@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ArrowLeft, ArrowRight, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Search } from "lucide-react";
 import { PropertyCard } from "@/components/property-card";
 import { PgSearchForm } from "@/components/pg-search-form";
 import { DemoListingNotice } from "@/components/demo-listing-notice";
@@ -60,6 +60,16 @@ async function SearchExperience({
   const parsed = parseListingFilters(rawParams);
   const filters = parsed.success ? parsed.data : undefined;
   const amenities = filters?.amenities ?? [];
+  const activeAdvancedFilterCount = filters
+    ? [
+        filters.audience !== undefined,
+        filters.airConditioned !== undefined,
+        filters.furnishing !== undefined,
+        filters.food !== undefined,
+        filters.amenities.length > 0,
+        filters.attachedBathroom !== undefined,
+      ].filter(Boolean).length
+    : 0;
 
   return (
     <>
@@ -76,32 +86,35 @@ async function SearchExperience({
       <aside className="filter-panel">
         <div className="filter-panel-heading">
           <div>
-            <p className="eyebrow">MAKE IT YOURS</p>
-            <h2>Refine your search</h2>
+            <p className="eyebrow">MORE TO CONSIDER</p>
+            <h2>Refine your results</h2>
           </div>
           <Search size={18} aria-hidden="true" />
         </div>
+        <p className="filter-panel-context">
+          Location, move-in date and room sharing are set in the search bar above.
+        </p>
         <form id="listing-filter-form" action="/pgs" method="get" className="filter-form">
-          <label>
-            <span>City</span>
-            <input
-              name="city"
-              type="text"
-              maxLength={80}
-              defaultValue={filters?.city ?? firstParam(rawParams.city) ?? "Bengaluru"}
-              required
-            />
-          </label>
-          <label>
-            <span>Neighbourhood</span>
-            <input
-              name="locality"
-              type="search"
-              maxLength={80}
-              placeholder="Any neighbourhood"
-              defaultValue={filters?.locality ?? firstParam(rawParams.locality) ?? ""}
-            />
-          </label>
+          <input
+            type="hidden"
+            name="city"
+            value={filters?.city ?? firstParam(rawParams.city) ?? "Bengaluru"}
+          />
+          <input
+            type="hidden"
+            name="locality"
+            value={filters?.locality ?? firstParam(rawParams.locality) ?? ""}
+          />
+          <input
+            type="hidden"
+            name="moveInDate"
+            value={filters?.moveInDate ?? ""}
+          />
+          <input
+            type="hidden"
+            name="occupancy"
+            value={filters?.occupancy ?? ""}
+          />
           <div className="filter-two-column">
             <label>
               <span>Min rent / month</span>
@@ -137,88 +150,86 @@ async function SearchExperience({
               <option value="co_living">Co-living</option>
             </select>
           </label>
-          <label>
-            <span>Who is this home for?</span>
-            <select name="audience" defaultValue={filters?.audience ?? ""}>
-              <option value="">Any resident</option>
-              <option value="student">Students</option>
-              <option value="working_professional">Working professionals</option>
-            </select>
-          </label>
-          <label>
-            <span>Room sharing</span>
-            <select name="occupancy" defaultValue={filters?.occupancy ?? ""}>
-              <option value="">Any occupancy</option>
-              <option value="single">Single</option>
-              <option value="double">Double sharing</option>
-              <option value="triple">Triple sharing</option>
-              <option value="four_sharing">Four sharing</option>
-            </select>
-          </label>
-          <div className="filter-two-column">
-            <label>
-              <span>Air conditioning</span>
-              <select
-                name="airConditioned"
-                defaultValue={
-                  filters?.airConditioned === undefined
-                    ? ""
-                    : String(filters.airConditioned)
-                }
-              >
-                <option value="">Any</option>
-                <option value="true">AC</option>
-                <option value="false">Non-AC</option>
-              </select>
-            </label>
-            <label>
-              <span>Furnishing</span>
-              <select name="furnishing" defaultValue={filters?.furnishing ?? ""}>
-                <option value="">Any</option>
-                <option value="furnished">Furnished</option>
-                <option value="semi_furnished">Semi-furnished</option>
-              </select>
-            </label>
-          </div>
-          <label>
-            <span>Food</span>
-            <select name="food" defaultValue={filters?.food ?? ""}>
-              <option value="">Any food plan</option>
-              <option value="included">Included in rent</option>
-              <option value="excluded">Not included in rent</option>
-            </select>
-          </label>
-          <label>
-            <span>Move-in date</span>
-            <input
-              name="moveInDate"
-              type="date"
-              defaultValue={filters?.moveInDate ?? ""}
-            />
-          </label>
-          <fieldset className="amenity-filters">
-            <legend>Amenities</legend>
-            {amenityOptions.map((amenity) => (
-              <label className="check-option" key={amenity.slug}>
-                <input
-                  type="checkbox"
-                  name="amenities"
-                  value={amenity.slug}
-                  defaultChecked={amenities.includes(amenity.slug)}
-                />
-                <span>{amenity.label}</span>
+          <details
+            className="advanced-filter-options"
+            open={activeAdvancedFilterCount > 0}
+          >
+            <summary>
+              <span>Room features & amenities</span>
+              {activeAdvancedFilterCount > 0 && (
+                <span className="advanced-filter-count">
+                  {activeAdvancedFilterCount} selected
+                </span>
+              )}
+              <ChevronDown size={16} aria-hidden="true" />
+            </summary>
+            <div className="advanced-filter-fields">
+              <label>
+                <span>Who is this home for?</span>
+                <select name="audience" defaultValue={filters?.audience ?? ""}>
+                  <option value="">Any resident</option>
+                  <option value="student">Students</option>
+                  <option value="working_professional">Working professionals</option>
+                </select>
               </label>
-            ))}
-            <label className="check-option">
-              <input
-                type="checkbox"
-                name="attachedBathroom"
-                value="true"
-                defaultChecked={filters?.attachedBathroom === true}
-              />
-              <span>Attached bathroom</span>
-            </label>
-          </fieldset>
+              <div className="filter-two-column">
+                <label>
+                  <span>Air conditioning</span>
+                  <select
+                    name="airConditioned"
+                    defaultValue={
+                      filters?.airConditioned === undefined
+                        ? ""
+                        : String(filters.airConditioned)
+                    }
+                  >
+                    <option value="">Any</option>
+                    <option value="true">AC</option>
+                    <option value="false">Non-AC</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Furnishing</span>
+                  <select name="furnishing" defaultValue={filters?.furnishing ?? ""}>
+                    <option value="">Any</option>
+                    <option value="furnished">Furnished</option>
+                    <option value="semi_furnished">Semi-furnished</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                <span>Food</span>
+                <select name="food" defaultValue={filters?.food ?? ""}>
+                  <option value="">Any food plan</option>
+                  <option value="included">Included in rent</option>
+                  <option value="excluded">Not included in rent</option>
+                </select>
+              </label>
+              <fieldset className="amenity-filters">
+                <legend>Amenities</legend>
+                {amenityOptions.map((amenity) => (
+                  <label className="check-option" key={amenity.slug}>
+                    <input
+                      type="checkbox"
+                      name="amenities"
+                      value={amenity.slug}
+                      defaultChecked={amenities.includes(amenity.slug)}
+                    />
+                    <span>{amenity.label}</span>
+                  </label>
+                ))}
+                <label className="check-option">
+                  <input
+                    type="checkbox"
+                    name="attachedBathroom"
+                    value="true"
+                    defaultChecked={filters?.attachedBathroom === true}
+                  />
+                  <span>Attached bathroom</span>
+                </label>
+              </fieldset>
+            </div>
+          </details>
           <p className="availability-disclosure">
             Move-in matches only include availability confirmed by a property
             within the last 7 days. Sample rooms are never treated as available.

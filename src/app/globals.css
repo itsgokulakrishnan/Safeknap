@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource-variable/instrument-sans/standard.css";
+@import "@fontsource-variable/inter/standard.css";
 
 :root {
   --paper: #f7f8fc;
@@ -9,7 +9,7 @@
   --forest-deep: #18233d;
   --clay: #e8ad35;
   --line: #e2e7f0;
-  --sans: "Instrument Sans Variable", "Avenir Next", "Segoe UI", sans-serif;
+  --sans: "Inter Variable", Inter, "Avenir Next", "Segoe UI", sans-serif;
 }
 
 @theme inline {
@@ -2096,6 +2096,7 @@ h2 em {
   font-size: clamp(44px, 5vw, 65px);
   letter-spacing: -3.4px;
   line-height: 1.03;
+  text-wrap: balance;
 }
 
 .listing-page-heading h1 em,
@@ -2148,6 +2149,81 @@ h2 em {
   font-size: 22px;
   font-weight: 500;
   letter-spacing: -0.5px;
+}
+
+.filter-panel-context {
+  margin: -8px 0 17px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.advanced-filter-options {
+  overflow: hidden;
+  border: 1px solid #e2e7f0;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.advanced-filter-options > summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  color: #344054;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 650;
+  list-style: none;
+}
+
+.advanced-filter-options > summary::-webkit-details-marker {
+  display: none;
+}
+
+.advanced-filter-options > summary > svg {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: #667085;
+  transition: transform 150ms ease;
+}
+
+.advanced-filter-options[open] > summary {
+  border-bottom: 1px solid #e8ecf3;
+}
+
+.advanced-filter-options[open] > summary > svg {
+  transform: rotate(180deg);
+}
+
+.advanced-filter-count {
+  margin-left: auto;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: #f0f3ff;
+  color: #344cae;
+  font-size: 9px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.advanced-filter-options[open] .advanced-filter-count {
+  margin-left: 0;
+}
+
+.advanced-filter-fields {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+
+.advanced-filter-fields > label {
+  display: grid;
+  gap: 6px;
+  color: #475467;
+  font-size: 10px;
+  font-weight: 600;
 }
 
 .filter-form {
@@ -2585,6 +2661,7 @@ h2 em {
 
 .property-hero h1 {
   font-size: clamp(42px, 4.5vw, 60px);
+  text-wrap: balance;
 }
 
 .property-hero-copy > p:not(.eyebrow) {
@@ -3438,7 +3515,7 @@ h2 em {
   --forest-deep: #18233d;
   --clay: #e8ad35;
   --line: #e2e7f0;
-  --sans: "Instrument Sans Variable", "Avenir Next", "Segoe UI", sans-serif;
+  --sans: "Inter Variable", Inter, "Avenir Next", "Segoe UI", sans-serif;
 }
 
 body {
