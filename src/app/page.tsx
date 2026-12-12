@@ -15,45 +15,11 @@ import { PgSearchForm } from "@/components/pg-search-form";
 import { DemoListingNotice } from "@/components/demo-listing-notice";
 import type { ListingFilters } from "@/lib/listing-filters";
 import { searchPublishedProperties } from "@/lib/properties";
-
-const neighbourhoods = [
-  {
-    name: "Indiranagar",
-    note: "Independent cafés, metro links and lively side streets.",
-    image:
-      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    name: "Koramangala",
-    note: "A social, energetic pocket with plenty happening close by.",
-    image:
-      "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    name: "HSR Layout",
-    note: "Planned blocks, local parks and an easy everyday rhythm.",
-    image:
-      "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    name: "Jayanagar",
-    note: "Tree-lined avenues and established neighbourhood markets.",
-    image:
-      "https://images.unsplash.com/photo-1449844908441-8829872d2607?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    name: "Whitefield",
-    note: "A growing east-side hub with room to make your own.",
-    image:
-      "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    name: "BTM Layout",
-    note: "Well-connected, lively and close to south Bengaluru essentials.",
-    image:
-      "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=900&q=85",
-  },
-];
+import {
+  getLifestyleSearchHref,
+  lifestylePages,
+  neighbourhoods,
+} from "@/lib/discovery-content";
 
 const faqs = [
   {
@@ -303,9 +269,9 @@ export default function Home() {
             <div><BedDouble size={19} /><span>Room options that are easy to compare</span></div>
             <div><ShieldCheck size={19} /><span>Property details, clearly presented</span></div>
           </div>
-          <a className="text-link" href="#approach">
+          <Link className="text-link" href="/how-it-works">
             How we make it clearer <ArrowRight size={16} />
-          </a>
+          </Link>
         </div>
       </section>
 
@@ -321,12 +287,12 @@ export default function Home() {
           </p>
         </div>
         <div className="audience-links">
-          <Link href="/pgs?city=Bengaluru&audience=student">
+          <Link href={getLifestyleSearchHref(lifestylePages.students.searchFilters)}>
             <span>01 / STUDY & STAY</span>
             <strong>For students</strong>
             <span className="audience-link-arrow"><ArrowRight size={19} /></span>
           </Link>
-          <Link href="/pgs?city=Bengaluru&audience=working_professional">
+          <Link href={getLifestyleSearchHref(lifestylePages["working-professionals"].searchFilters)}>
             <span>02 / WORK & LIVE</span>
             <strong>For working professionals</strong>
             <span className="audience-link-arrow"><ArrowRight size={19} /></span>
@@ -397,6 +363,9 @@ export default function Home() {
             partnerships will open as the first Bengaluru collection takes shape.
           </p>
           <span className="coming-soon"><span /> OWNER PARTNERSHIPS — COMING SOON</span>
+          <Link className="owner-details-link" href="/owners">
+            See owner partnership details <ArrowRight size={15} />
+          </Link>
         </div>
       </section>
 

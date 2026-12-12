@@ -1,5 +1,13 @@
 import Link from "next/link";
-import { ArrowUpRight, ClipboardList, Search } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChevronDown,
+  ClipboardList,
+  Menu,
+  Search,
+} from "lucide-react";
+import { lifestylePages, neighbourhoods } from "@/lib/discovery-content";
 
 export function SiteHeader() {
   return (
@@ -10,14 +18,9 @@ export function SiteHeader() {
         <span className="wordmark-period">.</span>
       </Link>
       <nav className="main-nav" aria-label="Main navigation">
-        <Link className="nav-explore-link" href="/pgs">
-          <Search size={15} aria-hidden="true" />
-          <span>Explore PGs</span>
-        </Link>
-        <Link href="/#approach">How it works</Link>
-        <Link href="/about">About Safeknap</Link>
+        <NavigationLinks />
       </nav>
-      <Link className="mobile-find-link" href="/pgs">
+      <Link className="mobile-find-link" href="/pgs" aria-label="Find a PG">
         <Search size={16} aria-hidden="true" />
         <span>Find a PG</span>
       </Link>
@@ -26,12 +29,86 @@ export function SiteHeader() {
           <ClipboardList size={16} aria-hidden="true" />
           <span>My enquiries</span>
         </Link>
-        <Link className="header-link" href="/#owners">
+        <Link className="header-link" href="/owners">
           <span className="owner-link-full">List your property</span>
           <span className="owner-link-short">For owners</span>
           <ArrowUpRight size={15} strokeWidth={1.8} />
         </Link>
       </div>
+      <details className="site-mobile-menu">
+        <summary aria-label="Open navigation menu">
+          <Menu size={19} aria-hidden="true" />
+          <span>Menu</span>
+        </summary>
+        <div className="mobile-menu-panel">
+          <nav className="main-nav mobile-main-nav" aria-label="Mobile navigation">
+            <NavigationLinks includeSecondaryPages />
+          </nav>
+          <Link className="mobile-owner-link" href="/owners">
+            For property owners <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+      </details>
     </header>
+  );
+}
+
+function NavigationLinks({
+  includeSecondaryPages = false,
+}: {
+  includeSecondaryPages?: boolean;
+}) {
+  return (
+    <>
+      <Link className="nav-explore-link" href="/pgs">
+        <Search size={15} aria-hidden="true" />
+        <span>Explore PGs</span>
+      </Link>
+      <details className="nav-dropdown">
+        <summary>
+          <span>Locations</span>
+          <ChevronDown size={14} aria-hidden="true" />
+        </summary>
+        <div className="nav-dropdown-panel">
+          <p>EXPLORE BENGALURU</p>
+          {neighbourhoods.map((area) => (
+            <Link
+              href={`/pgs?city=Bengaluru&locality=${encodeURIComponent(area.name)}`}
+              key={area.name}
+            >
+              {area.name}
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          ))}
+          <Link className="nav-dropdown-feature" href="/locations">
+            All Bengaluru areas <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
+      </details>
+      <details className="nav-dropdown">
+        <summary>
+          <span>Find your fit</span>
+          <ChevronDown size={14} aria-hidden="true" />
+        </summary>
+        <div className="nav-dropdown-panel">
+          <p>PGs BY LIFESTYLE</p>
+          {Object.entries(lifestylePages).map(([slug, page]) => (
+            <Link href={`/pgs-for/${slug}`} key={slug}>
+              {page.navLabel}
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+      </details>
+      <Link href="/how-it-works">How it works</Link>
+      <Link href="/guides">Guides</Link>
+      {includeSecondaryPages && (
+        <>
+          <Link href="/account">My enquiries</Link>
+          <Link href="/about">About Safeknap</Link>
+          <Link href="/contact">Contact</Link>
+        </>
+      )}
+    </>
   );
 }

@@ -12,7 +12,11 @@ export function SiteFooter() {
       <div className="footer-bottom">
         <span>© Safeknap. Made for the next chapter.</span>
         <Link href="/pgs">Explore homes <ArrowUpRight size={14} /></Link>
+        <Link href="/locations">Locations</Link>
+        <Link href="/how-it-works">How it works</Link>
+        <Link href="/guides">Guides</Link>
         <Link href="/account">My account</Link>
+        <Link href="/owners">For owners</Link>
         <Link href="/about">About</Link>
         <Link href="/contact">Contact</Link>
         <Link href="/privacy">Privacy</Link>
