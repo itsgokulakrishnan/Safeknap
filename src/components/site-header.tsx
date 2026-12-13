@@ -4,6 +4,8 @@ import {
   ArrowUpRight,
   ChevronDown,
   ClipboardList,
+  House,
+  MapPin,
   Menu,
   Search,
 } from "lucide-react";
@@ -13,9 +15,21 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <Link className="wordmark" href="/" aria-label="Safeknap home">
-        <span className="wordmark-mark" aria-hidden="true">S</span>
+        <span className="wordmark-mark" aria-hidden="true">
+          <House size={19} strokeWidth={1.8} />
+          <span className="wordmark-mark-accent" />
+        </span>
         <span>Safeknap</span>
         <span className="wordmark-period">.</span>
+      </Link>
+      <Link
+        className="header-city-link"
+        href="/locations"
+        aria-label="Browse Bengaluru locations"
+      >
+        <MapPin size={15} aria-hidden="true" />
+        <span>Bengaluru</span>
+        <ChevronDown size={14} aria-hidden="true" />
       </Link>
       <nav className="main-nav" aria-label="Main navigation">
         <NavigationLinks />
@@ -27,7 +41,7 @@ export function SiteHeader() {
       <div className="header-actions">
         <Link className="account-link" href="/account" aria-label="My enquiries">
           <ClipboardList size={16} aria-hidden="true" />
-          <span>Enquiries</span>
+          <span>My enquiries</span>
         </Link>
         <Link className="header-link" href="/owners">
           <span className="owner-link-full">List your property</span>
@@ -60,10 +74,13 @@ function NavigationLinks({
 }) {
   return (
     <>
-      <Link href="/pgs">Stays</Link>
+      <Link className="nav-explore-link" href="/pgs">
+        <Search size={15} aria-hidden="true" />
+        <span>Explore Stays</span>
+      </Link>
       <details className="nav-dropdown">
         <summary>
-          <span>Locations</span>
+          <span>Localities</span>
           <ChevronDown size={14} aria-hidden="true" />
         </summary>
         <div className="nav-dropdown-panel">

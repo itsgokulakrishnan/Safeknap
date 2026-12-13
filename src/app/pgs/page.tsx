@@ -88,7 +88,15 @@ async function SearchExperience({
         expectedMoveOutDate={filters?.expectedMoveOutDate ?? ""}
         occupancy={filters?.occupancy ?? ""}
         gender={filters?.gender ?? ""}
+        stayMode={filters?.stayMode}
       />
+      {filters?.stayMode && (
+        <p className="stay-mode-disclosure">
+          This selects your requested date range. Current listing prices are
+          monthly; confirm the accepted stay length and availability directly
+          with the property.
+        </p>
+      )}
     </section>
     <div className="listing-results-layout">
       <ResponsiveFilterPanel activeFilterCount={activeFilterCount}>
@@ -104,6 +112,13 @@ async function SearchExperience({
             Location, stay dates and room sharing are set in the search bar above.
           </p>
           <form id="listing-filter-form" action="/pgs" method="get" className="filter-form">
+            {filters?.stayMode && (
+              <input
+                type="hidden"
+                name="stayMode"
+                value={filters.stayMode}
+              />
+            )}
             <input
               type="hidden"
               name="city"
@@ -420,6 +435,7 @@ function paginationHref(filters: ListingFilters, page: number) {
     sort: filters.sort,
     page: String(page),
   });
+  if (filters.stayMode) params.set("stayMode", filters.stayMode);
   if (filters.locality) params.set("locality", filters.locality);
   if (filters.minRent !== undefined) params.set("minRent", String(filters.minRent));
   if (filters.maxRent !== undefined) params.set("maxRent", String(filters.maxRent));

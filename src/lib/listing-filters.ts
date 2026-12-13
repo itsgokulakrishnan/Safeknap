@@ -4,10 +4,13 @@ const booleanParameter = z
   .enum(["true", "false"])
   .transform((value) => value === "true");
 
+const stayModeParameter = z.enum(["daily", "weekly", "monthly", "long_term"]);
+
 const listingFilterSchema = z
   .object({
     city: z.string().trim().min(1).max(80).default("Bengaluru"),
     locality: z.string().trim().max(80).optional(),
+    stayMode: stayModeParameter.optional(),
     minRent: z.coerce.number().int().min(0).max(10_000_000).optional(),
     maxRent: z.coerce.number().int().min(0).max(10_000_000).optional(),
     gender: z.enum(["men_only", "women_only", "co_living"]).optional(),
@@ -54,6 +57,7 @@ const listingFilterSchema = z
   );
 
 export type ListingFilters = z.infer<typeof listingFilterSchema>;
+export type StayMode = z.infer<typeof stayModeParameter>;
 
 export type ListingSearchParams = Record<
   string,

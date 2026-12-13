@@ -10,6 +10,7 @@ import {
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import type { StayMode } from "@/lib/listing-filters";
 
 type PgSearchFormProps = {
   variant?: "hero" | "compact";
@@ -19,6 +20,7 @@ type PgSearchFormProps = {
   expectedMoveOutDate?: string;
   occupancy?: string;
   gender?: string;
+  stayMode?: StayMode;
 };
 
 const occupancyOptions = [
@@ -37,6 +39,17 @@ const stayDurationOptions = [
   ["24", "2 years"],
 ] as const;
 
+const stayModes = [
+  { mode: "daily", label: "Daily", duration: "1–6 nights" },
+  { mode: "weekly", label: "Weekly", duration: "7–29 nights" },
+  { mode: "monthly", label: "Monthly", duration: "30+ days" },
+  { mode: "long_term", label: "Long-term", duration: "3–12 months" },
+] as const satisfies readonly {
+  mode: StayMode;
+  label: string;
+  duration: string;
+}[];
+
 export function PgSearchForm({
   variant = "hero",
   city = "Bengaluru",
@@ -45,6 +58,7 @@ export function PgSearchForm({
   expectedMoveOutDate = "",
   occupancy = "",
   gender = "",
+  stayMode: initialStayMode,
 }: PgSearchFormProps) {
   const id = `pg-search-${variant}`;
   const [selectedMoveInDate, setSelectedMoveInDate] = useState(moveInDate);
@@ -54,9 +68,11 @@ export function PgSearchForm({
     getStayDuration(moveInDate, expectedMoveOutDate),
   );
   const [stayMode, setStayMode] = useState<
-    "daily" | "weekly" | "monthly" | "long_term" | "custom"
+    StayMode | "custom"
   >(() =>
-    getStayMode(moveInDate, expectedMoveOutDate),
+    moveInDate && expectedMoveOutDate
+      ? getStayMode(moveInDate, expectedMoveOutDate)
+      : initialStayMode ?? "custom",
   );
 
   function selectStayMode(mode: "daily" | "weekly" | "monthly" | "long_term") {
@@ -85,33 +101,29 @@ export function PgSearchForm({
 
   return (
     <form
-      key={`${variant}-${city}-${locality}-${moveInDate}-${expectedMoveOutDate}-${occupancy}-${gender}`}
+      key={`${variant}-${city}-${locality}-${moveInDate}-${expectedMoveOutDate}-${occupancy}-${gender}-${initialStayMode ?? ""}`}
       action="/pgs"
       method="get"
       className={`pg-search-form pg-search-form-${variant}`}
     >
-      {
-        <div className="stay-mode-selector" role="tablist" aria-label="Stay duration">
-          {[
-            ["daily", "Daily", "1–6 nights"],
-            ["weekly", "Weekly", "7–29 nights"],
-            ["monthly", "Monthly", "30+ days"],
-            ["long_term", "Long-term", "3–12 months"],
-          ].map(([mode, label, duration]) => (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={stayMode === mode}
-              className={stayMode === mode ? "is-active" : ""}
-              onClick={() => selectStayMode(mode as "daily" | "weekly" | "monthly" | "long_term")}
-              key={mode}
-            >
-              <span>{label}</span>
-              <span>{duration}</span>
-            </button>
-          ))}
-        </div>
-      }
+      {stayMode !== "custom" && (
+        <input type="hidden" name="stayMode" value={stayMode} />
+      )}
+      <div className="stay-mode-selector" role="tablist" aria-label="Stay duration">
+        {stayModes.map(({ mode, label, duration }) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={stayMode === mode}
+            className={stayMode === mode ? "is-active" : ""}
+            onClick={() => selectStayMode(mode)}
+            key={mode}
+          >
+            <span>{label}</span>
+            <span>{duration}</span>
+          </button>
+        ))}
+      </div>
       <label className="pg-search-field" htmlFor={`${id}-city`}>
         <span className="pg-search-field-icon"><MapPin size={18} /></span>
         <span>
@@ -294,7 +306,7 @@ function getStayDuration(moveInDate: string, moveOutDate: string) {
 function getStayMode(
   moveInDate: string,
   moveOutDate: string,
-): "daily" | "weekly" | "monthly" | "long_term" | "custom" {
+): StayMode | "custom" {
   if (!moveInDate || !moveOutDate) return "custom";
   if (moveOutDate === addDays(moveInDate, 1)) return "daily";
   if (moveOutDate === addDays(moveInDate, 7)) return "weekly";

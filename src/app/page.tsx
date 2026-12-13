@@ -1,9 +1,20 @@
 import {
   ArrowRight,
+  BedDouble,
+  BriefcaseBusiness,
+  Building2,
+  CalendarCheck2,
+  CalendarDays,
   CalendarRange,
   Check,
+  GraduationCap,
+  House,
+  Hotel,
   MapPin,
   ShieldCheck,
+  Sun,
+  TrainFront,
+  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -145,8 +156,149 @@ const homeSearchShortcuts = [
     ),
   },
   { label: "Under ₹10,000", href: "/pgs?city=Bengaluru&maxRent=10000" },
+  { label: "Short stays", href: "/pgs?city=Bengaluru&stayMode=daily" },
   { label: "Recently added", href: "/pgs?city=Bengaluru&sort=newest" },
 ];
+
+const lifestyleDiscoveries = [
+  {
+    key: "professionals",
+    eyebrow: "WORK & LIVE",
+    title: "Working Professionals",
+    description: "Homes tagged for working professionals, with published room and rent details.",
+    action: "Explore professional stays",
+    href: getLifestyleSearchHref(
+      lifestylePages["working-professionals"].searchFilters,
+    ),
+    image:
+      "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=85",
+    alt: "Illustrative shared workspace",
+  },
+  {
+    key: "students",
+    eyebrow: "STUDY & STAY",
+    title: "Students",
+    description: "Browse published PGs explicitly tagged for student stays.",
+    action: "Explore student stays",
+    href: getLifestyleSearchHref(lifestylePages.students.searchFilters),
+    image:
+      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=85",
+    alt: "Illustrative students studying together",
+  },
+  {
+    key: "relocation",
+    eyebrow: "A FRESH START",
+    title: "New to Bengaluru",
+    description: "Start with published Bengaluru homes and compare their details before enquiring.",
+    action: "Explore Bengaluru stays",
+    href: "/pgs?city=Bengaluru",
+    image:
+      "https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=1200&q=85",
+    alt: "Illustrative Bengaluru city view",
+  },
+  {
+    key: "short-term",
+    eyebrow: "FLEXIBLE DATES",
+    title: "Short-term Visitors",
+    description: "Choose intended dates, then confirm stay length and availability with the property.",
+    action: "Start a short-stay search",
+    href: "/pgs?city=Bengaluru&stayMode=daily",
+    image:
+      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=85",
+    alt: "Illustrative furnished accommodation interior",
+  },
+] as const;
+
+const accommodationTypes = [
+  {
+    label: "PGs",
+    description: "Browse published PG listings",
+    icon: BedDouble,
+    href: "/pgs?city=Bengaluru",
+  },
+  {
+    label: "Co-living",
+    description: "Search homes tagged as co-living",
+    icon: Users,
+    href: getLifestyleSearchHref(lifestylePages["co-living"].searchFilters),
+  },
+  {
+    label: "Hostels",
+    description: "Not yet searchable in Safeknap",
+    icon: Hotel,
+    href: undefined,
+  },
+  {
+    label: "Serviced Apartments",
+    description: "Not yet searchable in Safeknap",
+    icon: Building2,
+    href: undefined,
+  },
+  {
+    label: "Guest Houses",
+    description: "Not yet searchable in Safeknap",
+    icon: House,
+    href: undefined,
+  },
+] as const;
+
+const stayDurationDiscoveries = [
+  {
+    mode: "daily",
+    label: "Daily stays",
+    duration: "1–6 nights",
+    note: "Choose dates for a short visit",
+    icon: Sun,
+  },
+  {
+    mode: "weekly",
+    label: "Weekly stays",
+    duration: "7–29 nights",
+    note: "Set a week-or-two date range",
+    icon: CalendarDays,
+  },
+  {
+    mode: "monthly",
+    label: "Monthly stays",
+    duration: "30+ days",
+    note: "Compare published monthly rent",
+    icon: CalendarRange,
+  },
+  {
+    mode: "long_term",
+    label: "Long-term stays",
+    duration: "3–12 months",
+    note: "Ask about the property's accepted term",
+    icon: CalendarCheck2,
+  },
+] as const;
+
+const commuteDiscoveries = [
+  {
+    title: "IT park corridors",
+    description: "Search by locality around major Bengaluru work hubs.",
+    icon: BriefcaseBusiness,
+    localities: ["Whitefield", "Bellandur", "Electronic City"],
+    href: undefined,
+    action: undefined,
+  },
+  {
+    title: "Colleges & universities",
+    description: "Find homes tagged for students, or start with a locality.",
+    icon: GraduationCap,
+    localities: ["Koramangala", "Jayanagar"],
+    href: getLifestyleSearchHref(lifestylePages.students.searchFilters),
+    action: "Student-tagged stays",
+  },
+  {
+    title: "Metro-side localities",
+    description: "Explore neighbourhoods; exact station distances are not listed.",
+    icon: TrainFront,
+    localities: ["Indiranagar", "Jayanagar", "Whitefield"],
+    href: undefined,
+    action: undefined,
+  },
+] as const;
 
 export default function Home() {
   return (
@@ -187,7 +339,7 @@ export default function Home() {
       </section>
 
       <section className="booking-home-search-wrap" aria-label="Search PGs">
-        <div className="booking-home-search">
+        <div className="booking-home-search" id="home-search">
           <PgSearchForm variant="hero" />
         </div>
       </section>
@@ -216,59 +368,37 @@ export default function Home() {
             </h2>
           </div>
           <p>
-            Start with what brings you to Bengaluru. Browse published homes
-            marked for students or working professionals.
+            Explore stays by what brings you to the city. Listings are only
+            described by the preferences recorded on Safeknap.
           </p>
         </div>
         <div className="lifestyle-grid">
-          <Link
-            className="lifestyle-card lifestyle-card-professionals"
-            href={getLifestyleSearchHref(
-              lifestylePages["working-professionals"].searchFilters,
-            )}
-          >
-            <span
-              className="lifestyle-card-image"
-              role="img"
-              aria-label="Illustrative shared workspace"
-              style={{
-                backgroundImage:
-                  "url(\"https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=85\")",
-              }}
-            />
-            <span className="lifestyle-card-copy">
-              <span>WORK &amp; LIVE</span>
-              <strong>For working professionals</strong>
-              <span>
-                Explore homes tagged for your next work chapter
-                <ArrowRight size={16} />
+          {lifestyleDiscoveries.map((stay) => (
+            <Link
+              className={`lifestyle-card lifestyle-card-${stay.key}`}
+              href={stay.href}
+              key={stay.key}
+            >
+              <span
+                className="lifestyle-card-image"
+                role="img"
+                aria-label={stay.alt}
+                style={{ backgroundImage: `url("${stay.image}")` }}
+              />
+              <span className="lifestyle-card-copy">
+                <span>{stay.eyebrow}</span>
+                <strong>{stay.title}</strong>
+                <span className="lifestyle-card-description">
+                  {stay.description}
+                </span>
+                <span className="lifestyle-card-action">
+                  {stay.action}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </span>
               </span>
-            </span>
-            <span className="lifestyle-photo-note">Illustrative photo</span>
-          </Link>
-          <Link
-            className="lifestyle-card lifestyle-card-students"
-            href={getLifestyleSearchHref(lifestylePages.students.searchFilters)}
-          >
-            <span
-              className="lifestyle-card-image"
-              role="img"
-              aria-label="Illustrative university campus"
-              style={{
-                backgroundImage:
-                  "url(\"https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1000&q=85\")",
-              }}
-            />
-            <span className="lifestyle-card-copy">
-              <span>STUDY &amp; STAY</span>
-              <strong>For students</strong>
-              <span>
-                See homes tagged for student stays
-                <ArrowRight size={16} />
-              </span>
-            </span>
-            <span className="lifestyle-photo-note">Illustrative photo</span>
-          </Link>
+              <span className="lifestyle-photo-note">Illustrative photo</span>
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -276,6 +406,105 @@ export default function Home() {
         <Suspense fallback={<HomeListingsLoading />}>
           <HomePropertyCollections />
         </Suspense>
+      </section>
+
+      <section
+        className="home-catalog-section section-wrap"
+        aria-labelledby="accommodation-types-heading"
+      >
+        <div className="home-catalog-heading">
+          <div>
+            <p className="eyebrow">EXPLORE ACCOMMODATION TYPES</p>
+            <h2 id="accommodation-types-heading">Choose the kind of stay</h2>
+          </div>
+          <p>
+            PG and co-living searches use Safeknap&apos;s current listing data.
+            Other accommodation types are shown as unavailable until they can
+            be searched accurately.
+          </p>
+        </div>
+        <div className="home-type-grid">
+          {accommodationTypes.map((type) => {
+            const Icon = type.icon;
+            const content = (
+              <>
+                <span className="home-discovery-icon">
+                  <Icon size={20} aria-hidden="true" />
+                </span>
+                <strong>{type.label}</strong>
+                <span className="home-type-card-description">
+                  {type.description}
+                </span>
+                {type.href && (
+                  <span className="home-discovery-action">
+                    Explore <ArrowRight size={15} aria-hidden="true" />
+                  </span>
+                )}
+              </>
+            );
+
+            return type.href ? (
+              <Link className="home-type-card" href={type.href} key={type.label}>
+                {content}
+              </Link>
+            ) : (
+              <article
+                className="home-type-card home-type-card-unavailable"
+                key={type.label}
+              >
+                {content}
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section
+        className="home-duration-section section-wrap"
+        aria-labelledby="stay-durations-heading"
+      >
+        <div className="home-catalog-heading">
+          <div>
+            <p className="eyebrow">FLEXIBLE STAY PLANS</p>
+            <h2 id="stay-durations-heading">Stays for every duration</h2>
+          </div>
+          <p>
+            These are date presets, not duration guarantees. Search currently
+            uses recent move-in availability and monthly room rents; confirm
+            your full term and end-date availability with each property.
+          </p>
+        </div>
+        <div className="home-duration-grid">
+          {stayDurationDiscoveries.map((stay) => {
+            const Icon = stay.icon;
+            const params = new URLSearchParams({
+              city: "Bengaluru",
+              stayMode: stay.mode,
+            });
+
+            return (
+              <Link
+                className="home-duration-card"
+                href={`/pgs?${params.toString()}`}
+                key={stay.mode}
+              >
+                <span className="home-discovery-icon">
+                  <Icon size={20} aria-hidden="true" />
+                </span>
+                <span className="home-duration-copy">
+                  <strong>{stay.label}</strong>
+                  <span>{stay.duration}</span>
+                  <span>{stay.note}</span>
+                </span>
+                <ArrowRight
+                  className="home-duration-arrow"
+                  size={17}
+                  aria-hidden="true"
+                />
+              </Link>
+            );
+          })}
+        </div>
       </section>
 
       <section className="city-section section-wrap" aria-labelledby="city-heading">
@@ -425,6 +654,51 @@ export default function Home() {
             </Link>
           ))}
         </div>
+
+        <div className="home-commute-discovery">
+          <div className="home-commute-heading">
+            <div>
+              <p className="eyebrow">WORK, CAMPUS &amp; TRANSIT</p>
+              <h3>Stay close to where life happens</h3>
+            </div>
+            <p>
+              Start with a locality or student-tagged search. Exact distances
+              to IT parks, campuses and metro stations are not stored in
+              Safeknap listings yet.
+            </p>
+          </div>
+          <div className="home-commute-grid">
+            {commuteDiscoveries.map((hub) => {
+              const Icon = hub.icon;
+
+              return (
+                <article className="home-commute-card" key={hub.title}>
+                  <span className="home-discovery-icon">
+                    <Icon size={20} aria-hidden="true" />
+                  </span>
+                  <h4>{hub.title}</h4>
+                  <p>{hub.description}</p>
+                  {hub.href && (
+                    <Link href={hub.href}>
+                      {hub.action}
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
+                  )}
+                  <div className="home-commute-links">
+                    {hub.localities.map((locality) => (
+                      <Link
+                        href={`/pgs?city=Bengaluru&locality=${encodeURIComponent(locality)}`}
+                        key={locality}
+                      >
+                        {locality}
+                      </Link>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
       </section>
 
       <section className="approach-section section-wrap" id="approach">
@@ -529,15 +803,6 @@ async function HomePropertyCollections() {
     )
     .slice(0, 3);
 
-  if (newestResults.items.length === 0) {
-    return (
-      <div className="home-listings-empty" role="status">
-        <p className="eyebrow">NO PUBLISHED HOMES YET</p>
-        <p>As soon as verified homes are published for Bengaluru, you&apos;ll find them here.</p>
-      </div>
-    );
-  }
-
   const favouriteIds = [
     ...featuredItems,
     ...availableItems,
@@ -555,17 +820,17 @@ async function HomePropertyCollections() {
 
   return (
     <>
-      {featuredItems.length > 0 && (
-        <div className="home-listing-block">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">FEATURED BENGALURU HOMES</p>
-              <h2>Standout stays,<br /><em>clearly presented.</em></h2>
-            </div>
-            <Link className="text-link" href="/pgs?city=Bengaluru">
-              Explore all homes <ArrowRight size={16} />
-            </Link>
+      <div className="home-listing-block">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">FEATURED BENGALURU HOMES</p>
+            <h2>Popular stays in<br /><em>Bengaluru.</em></h2>
           </div>
+          <Link className="text-link" href="/pgs?city=Bengaluru">
+            Explore all homes <ArrowRight size={16} />
+          </Link>
+        </div>
+        {featuredItems.length > 0 ? (
           <div className="property-grid home-property-grid">
             {featuredItems.map((property) => (
               <PropertyCard
@@ -575,22 +840,28 @@ async function HomePropertyCollections() {
               />
             ))}
           </div>
-        </div>
-      )}
-      {availableItems.length > 0 && (
-        <div className="home-listing-block">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">RECENTLY VERIFIED AVAILABILITY</p>
-              <h2>Ready to move,<br /><em>when confirmed.</em></h2>
-            </div>
-            <Link
-              className="text-link"
-              href={`/pgs?city=Bengaluru&moveInDate=${moveInDate}`}
-            >
-              See available matches <ArrowRight size={16} />
-            </Link>
+        ) : (
+          <div className="home-listings-empty" role="status">
+            <p>No featured Bengaluru homes are currently published.</p>
           </div>
+        )}
+      </div>
+
+      <div className="home-listing-block">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">RECENTLY VERIFIED AVAILABILITY</p>
+            <h2>Ready to move,<br /><em>when confirmed.</em></h2>
+          </div>
+          <Link
+            className="text-link"
+            href={`/pgs?city=Bengaluru&moveInDate=${moveInDate}`}
+          >
+            See available matches <ArrowRight size={16} />
+          </Link>
+        </div>
+        {availableItems.length > 0 ? (
+          <>
           <p className="ready-to-move-note">
             These properties have a recent availability update. Confirm your
             dates directly with the property before making plans.
@@ -605,27 +876,36 @@ async function HomePropertyCollections() {
               />
             ))}
           </div>
-        </div>
-      )}
-      {newestItems.length > 0 && (
-        <div className="home-listing-block">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">
-                {newestResults.isDemo
-                  ? "SAMPLE LISTINGS · NOT REAL"
-                  : "RECENTLY ADDED PGs"}
-              </p>
-              <h2>
-                {newestResults.isDemo
-                  ? <>See a PG profile<br /><em>in full detail.</em></>
-                  : <>New options as<br /><em>they come online.</em></>}
-              </h2>
-            </div>
-            <Link className="text-link" href="/pgs?city=Bengaluru">
-              Explore all homes <ArrowRight size={16} />
-            </Link>
+          </>
+        ) : (
+          <div className="home-listings-empty" role="status">
+            <p>
+              No Bengaluru homes currently have recently verified availability.
+              Confirm dates directly with a property before making plans.
+            </p>
           </div>
+        )}
+      </div>
+
+      <div className="home-listing-block">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">
+              {newestResults.isDemo
+                ? "SAMPLE LISTINGS · NOT REAL"
+                : "RECENTLY ADDED PGs"}
+            </p>
+            <h2>
+              {newestResults.isDemo
+                ? <>See a PG profile<br /><em>in full detail.</em></>
+                : <>New options as<br /><em>they come online.</em></>}
+            </h2>
+          </div>
+          <Link className="text-link" href="/pgs?city=Bengaluru&sort=newest">
+            Explore all homes <ArrowRight size={16} />
+          </Link>
+        </div>
+        {newestItems.length > 0 ? (
           <div className="property-grid home-property-grid">
             {newestItems.map((property) => (
               <PropertyCard
@@ -635,8 +915,12 @@ async function HomePropertyCollections() {
               />
             ))}
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="home-listings-empty" role="status">
+            <p>No recently added Bengaluru homes are available to show.</p>
+          </div>
+        )}
+      </div>
     </>
   );
 }
