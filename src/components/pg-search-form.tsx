@@ -1,6 +1,12 @@
 "use client";
 
-import { CalendarDays, MapPin, Search, Users } from "lucide-react";
+import {
+  Building2,
+  CalendarDays,
+  MapPin,
+  Search,
+  Users,
+} from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +18,7 @@ type PgSearchFormProps = {
   moveInDate?: string;
   expectedMoveOutDate?: string;
   occupancy?: string;
+  gender?: string;
 };
 
 const occupancyOptions = [
@@ -37,6 +44,7 @@ export function PgSearchForm({
   moveInDate = "",
   expectedMoveOutDate = "",
   occupancy = "",
+  gender = "",
 }: PgSearchFormProps) {
   const id = `pg-search-${variant}`;
   const [selectedMoveInDate, setSelectedMoveInDate] = useState(moveInDate);
@@ -77,7 +85,7 @@ export function PgSearchForm({
 
   return (
     <form
-      key={`${variant}-${city}-${locality}-${moveInDate}-${expectedMoveOutDate}-${occupancy}`}
+      key={`${variant}-${city}-${locality}-${moveInDate}-${expectedMoveOutDate}-${occupancy}-${gender}`}
       action="/pgs"
       method="get"
       className={`pg-search-form pg-search-form-${variant}`}
@@ -85,11 +93,11 @@ export function PgSearchForm({
       {
         <div className="stay-mode-selector" role="tablist" aria-label="Stay duration">
           {[
-            ["daily", "Daily"],
-            ["weekly", "Weekly"],
-            ["monthly", "Monthly"],
-            ["long_term", "Long-term"],
-          ].map(([mode, label]) => (
+            ["daily", "Daily", "1–6 nights"],
+            ["weekly", "Weekly", "7–29 nights"],
+            ["monthly", "Monthly", "30+ days"],
+            ["long_term", "Long-term", "3–12 months"],
+          ].map(([mode, label, duration]) => (
             <button
               type="button"
               role="tab"
@@ -98,7 +106,8 @@ export function PgSearchForm({
               onClick={() => selectStayMode(mode as "daily" | "weekly" | "monthly" | "long_term")}
               key={mode}
             >
-              {label}
+              <span>{label}</span>
+              <span>{duration}</span>
             </button>
           ))}
         </div>
@@ -249,6 +258,19 @@ export function PgSearchForm({
             {occupancyOptions.map(([value, label]) => (
               <option value={value} key={value}>{label}</option>
             ))}
+          </select>
+        </span>
+      </label>
+
+      <label className="pg-search-field" htmlFor={`${id}-gender`}>
+        <span className="pg-search-field-icon"><Building2 size={18} /></span>
+        <span>
+          <span className="pg-search-label">Accommodation preference</span>
+          <select id={`${id}-gender`} name="gender" defaultValue={gender}>
+            <option value="">All PG types</option>
+            <option value="men_only">Men&apos;s PG</option>
+            <option value="women_only">Women&apos;s PG</option>
+            <option value="co_living">Co-living</option>
           </select>
         </span>
       </label>

@@ -87,6 +87,7 @@ async function SearchExperience({
         moveInDate={filters?.moveInDate ?? ""}
         expectedMoveOutDate={filters?.expectedMoveOutDate ?? ""}
         occupancy={filters?.occupancy ?? ""}
+        gender={filters?.gender ?? ""}
       />
     </section>
     <div className="listing-results-layout">

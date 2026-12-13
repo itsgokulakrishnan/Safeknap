@@ -10421,3 +10421,564 @@ main .filter-panel-heading h2 {
     grid-column: span 2;
   }
 }
+
+.stitch-home-hero {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  margin: 0;
+  padding: clamp(48px, 6vw, 78px) max(24px, calc((100% - 1280px) / 2)) 92px;
+  overflow: visible;
+  border-radius: 0;
+  background: #003441;
+}
+
+.stitch-home-hero .booking-home-copy {
+  align-self: center;
+  max-width: 620px;
+  padding: 0;
+  color: #fff;
+}
+
+.stitch-home-hero .booking-home-copy .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin-bottom: 12px;
+  padding: 9px 14px;
+  border: 1px solid rgb(135 187 206 / 20%);
+  border-radius: 999px;
+  background: #0f4c5c;
+  color: #d7eaf0;
+  font-size: var(--type-label);
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.stitch-home-hero .booking-home-copy .eyebrow svg {
+  flex: 0 0 auto;
+  color: #f0b37b;
+}
+
+.stitch-home-hero .booking-home-copy h1 {
+  max-width: 600px;
+  margin: 4px 0 0;
+  color: #fff;
+  font-size: var(--type-hero) !important;
+  letter-spacing: -0.045em;
+  line-height: 1.12 !important;
+}
+
+.stitch-home-hero .booking-home-copy > p:last-of-type {
+  max-width: 540px;
+  margin-top: 18px;
+  color: #c5dce3;
+  font-size: var(--type-body);
+  line-height: 1.6;
+}
+
+.booking-home-proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: 24px;
+}
+
+.booking-home-proof span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #f5fafb;
+  font-size: var(--type-label);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.booking-home-proof svg {
+  flex: 0 0 auto;
+  color: #9acede;
+}
+
+.stitch-home-hero .booking-home-visual {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 430px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgb(135 187 206 / 26%);
+  border-radius: 14px;
+}
+
+.stitch-home-hero .booking-home-visual-overlay {
+  background: linear-gradient(180deg, transparent 44%, rgb(10 25 31 / 74%) 100%);
+}
+
+.stitch-home-hero .booking-home-location {
+  right: 18px;
+  bottom: 18px;
+  left: 18px;
+  max-width: none;
+  gap: 5px;
+  padding: 14px 16px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 9px;
+  background: rgb(0 52 65 / 90%);
+  color: #fff;
+  box-shadow: none;
+}
+
+.stitch-home-hero .booking-home-location span {
+  color: #b7d4dc;
+  font-size: var(--type-meta);
+  letter-spacing: 0.1em;
+}
+
+.stitch-home-hero .booking-home-location strong {
+  color: #fff;
+  font-size: var(--type-body);
+}
+
+.booking-home-photo-note {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 6px 9px;
+  border-radius: 5px;
+  background: rgb(16 28 34 / 70%);
+  color: #fff;
+  font-size: var(--type-meta);
+}
+
+.booking-home-search-wrap {
+  position: relative;
+  z-index: 4;
+  max-width: 1280px;
+  margin: -48px auto 0;
+  padding: 0 24px;
+}
+
+.booking-home-search .pg-search-form-hero {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  padding: 14px;
+  border-color: #dce5e8;
+  border-radius: 12px;
+  box-shadow: 0 16px 38px rgb(15 44 54 / 15%);
+}
+
+.booking-home-search .stay-mode-selector {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 0 0 12px;
+  border: 0;
+  border-bottom: 1px solid #e6eaec;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.booking-home-search .stay-mode-selector button {
+  display: grid;
+  min-width: 0;
+  min-height: 56px;
+  align-content: center;
+  justify-items: start;
+  gap: 3px;
+  padding: 8px 12px;
+  border: 1px solid #dfe5e7;
+  border-radius: 8px;
+  background: #fff;
+  color: #26363b;
+  text-align: left;
+}
+
+.booking-home-search .stay-mode-selector button span:first-child {
+  font-size: var(--type-label);
+  font-weight: 700;
+}
+
+.booking-home-search .stay-mode-selector button span:last-child {
+  color: #66777c;
+  font-size: var(--type-meta);
+  font-weight: 500;
+}
+
+.booking-home-search .stay-mode-selector button.is-active {
+  border-color: #003441;
+  background: #003441;
+  color: #fff;
+}
+
+.booking-home-search .stay-mode-selector button.is-active span:last-child {
+  color: #c5dce3;
+}
+
+.booking-home-search .pg-search-field {
+  min-height: 66px;
+  border-right-color: #e6eaec;
+}
+
+.booking-home-search .pg-search-field-icon {
+  color: #0f5968;
+}
+
+.booking-home-search .pg-search-submit {
+  grid-column: 4;
+  min-height: 46px;
+  align-self: center;
+  margin: 0 8px;
+  border-radius: 7px;
+  background: #b75b38;
+  color: #fff;
+}
+
+.booking-home-search .pg-search-submit:hover {
+  background: #99472c;
+}
+
+.home-search-categories {
+  display: flex;
+  max-width: 1280px;
+  align-items: center;
+  gap: 14px;
+  margin: 22px auto 0;
+  padding: 0 24px;
+}
+
+.home-search-categories-label {
+  flex: 0 0 auto;
+  color: #52646a;
+  font-size: var(--type-label);
+  font-weight: 700;
+}
+
+.home-search-categories > div {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.home-search-categories a {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid #dce4e7;
+  border-radius: 999px;
+  background: #fff;
+  color: #34474d;
+  font-size: var(--type-label);
+  font-weight: 600;
+  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+}
+
+.home-search-categories a:hover {
+  border-color: #0f5968;
+  background: #f0f6f7;
+  color: #003441;
+}
+
+.home-search-categories a svg {
+  color: #0f5968;
+}
+
+.lifestyle-section.section-wrap {
+  max-width: 1280px;
+  padding: 72px 24px 24px;
+}
+
+.lifestyle-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 22px;
+}
+
+.lifestyle-section-heading .eyebrow {
+  margin: 0 0 7px;
+  color: #8a4c32;
+}
+
+.lifestyle-section-heading h2 {
+  margin: 0;
+  color: #172a30;
+  font-size: var(--type-section);
+  line-height: 1.2;
+}
+
+.lifestyle-section-heading h2 em {
+  color: #0f5968;
+  font-style: normal;
+}
+
+.lifestyle-section-heading > p {
+  max-width: 410px;
+  margin: 0 0 2px;
+  color: #5d6e73;
+  font-size: var(--type-description);
+  line-height: 1.6;
+}
+
+.lifestyle-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 16px;
+}
+
+.lifestyle-card {
+  position: relative;
+  display: flex;
+  min-height: 330px;
+  align-items: end;
+  overflow: hidden;
+  border: 1px solid #dce4e7;
+  border-radius: 12px;
+  background: #123d48;
+  color: #fff;
+  isolation: isolate;
+}
+
+.lifestyle-card::after {
+  position: absolute;
+  z-index: -1;
+  background: linear-gradient(180deg, transparent 22%, rgb(5 24 30 / 86%) 100%);
+  content: "";
+  inset: 0;
+}
+
+.lifestyle-card-image {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  transition: transform 350ms ease;
+}
+
+.lifestyle-card:hover .lifestyle-card-image {
+  transform: scale(1.035);
+}
+
+.lifestyle-card-copy {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  max-width: 600px;
+  padding: 26px;
+}
+
+.lifestyle-card-copy > span:first-child {
+  color: #d7eaf0;
+  font-size: var(--type-meta);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.lifestyle-card-copy strong {
+  font-size: var(--type-section);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.lifestyle-card-copy > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #f5fafb;
+  font-size: var(--type-label);
+  font-weight: 600;
+}
+
+.lifestyle-photo-note {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: rgb(16 28 34 / 72%);
+  color: #fff;
+  font-size: var(--type-meta);
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .booking-home-search .pg-search-form-hero {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .booking-home-search .pg-search-field:nth-of-type(3n) {
+    border-right: 0;
+  }
+
+  .booking-home-search .pg-search-field:nth-of-type(n + 4) {
+    border-top: 1px solid #e6eaec;
+  }
+
+  .booking-home-search .pg-search-submit {
+    grid-column: span 2;
+    margin: 8px;
+  }
+}
+
+@media (max-width: 760px) {
+  .stitch-home-hero {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    gap: 22px;
+    margin: 0;
+    padding: 38px 20px 76px;
+    border-radius: 0;
+    background: #003441;
+  }
+
+  .stitch-home-hero .booking-home-copy {
+    order: 1;
+    width: 100%;
+    padding: 0;
+  }
+
+  .stitch-home-hero .booking-home-copy .eyebrow {
+    max-width: 100%;
+    margin-bottom: 10px;
+    padding: 8px 11px;
+    font-size: var(--type-meta);
+  }
+
+  .stitch-home-hero .booking-home-copy h1 {
+    max-width: 560px;
+    font-size: var(--type-hero) !important;
+    letter-spacing: -0.04em;
+    line-height: 1.12 !important;
+  }
+
+  .stitch-home-hero .booking-home-copy > p:last-of-type {
+    margin-top: 13px;
+    font-size: var(--type-description);
+  }
+
+  .booking-home-proof {
+    display: grid;
+    gap: 9px;
+    margin-top: 16px;
+  }
+
+  .booking-home-proof span {
+    font-size: var(--type-label);
+  }
+
+  .stitch-home-hero .booking-home-visual {
+    order: 2;
+    width: 100%;
+    min-height: clamp(220px, 62vw, 300px);
+    margin: 0;
+    border-radius: 10px;
+  }
+
+  .stitch-home-hero .booking-home-location {
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    padding: 11px 12px;
+  }
+
+  .booking-home-photo-note {
+    top: 10px;
+    left: 10px;
+  }
+
+  .booking-home-search-wrap {
+    max-width: 100%;
+    margin: -42px auto 0;
+    padding: 0 14px;
+  }
+
+  .booking-home-search .pg-search-form-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px;
+  }
+
+  .booking-home-search .stay-mode-selector {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    padding-bottom: 10px;
+  }
+
+  .booking-home-search .stay-mode-selector button {
+    min-height: 50px;
+    padding: 7px 10px;
+  }
+
+  .booking-home-search .pg-search-field {
+    min-height: 58px;
+    border-top: 0;
+    border-right: 0;
+    border-bottom: 1px solid #e6eaec;
+  }
+
+  .booking-home-search .pg-search-submit {
+    grid-column: 1;
+    min-height: 46px;
+    margin: 10px 0 0;
+  }
+
+  .home-search-categories {
+    display: block;
+    margin-top: 20px;
+    padding: 0 16px;
+  }
+
+  .home-search-categories-label {
+    display: block;
+    margin-bottom: 9px;
+  }
+
+  .home-search-categories > div {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+  }
+
+  .home-search-categories > div::-webkit-scrollbar {
+    display: none;
+  }
+
+  .home-search-categories a {
+    flex: 0 0 auto;
+  }
+
+  .lifestyle-section.section-wrap {
+    padding: 50px 16px 12px;
+  }
+
+  .lifestyle-section-heading {
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .lifestyle-section-heading > p {
+    margin-top: 10px;
+  }
+
+  .lifestyle-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .lifestyle-card {
+    min-height: 270px;
+  }
+
+  .lifestyle-card-copy {
+    padding: 20px;
+  }
+}

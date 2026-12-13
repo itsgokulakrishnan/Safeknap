@@ -1,7 +1,8 @@
 import {
   ArrowRight,
-  BedDouble,
+  CalendarRange,
   Check,
+  MapPin,
   ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
@@ -120,26 +121,68 @@ const roomShortcuts = [
   { label: "Four sharing", occupancy: "four_sharing", note: "Shared, budget-first" },
 ];
 
+const homeSearchShortcuts = [
+  {
+    label: "Co-living",
+    href: getLifestyleSearchHref(lifestylePages["co-living"].searchFilters),
+  },
+  {
+    label: "Men's PGs",
+    href: getLifestyleSearchHref(lifestylePages.men.searchFilters),
+  },
+  {
+    label: "Women's PGs",
+    href: getLifestyleSearchHref(lifestylePages.women.searchFilters),
+  },
+  {
+    label: "Students",
+    href: getLifestyleSearchHref(lifestylePages.students.searchFilters),
+  },
+  {
+    label: "Working professionals",
+    href: getLifestyleSearchHref(
+      lifestylePages["working-professionals"].searchFilters,
+    ),
+  },
+  { label: "Under ₹10,000", href: "/pgs?city=Bengaluru&maxRent=10000" },
+  { label: "Recently added", href: "/pgs?city=Bengaluru&sort=newest" },
+];
+
 export default function Home() {
   return (
     <main>
       <SiteHeader />
 
-      <section className="booking-home-hero" id="top">
-        <div className="booking-home-visual" role="img" aria-label="Illustrative accommodation interior">
-          <div className="booking-home-visual-overlay" />
-          <div className="booking-home-location">
-            <span>BENGALURU</span>
-            <strong>Stays for every kind of next chapter</strong>
+      <section className="booking-home-hero stitch-home-hero" id="top">
+        <div className="booking-home-copy">
+          <p className="eyebrow">
+            <MapPin size={15} aria-hidden="true" />
+            Bengaluru · Daily, weekly, monthly &amp; long-term stays
+          </p>
+          <h1>Flexible stays across Bengaluru, built for how you live.</h1>
+          <p>
+            Find PGs and co-living homes by area, room sharing and move-in
+            dates. Compare the details before you send a request.
+          </p>
+          <div className="booking-home-proof">
+            <span><CalendarRange size={17} /> Choose your stay dates</span>
+            <span><Check size={17} /> Compare rent and deposits</span>
+            <span><ShieldCheck size={17} /> Enquiries are not bookings</span>
           </div>
         </div>
-        <div className="booking-home-copy">
-          <p className="eyebrow"><span /> Find a PG that fits</p>
-          <h1>Stay where life happens.</h1>
-          <p>
-            Search by neighbourhood, room sharing and your exact stay dates.
-            Compare the details before you enquire.
-          </p>
+        <div
+          className="booking-home-visual"
+          role="img"
+          aria-label="Illustrative accommodation interior, not a listed property"
+        >
+          <div className="booking-home-visual-overlay" />
+          <div className="booking-home-location">
+            <span>ROOM TO SETTLE IN</span>
+            <strong>Find a place for what comes next.</strong>
+          </div>
+          <span className="booking-home-photo-note">
+            Illustrative photo · Not a property listing
+          </span>
         </div>
       </section>
 
@@ -149,12 +192,90 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="intro-strip" aria-label="Our promise">
-        <p>Find your fit. <span>Know what happens next.</span></p>
-        <div className="intro-stats">
-          <span><Check size={15} /> Clear monthly pricing</span>
-          <span><Check size={15} /> Enquiries are not bookings</span>
+      <nav className="home-search-categories" aria-label="Popular PG searches">
+        <span className="home-search-categories-label">Popular searches</span>
+        <div>
+          {homeSearchShortcuts.map((shortcut) => (
+            <Link href={shortcut.href} key={shortcut.label}>
+              {shortcut.label}
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          ))}
         </div>
+      </nav>
+
+      <section
+        className="lifestyle-section section-wrap"
+        aria-labelledby="lifestyle-heading"
+      >
+        <div className="lifestyle-section-heading">
+          <div>
+            <p className="eyebrow">FIND YOUR KIND OF STAY</p>
+            <h2 id="lifestyle-heading">
+              A place that fits<br /><em>your next chapter.</em>
+            </h2>
+          </div>
+          <p>
+            Start with what brings you to Bengaluru. Browse published homes
+            marked for students or working professionals.
+          </p>
+        </div>
+        <div className="lifestyle-grid">
+          <Link
+            className="lifestyle-card lifestyle-card-professionals"
+            href={getLifestyleSearchHref(
+              lifestylePages["working-professionals"].searchFilters,
+            )}
+          >
+            <span
+              className="lifestyle-card-image"
+              role="img"
+              aria-label="Illustrative shared workspace"
+              style={{
+                backgroundImage:
+                  "url(\"https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=85\")",
+              }}
+            />
+            <span className="lifestyle-card-copy">
+              <span>WORK &amp; LIVE</span>
+              <strong>For working professionals</strong>
+              <span>
+                Explore homes tagged for your next work chapter
+                <ArrowRight size={16} />
+              </span>
+            </span>
+            <span className="lifestyle-photo-note">Illustrative photo</span>
+          </Link>
+          <Link
+            className="lifestyle-card lifestyle-card-students"
+            href={getLifestyleSearchHref(lifestylePages.students.searchFilters)}
+          >
+            <span
+              className="lifestyle-card-image"
+              role="img"
+              aria-label="Illustrative university campus"
+              style={{
+                backgroundImage:
+                  "url(\"https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1000&q=85\")",
+              }}
+            />
+            <span className="lifestyle-card-copy">
+              <span>STUDY &amp; STAY</span>
+              <strong>For students</strong>
+              <span>
+                See homes tagged for student stays
+                <ArrowRight size={16} />
+              </span>
+            </span>
+            <span className="lifestyle-photo-note">Illustrative photo</span>
+          </Link>
+        </div>
+      </section>
+
+      <section className="home-listings section-wrap">
+        <Suspense fallback={<HomeListingsLoading />}>
+          <HomePropertyCollections />
+        </Suspense>
       </section>
 
       <section className="city-section section-wrap" aria-labelledby="city-heading">
@@ -306,52 +427,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="living-section" id="living">
-        <div className="living-image" role="img" aria-label="Illustrative shared dining space, not a listed PG property">
-          <span>ROOM TO LIVE, NOT JUST SLEEP.</span>
-        </div>
-        <div className="living-copy">
-          <p className="eyebrow">MADE FOR REAL LIFE</p>
-          <h2>A good stay<br />makes space for <em>you.</em></h2>
-          <p>
-            First job, new campus, fresh start. The right PG should fit the
-            shape of your life—not the other way around.
-          </p>
-          <div className="living-points">
-            <div><BedDouble size={19} /><span>Room options that are easy to compare</span></div>
-            <div><ShieldCheck size={19} /><span>Property details, clearly presented</span></div>
-          </div>
-          <Link className="text-link" href="/how-it-works">
-            How we make it clearer <ArrowRight size={16} />
-          </Link>
-        </div>
-      </section>
-
-      <section className="audience-section section-wrap">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">START WITH WHAT BRINGS YOU HERE</p>
-            <h2>A stay that fits<br /><em>your next chapter.</em></h2>
-          </div>
-          <p className="section-aside">
-            Your everyday needs are different. Tell us a little about your
-            search to narrow in on homes published for your kind of stay.
-          </p>
-        </div>
-        <div className="audience-links">
-          <Link href={getLifestyleSearchHref(lifestylePages.students.searchFilters)}>
-            <span>01 / STUDY & STAY</span>
-            <strong>For students</strong>
-            <span className="audience-link-arrow"><ArrowRight size={19} /></span>
-          </Link>
-          <Link href={getLifestyleSearchHref(lifestylePages["working-professionals"].searchFilters)}>
-            <span>02 / WORK & LIVE</span>
-            <strong>For working professionals</strong>
-            <span className="audience-link-arrow"><ArrowRight size={19} /></span>
-          </Link>
-        </div>
-      </section>
-
       <section className="approach-section section-wrap" id="approach">
         <div className="section-heading approach-heading">
           <div>
@@ -380,12 +455,6 @@ export default function Home() {
             <p>The property reviews your enquiry. It is not a confirmed booking until approved.</p>
           </article>
         </div>
-      </section>
-
-      <section className="home-listings section-wrap">
-        <Suspense fallback={<HomeListingsLoading />}>
-          <HomePropertyCollections />
-        </Suspense>
       </section>
 
       <section className="faq-section section-wrap" id="faq">
