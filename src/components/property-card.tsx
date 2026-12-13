@@ -30,12 +30,14 @@ export function PropertyCard({
   property,
   stayDates,
   favouriteState,
+  compact = false,
 }: {
   property: PropertyCardData;
   stayDates?: {
     moveInDate?: string;
     expectedMoveOutDate?: string;
   };
+  compact?: boolean;
   favouriteState: {
     authReady: boolean;
     isAuthenticated: boolean;
@@ -45,7 +47,7 @@ export function PropertyCard({
   const propertyHref = getPropertyHref(property.slug, stayDates);
 
   return (
-    <article className="property-card safeknap-property-card">
+    <article className={`property-card safeknap-property-card${compact ? " property-card-compact" : ""}`}>
       <Link
         className="property-card-link"
         href={propertyHref}
@@ -87,8 +89,8 @@ export function PropertyCard({
               </Badge>
             )}
           </div>
-          <p className="property-card-summary">{property.summary}</p>
-          <div className="property-card-tags">
+          {!compact && <p className="property-card-summary">{property.summary}</p>}
+          {!compact && <div className="property-card-tags">
             {property.occupancies.slice(0, 3).map((occupancy) => (
               <span key={occupancy}>{occupancyLabels[occupancy]}</span>
             ))}
@@ -102,8 +104,8 @@ export function PropertyCard({
                   ? "Food available"
                   : "Food not included"}
             </span>
-          </div>
-          {property.amenities.length > 0 && (
+          </div>}
+          {!compact && property.amenities.length > 0 && (
             <ul className="property-card-amenities" aria-label="Property amenities">
               {property.amenities.slice(0, 2).map((amenity, index) => (
                 <li key={`${amenity}-${index}`}>{amenity}</li>

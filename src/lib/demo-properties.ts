@@ -642,6 +642,10 @@ export function searchDemoProperties(filters: ListingFilters) {
     const amenitiesMatch = filters.amenities.every((slug) =>
       property.amenities.some((amenity) => amenity.slug === slug),
     );
+    const stayModeMatches =
+      !filters.stayMode ||
+      filters.stayMode === "monthly" ||
+      filters.stayMode === "long_term";
 
     if (
       !cityMatches ||
@@ -650,6 +654,7 @@ export function searchDemoProperties(filters: ListingFilters) {
       !genderMatches ||
       !foodMatches ||
       !amenitiesMatch ||
+      !stayModeMatches ||
       filters.moveInDate
     ) {
       return [];

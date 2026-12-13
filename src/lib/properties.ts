@@ -9,8 +9,10 @@ import {
   gte,
   ilike,
   inArray,
+  isNull,
   lte,
   ne,
+  or,
   sql,
   type SQL,
 } from "drizzle-orm";
@@ -24,6 +26,7 @@ import {
   propertyImages,
   propertyLocations,
   properties,
+  pricingPlans,
   roomCategories,
 } from "@/db/schema";
 import type { ListingFilters } from "@/lib/listing-filters";
@@ -74,6 +77,29 @@ function roomFilterConditions(filters: ListingFilters): SQL[] {
       eq(roomCategories.availability, "verified_available"),
       gte(roomCategories.availabilityVerifiedAt, verifiedAfter),
       lte(roomCategories.availableFrom, filters.moveInDate),
+    );
+  }
+
+  if (filters.stayMode) {
+    // Long-term requests use monthly pricing; the property still confirms the minimum stay.
+    const cadence = filters.stayMode === "long_term" ? "monthly" : filters.stayMode;
+    conditions.push(
+      exists(
+        getDatabase()
+          .select({ id: pricingPlans.id })
+          .from(pricingPlans)
+          .where(
+            and(
+              eq(pricingPlans.propertyId, roomCategories.propertyId),
+              eq(pricingPlans.isActive, true),
+              eq(pricingPlans.cadence, cadence),
+              or(
+                isNull(pricingPlans.roomCategoryId),
+                eq(pricingPlans.roomCategoryId, roomCategories.id),
+              ),
+            ),
+          ),
+      ),
     );
   }
 

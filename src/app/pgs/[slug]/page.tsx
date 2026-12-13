@@ -6,7 +6,6 @@ import { Suspense } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  Bath,
   Check,
   Clock3,
   MapPin,
@@ -103,28 +102,43 @@ async function PropertyContent({
     stayDates,
   );
 
-  const [similarResult] = await Promise.all([
-    searchPublishedProperties({
-      city: property.city,
-      locality: property.locality,
-      minRent: undefined,
-      maxRent: undefined,
-      gender: undefined,
-      occupancy: undefined,
-      airConditioned: undefined,
-      attachedBathroom: undefined,
-      food: undefined,
-      furnishing: undefined,
-      moveInDate: stayDates?.moveInDate,
-      expectedMoveOutDate: stayDates?.expectedMoveOutDate,
-      amenities: [],
-      sort: "relevance",
-      page: 1,
-    }),
-  ]);
-  const similarProperties = similarResult.items
-    .filter((item) => item.id !== property.id)
-    .slice(0, 3);
+  const similarSearch = {
+    city: property.city,
+    minRent: undefined,
+    maxRent: undefined,
+    gender: undefined,
+    occupancy: undefined,
+    airConditioned: undefined,
+    attachedBathroom: undefined,
+    food: undefined,
+    furnishing: undefined,
+    moveInDate: undefined,
+    expectedMoveOutDate: undefined,
+    amenities: [],
+    sort: "relevance" as const,
+    page: 1,
+  };
+  const localSimilarResult = await searchPublishedProperties({
+    ...similarSearch,
+    locality: property.locality,
+  });
+  const localSimilar = localSimilarResult.items.filter(
+    (item) => item.id !== property.id,
+  );
+  const citySimilarResult =
+    localSimilar.length < 3
+      ? await searchPublishedProperties({
+          ...similarSearch,
+          locality: undefined,
+        })
+      : undefined;
+  const similarProperties = [
+    ...new Map(
+      [...localSimilar, ...(citySimilarResult?.items ?? [])]
+        .filter((item) => item.id !== property.id)
+        .map((item) => [item.id, item]),
+    ).values(),
+  ].slice(0, 3);
   const favouriteState = await getFavouriteState(
     [property, ...similarProperties]
       .filter((item) => !item.isDemo)
@@ -183,7 +197,14 @@ async function PropertyContent({
               <span>{property.addressLine1}, {property.locality}, {property.city}</span>
             </p>
             <p className="stitch-property-summary">{property.shortDescription}</p>
-            <p className="property-long-description">{property.description}</p>
+            {property.isDemo ? (
+              <details className="stitch-property-description">
+                <summary>Read the illustrative property description</summary>
+                <p className="property-long-description">{property.description}</p>
+              </details>
+            ) : (
+              <p className="property-long-description">{property.description}</p>
+            )}
             {cheapestRoom && (
               <p className="stitch-property-starting-price">
                 Monthly rent from{" "}
@@ -194,7 +215,7 @@ async function PropertyContent({
 
           <section className="property-section" id="rooms">
             <p className="eyebrow">ROOM OPTIONS</p>
-            <h2>Room types &amp; monthly rent.</h2>
+            <h2>Room types &amp; flexible stay rates</h2>
             {property.rooms.length > 0 ? (
               <div className="room-option-list">
                 {property.rooms.map((room) => (
@@ -209,21 +230,24 @@ async function PropertyContent({
                         <span> / month</span>
                       </p>
                     </div>
-                    <p className="stitch-room-duration-note">
-                      Daily and weekly rates: confirm with the property
-                    </p>
-                    <div className="room-option-details">
-                      <span>{room.furnishing.replaceAll("_", " ")}</span>
-                      <span>{room.airConditioned ? "Air conditioned" : "Non-AC"}</span>
-                      {room.attachedBathroom && <span>Attached bathroom</span>}
-                      {room.securityDepositPaise !== null && (
-                        <span>Deposit {formatRupees(room.securityDepositPaise)}</span>
-                      )}
-                    </div>
+                    <details className="stitch-room-details">
+                      <summary>Room details and stay rates</summary>
+                      <p className="stitch-room-duration-note">
+                        Daily and weekly rates: confirm with the property
+                      </p>
+                      <div className="room-option-details">
+                        <span>{room.furnishing.replaceAll("_", " ")}</span>
+                        <span>{room.airConditioned ? "Air conditioned" : "Non-AC"}</span>
+                        {room.attachedBathroom && <span>Attached bathroom</span>}
+                        {room.securityDepositPaise !== null && (
+                          <span>Deposit {formatRupees(room.securityDepositPaise)}</span>
+                        )}
+                      </div>
+                    </details>
                     <p className="room-availability">
                       <span className={isAvailabilityFresh(room.availability, room.availabilityVerifiedAt) ? "availability-live" : ""} />
                       {property.isDemo
-                        ? "Sample only — availability is not live"
+                        ? "Sample — availability is not live"
                         : availabilityLabel(
                             room.availability,
                             room.availabilityVerifiedAt,
@@ -247,31 +271,29 @@ async function PropertyContent({
             )}
           </section>
 
-          <section className="property-section stitch-property-amenities">
-            <p className="eyebrow">AMENITIES</p>
-            <h2>Everyday essentials.</h2>
-            <div className="amenity-list">
-              {property.amenities.map((amenity) => (
-                <div key={amenity.slug}>
-                  {amenity.slug === "wifi" ? <Wifi size={18} /> : <Check size={18} />}
-                  <span>{amenity.name}</span>
-                </div>
-              ))}
+          <section className="property-section stitch-property-amenities-food">
+            <div className="stitch-property-amenities">
+              <h2>Amenities</h2>
+              <div className="amenity-list">
+                {property.amenities.map((amenity) => (
+                  <div key={amenity.slug}>
+                    {amenity.slug === "wifi" ? <Wifi size={18} /> : <Check size={18} />}
+                    <span>{amenity.name}</span>
+                  </div>
+                ))}
+              </div>
             </div>
-          </section>
-
-          <section className="property-section stitch-property-food">
-            <p className="eyebrow">FOOD &amp; DINING</p>
-            <h2>Meals and dining information.</h2>
-            <div className="amenity-list">
-              <div><Utensils size={18} /><span>{foodLabels[property.foodPlan]}</span></div>
+            <div className="stitch-property-food">
+              <h2>Food &amp; dining</h2>
+              <div className="amenity-list">
+                <div><Utensils size={18} /><span>{foodLabels[property.foodPlan]}</span></div>
+              </div>
             </div>
           </section>
 
           <section className="property-section stitch-property-detail-grid">
             <div>
-              <p className="eyebrow">HOUSE RULES</p>
-              <h2>Make yourself at home.</h2>
+              <h2>House rules</h2>
               {property.houseRules.length > 0 ? (
                 <ul className="property-rules">
                   {property.houseRules.map((rule) => <li key={rule}>{rule}</li>)}
@@ -283,8 +305,7 @@ async function PropertyContent({
               )}
             </div>
             <div className="stitch-property-security">
-              <p className="eyebrow">CHECK-IN &amp; SECURITY</p>
-              <h2>Know before you go.</h2>
+              <h2>Security information</h2>
               <dl className="property-facts">
                 <div>
                   <dt><Clock3 size={16} /> Check-in</dt>
@@ -294,12 +315,7 @@ async function PropertyContent({
                       : "Confirm with the property"}
                   </dd>
                 </div>
-                <div>
-                  <dt><Bath size={16} /> Room setup</dt>
-                  <dd>Room-specific facilities are listed with each option.</dd>
-                </div>
               </dl>
-              <h3 className="property-subheading">Security information</h3>
               {property.amenities.some((amenity) => amenity.category === "safety") ? (
                 <ul className="property-rules">
                   {property.amenities
@@ -311,17 +327,16 @@ async function PropertyContent({
                   No security details have been published for this property.
                 </p>
               )}
-            </div>
-            <div className="stitch-property-cancellation">
-              <h3 className="property-subheading">Cancellation policy</h3>
-              <p className="property-long-description">{property.cancellationPolicy}</p>
+              <details className="stitch-property-cancellation">
+                <summary className="property-subheading">Cancellation policy</summary>
+                <p className="property-long-description">{property.cancellationPolicy}</p>
+              </details>
             </div>
           </section>
 
           <section className="property-section stitch-property-location">
             <div>
-              <p className="eyebrow">MAP &amp; NEARBY</p>
-              <h2>{property.locality}, {property.city}</h2>
+              <h2>Map &amp; nearby places</h2>
               <p>{fullAddress}</p>
               {property.isDemo && (
                 <p className="demo-map-disclosure">
@@ -339,8 +354,7 @@ async function PropertyContent({
               </a>
             </div>
             <div className="stitch-property-availability">
-              <p className="eyebrow">ROOM AVAILABILITY</p>
-              <h2>Check with the property.</h2>
+              <h2>Room availability</h2>
               {property.rooms.length > 0 ? (
                 <ul>
                   {property.rooms.map((room) => (
@@ -367,8 +381,7 @@ async function PropertyContent({
           </section>
 
           <section className="property-section stitch-property-reviews">
-            <p className="eyebrow">GUEST REVIEWS</p>
-            <h2>Reviews you can trust.</h2>
+            <h2>Guest reviews</h2>
             <p>
               Reviews aren&apos;t available for this property in Safeknap yet.
             </p>
@@ -462,10 +475,7 @@ async function PropertyContent({
       {similarProperties.length > 0 && (
         <section className="similar-properties">
           <div className="section-heading">
-            <div>
-              <p className="eyebrow">KEEP LOOKING</p>
-              <h2>More nearby <em>homes.</em></h2>
-            </div>
+            <h2>Similar stays in {property.city}</h2>
             <Link href={searchHref} className="text-link">
               See all in {property.locality} <ArrowRight size={15} />
             </Link>
@@ -476,6 +486,7 @@ async function PropertyContent({
                 key={similar.id}
                 property={similar}
                 stayDates={stayDates}
+                compact
                 favouriteState={{
                   authReady: favouriteState.authReady,
                   isAuthenticated: favouriteState.isAuthenticated,

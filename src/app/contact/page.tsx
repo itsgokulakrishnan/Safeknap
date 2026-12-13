@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Building2,
   CircleHelp,
+  Headphones,
   MessageSquareText,
 } from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
@@ -44,7 +45,10 @@ export default function ContactPage() {
         <section className="stitch-contact-hero">
           <div className="stitch-editorial-container stitch-contact-hero-inner">
             <div className="stitch-contact-copy">
-              <p className="stitch-eyebrow">BENGALURU GUEST &amp; HOST DESK</p>
+              <span className="stitch-contact-badge">
+                <Headphones size={14} aria-hidden="true" />
+                Bengaluru Guest &amp; Host Desk
+              </span>
               <h1>Get in touch with SAFekNAP</h1>
               <p className="stitch-editorial-lede">
                 Questions about a stay duration, deposit terms, or listing your

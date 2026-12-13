@@ -2,7 +2,9 @@ import Link from "next/link";
 import {
   ArrowRight,
   CalendarRange,
+  ChevronRight,
   CircleDollarSign,
+  Compass,
   MapPin,
   MessageCircle,
 } from "lucide-react";
@@ -51,7 +53,10 @@ export default function AboutPage() {
         <section className="stitch-editorial-hero stitch-about-hero">
           <div className="stitch-editorial-container stitch-about-hero-grid">
             <div className="stitch-about-hero-copy">
-              <p className="stitch-eyebrow">ABOUT SAFEKNAP · BUILT FOR BENGALURU</p>
+              <span className="stitch-about-hero-badge">
+                <Compass size={14} aria-hidden="true" />
+                About SAFekNAP · Built for Bengaluru
+              </span>
               <h1>Rethinking how Bengaluru finds flexible, transparent stays</h1>
               <p className="stitch-editorial-lede">
                 Compare published property details, room options and costs in
@@ -60,7 +65,7 @@ export default function AboutPage() {
               </p>
               <div className="stitch-about-hero-actions">
                 <Link className="stitch-primary-button" href="/pgs?city=Bengaluru">
-                  Browse Bengaluru stays <ArrowRight size={17} aria-hidden="true" />
+                  Browse Bengaluru Stays <ChevronRight size={17} aria-hidden="true" />
                 </Link>
                 <Link className="stitch-light-button" href="/contact">
                   Talk to our team
@@ -72,9 +77,7 @@ export default function AboutPage() {
               role="img"
               aria-label="Illustrative shared accommodation photography"
               style={{ backgroundImage: "url('/images/stitch-current/hero.jpg')" }}
-            >
-              <span>Flexible stays, with the details in view.</span>
-            </div>
+            />
           </div>
         </section>
 

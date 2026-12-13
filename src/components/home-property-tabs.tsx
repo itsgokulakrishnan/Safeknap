@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent } from "react";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { PropertyCard } from "@/components/property-card";
 
 export type HomePropertyItem = {
@@ -83,6 +85,14 @@ export function HomePropertyTabs({
             No published stays are available in this collection yet.
           </p>
         )}
+      </div>
+      <div className="stitch-popular-disclosure">
+        <p>
+          Confirm rent, stay terms and room availability with the property.
+        </p>
+        <Link href="/pgs?city=Bengaluru">
+          View all Bengaluru stays <ChevronRight size={16} aria-hidden="true" />
+        </Link>
       </div>
     </>
   );
