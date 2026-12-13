@@ -16,6 +16,7 @@ import {
   type ListingSearchParams,
 } from "@/lib/listing-filters";
 import { searchPublishedProperties } from "@/lib/properties";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Explore PGs in Bengaluru and across India | Safeknap",
@@ -136,7 +137,7 @@ async function SearchExperience({
                   min={0}
                   max={10_000_000}
                   step={500}
-                  placeholder="No minimum"
+                  placeholder="No min"
                   defaultValue={filters?.minRent ?? ""}
                 />
               </label>
@@ -148,7 +149,7 @@ async function SearchExperience({
                   min={0}
                   max={10_000_000}
                   step={500}
-                  placeholder="No maximum"
+                  placeholder="No max"
                   defaultValue={filters?.maxRent ?? ""}
                 />
               </label>
@@ -248,7 +249,9 @@ async function SearchExperience({
               of availability for the full stay.
             </p>
             <div className="filter-actions">
-              <button type="submit" className="primary-button">Apply filters</button>
+              <Button type="submit" className="primary-button" size="lg">
+                Apply filters
+              </Button>
               <Link href="/pgs?city=Bengaluru" className="clear-filters">
                 Clear filters
               </Link>

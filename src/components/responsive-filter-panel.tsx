@@ -2,6 +2,8 @@
 
 import { useState, type ReactNode } from "react";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 export function ResponsiveFilterPanel({
   activeFilterCount,
@@ -14,9 +16,11 @@ export function ResponsiveFilterPanel({
 
   return (
     <aside className="filter-panel" data-mobile-open={isMobileOpen}>
-      <button
+      <Button
         className="filter-mobile-toggle"
         type="button"
+        variant="outline"
+        size="lg"
         aria-expanded={isMobileOpen}
         aria-controls="listing-filter-content"
         onClick={() => setIsMobileOpen((open) => !open)}
@@ -27,10 +31,10 @@ export function ResponsiveFilterPanel({
           <span className="filter-mobile-count">{activeFilterCount} active</span>
         )}
         <ChevronDown size={17} aria-hidden="true" />
-      </button>
-      <div className="filter-panel-content" id="listing-filter-content">
+      </Button>
+      <Card className="filter-panel-content" id="listing-filter-content">
         {children}
-      </div>
+      </Card>
     </aside>
   );
 }

@@ -4,6 +4,7 @@ import { FavouriteButton } from "@/components/favourite-button";
 import { formatRupees } from "@/lib/format";
 import type { ListingFilters } from "@/lib/listing-filters";
 import type { searchPublishedProperties } from "@/lib/properties";
+import { Badge } from "@/components/ui/badge";
 
 type PropertyCardData = Awaited<
   ReturnType<typeof searchPublishedProperties>
@@ -44,7 +45,7 @@ export function PropertyCard({
   const propertyHref = getPropertyHref(property.slug, stayDates);
 
   return (
-    <article className="property-card">
+    <article className="property-card safeknap-property-card">
       <Link
         className="property-card-link"
         href={propertyHref}
@@ -66,9 +67,9 @@ export function PropertyCard({
           {!property.coverImage && (
             <span className="property-image-placeholder">Photographs coming soon</span>
           )}
-          <span className="property-gender">
+          <Badge className="property-gender" variant="secondary">
             {genderLabels[property.genderPreference]}
-          </span>
+          </Badge>
           <span className="property-card-arrow" aria-hidden="true">
             <ArrowUpRight size={18} />
           </span>
@@ -78,10 +79,14 @@ export function PropertyCard({
             <MapPin size={13} />
             <span>{property.locality}, {property.city}</span>
           </div>
-          {property.isDemo && (
-            <span className="property-demo-label">DEMO LISTING · NOT REAL</span>
-          )}
-          <h2>{property.name}</h2>
+          <div className="property-card-title-row">
+            <h2>{property.name}</h2>
+            {property.isDemo && (
+              <Badge className="property-demo-label" variant="outline">
+                Sample
+              </Badge>
+            )}
+          </div>
           <p className="property-card-summary">{property.summary}</p>
           <div className="property-card-tags">
             {property.occupancies.slice(0, 3).map((occupancy) => (

@@ -27,7 +27,7 @@ export function SiteHeader() {
       <div className="header-actions">
         <Link className="account-link" href="/account" aria-label="My enquiries">
           <ClipboardList size={16} aria-hidden="true" />
-          <span>My enquiries</span>
+          <span>Enquiries</span>
         </Link>
         <Link className="header-link" href="/owners">
           <span className="owner-link-full">List your property</span>
@@ -60,10 +60,7 @@ function NavigationLinks({
 }) {
   return (
     <>
-      <Link className="nav-explore-link" href="/pgs">
-        <Search size={15} aria-hidden="true" />
-        <span>Explore PGs</span>
-      </Link>
+      <Link href="/pgs">Stays</Link>
       <details className="nav-dropdown">
         <summary>
           <span>Locations</span>

@@ -2,6 +2,8 @@
 
 import { CalendarDays, MapPin, Search, Users } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 type PgSearchFormProps = {
   variant?: "hero" | "compact";
@@ -43,6 +45,35 @@ export function PgSearchForm({
   const [stayDuration, setStayDuration] = useState(() =>
     getStayDuration(moveInDate, expectedMoveOutDate),
   );
+  const [stayMode, setStayMode] = useState<
+    "daily" | "weekly" | "monthly" | "long_term" | "custom"
+  >(() =>
+    getStayMode(moveInDate, expectedMoveOutDate),
+  );
+
+  function selectStayMode(mode: "daily" | "weekly" | "monthly" | "long_term") {
+    setStayMode(mode);
+    if (mode === "daily") {
+      setStayDuration("custom");
+      setSelectedMoveOutDate(
+        selectedMoveInDate ? addDays(selectedMoveInDate, 1) : "",
+      );
+      return;
+    }
+    if (mode === "weekly") {
+      setStayDuration("custom");
+      setSelectedMoveOutDate(
+        selectedMoveInDate ? addDays(selectedMoveInDate, 7) : "",
+      );
+      return;
+    }
+    setStayDuration(mode === "monthly" ? "1" : "12");
+    setSelectedMoveOutDate(
+      selectedMoveInDate
+        ? addMonths(selectedMoveInDate, mode === "monthly" ? 1 : 12)
+        : "",
+    );
+  }
 
   return (
     <form
@@ -51,11 +82,32 @@ export function PgSearchForm({
       method="get"
       className={`pg-search-form pg-search-form-${variant}`}
     >
+      {
+        <div className="stay-mode-selector" role="tablist" aria-label="Stay duration">
+          {[
+            ["daily", "Daily"],
+            ["weekly", "Weekly"],
+            ["monthly", "Monthly"],
+            ["long_term", "Long-term"],
+          ].map(([mode, label]) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={stayMode === mode}
+              className={stayMode === mode ? "is-active" : ""}
+              onClick={() => selectStayMode(mode as "daily" | "weekly" | "monthly" | "long_term")}
+              key={mode}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      }
       <label className="pg-search-field" htmlFor={`${id}-city`}>
         <span className="pg-search-field-icon"><MapPin size={18} /></span>
         <span>
           <span className="pg-search-label">City</span>
-          <input
+          <Input
             id={`${id}-city`}
             name="city"
             type="text"
@@ -64,6 +116,7 @@ export function PgSearchForm({
             defaultValue={city}
             placeholder="Where are you looking?"
             required
+            className="h-auto border-0 bg-transparent px-0 py-0 text-[13px] shadow-none ring-0"
           />
         </span>
       </label>
@@ -72,13 +125,14 @@ export function PgSearchForm({
         <span className="pg-search-field-icon"><MapPin size={18} /></span>
         <span>
           <span className="pg-search-label">Neighbourhood</span>
-          <input
+          <Input
             id={`${id}-locality`}
             name="locality"
             type="search"
             maxLength={80}
             defaultValue={locality}
             placeholder="Area or landmark"
+            className="h-auto border-0 bg-transparent px-0 py-0 text-[13px] shadow-none ring-0"
           />
         </span>
       </label>
@@ -87,21 +141,40 @@ export function PgSearchForm({
         <span className="pg-search-field-icon"><CalendarDays size={18} /></span>
         <span>
           <span className="pg-search-label">Move-in date</span>
-          <input
+          <Input
             id={`${id}-move-in`}
             name="moveInDate"
             type="date"
             value={selectedMoveInDate}
+            className="h-auto border-0 bg-transparent px-0 py-0 text-[13px] shadow-none ring-0"
             onChange={(event) => {
               const value = event.currentTarget.value;
               setSelectedMoveInDate(value);
-              setSelectedMoveOutDate(
-                stayDuration && stayDuration !== "custom"
-                  ? addMonths(value, Number(stayDuration))
-                  : "",
+              setStayMode(
+                stayDuration === "12"
+                  ? "long_term"
+                  : stayDuration === "1"
+                    ? "monthly"
+                    : stayMode,
               );
-              if (!stayDuration || stayDuration === "custom") {
-                setStayDuration("");
+              if (stayMode === "daily") {
+                setSelectedMoveOutDate(value ? addDays(value, 1) : "");
+                setStayDuration("custom");
+              } else if (stayMode === "weekly") {
+                setSelectedMoveOutDate(value ? addDays(value, 7) : "");
+                setStayDuration("custom");
+              } else if (stayMode === "monthly") {
+                setSelectedMoveOutDate(value ? addMonths(value, 1) : "");
+                setStayDuration("1");
+              } else if (stayMode === "long_term") {
+                setSelectedMoveOutDate(value ? addMonths(value, 12) : "");
+                setStayDuration("12");
+              } else {
+                setSelectedMoveOutDate(
+                  stayDuration && stayDuration !== "custom"
+                    ? addMonths(value, Number(stayDuration))
+                    : "",
+                );
               }
             }}
           />
@@ -112,16 +185,18 @@ export function PgSearchForm({
         <span className="pg-search-field-icon"><CalendarDays size={18} /></span>
         <span>
           <span className="pg-search-label">Check-out / end date</span>
-          <input
+          <Input
             id={`${id}-move-out`}
             name="expectedMoveOutDate"
             type="date"
             min={selectedMoveInDate || undefined}
             value={selectedMoveOutDate}
+            className="h-auto border-0 bg-transparent px-0 py-0 text-[13px] shadow-none ring-0"
             onChange={(event) => {
               const value = event.currentTarget.value;
               setSelectedMoveOutDate(value);
               setStayDuration(getStayDuration(selectedMoveInDate, value));
+              setStayMode(getStayMode(selectedMoveInDate, value));
             }}
           />
         </span>
@@ -137,6 +212,13 @@ export function PgSearchForm({
             onChange={(event) => {
               const value = event.currentTarget.value;
               setStayDuration(value);
+              setStayMode(
+                value === "1"
+                  ? "monthly"
+                  : value === "12"
+                    ? "long_term"
+                    : "custom",
+              );
               setSelectedMoveOutDate(
                 value && value !== "custom" && selectedMoveInDate
                   ? addMonths(selectedMoveInDate, Number(value))
@@ -171,10 +253,10 @@ export function PgSearchForm({
         </span>
       </label>
 
-      <button className="pg-search-submit" type="submit">
+      <Button className="pg-search-submit" type="submit" size="lg">
         <Search size={18} />
         <span>Search PGs</span>
-      </button>
+      </Button>
     </form>
   );
 }
@@ -185,6 +267,25 @@ function getStayDuration(moveInDate: string, moveOutDate: string) {
     ([months]) => addMonths(moveInDate, Number(months)) === moveOutDate,
   );
   return duration?.[0] ?? "custom";
+}
+
+function getStayMode(
+  moveInDate: string,
+  moveOutDate: string,
+): "daily" | "weekly" | "monthly" | "long_term" | "custom" {
+  if (!moveInDate || !moveOutDate) return "custom";
+  if (moveOutDate === addDays(moveInDate, 1)) return "daily";
+  if (moveOutDate === addDays(moveInDate, 7)) return "weekly";
+  if (moveOutDate === addMonths(moveInDate, 1)) return "monthly";
+  if (moveOutDate === addMonths(moveInDate, 12)) return "long_term";
+  return "custom";
+}
+
+function addDays(dateString: string, days: number) {
+  if (!dateString) return "";
+  const [year, month, day] = dateString.split("-").map(Number);
+  const target = new Date(Date.UTC(year, month - 1, day + days));
+  return target.toISOString().slice(0, 10);
 }
 
 function addMonths(dateString: string, months: number) {

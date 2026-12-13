@@ -125,36 +125,28 @@ export default function Home() {
     <main>
       <SiteHeader />
 
-      <section className="hero travel-hero" id="top">
-        <div className="hero-copy">
-          <p className="eyebrow"><span /> Find your next home in Bengaluru</p>
-          <h1>
-            PG stays,
-            <br />
-            made <em>simple.</em>
-          </h1>
-          <p className="hero-description">
-            Compare property details, room options and monthly rent.
-            Start with the area and stay dates that work for you.
+      <section className="booking-home-hero" id="top">
+        <div className="booking-home-visual" role="img" aria-label="Illustrative accommodation interior">
+          <div className="booking-home-visual-overlay" />
+          <div className="booking-home-location">
+            <span>BENGALURU</span>
+            <strong>Stays for every kind of next chapter</strong>
+          </div>
+        </div>
+        <div className="booking-home-copy">
+          <p className="eyebrow"><span /> Find a PG that fits</p>
+          <h1>Stay where life happens.</h1>
+          <p>
+            Search by neighbourhood, room sharing and your exact stay dates.
+            Compare the details before you enquire.
           </p>
         </div>
-        <PgSearchForm variant="hero" />
-        <div
-          className="hero-image"
-          role="img"
-          aria-label="Illustrative sunlit living room, not an available PG property"
-        >
-          <div className="hero-image-wash" />
-          <div className="image-caption">
-            <span className="caption-dot" />
-            <span>ILLUSTRATIVE PHOTOGRAPHY · BENGALURU</span>
-          </div>
-          <div className="hero-image-note">
-            <span>FIND A ROOM THAT FITS</span>
-            <p>Good options.<br />Clear details.</p>
-          </div>
+      </section>
+
+      <section className="booking-home-search-wrap" aria-label="Search PGs">
+        <div className="booking-home-search">
+          <PgSearchForm variant="hero" />
         </div>
-        <span className="hero-side-note">BENGALURU · INDIA</span>
       </section>
 
       <section className="intro-strip" aria-label="Our promise">

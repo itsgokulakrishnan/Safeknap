@@ -307,6 +307,32 @@ async function PropertyContent({
             ? "This fictional PG has no real owner or contact details. The next screen is a preview only."
             : "Send a request to the property representative. Your stay is not confirmed until they approve it."
           }</p>
+          {property.rooms.length > 0 && (
+            <div className="booking-price-breakdown" aria-label="Price breakdown">
+              <div>
+                <span>Room rent from</span>
+                <strong>
+                  {formatRupees(Math.min(...property.rooms.map((room) => room.monthlyRentPaise)))}
+                  <small> / month</small>
+                </strong>
+              </div>
+              <div>
+                <span>Security deposit</span>
+                <strong>
+                  {property.rooms.find((room) => room.securityDepositPaise !== null)?.securityDepositPaise
+                    ? formatRupees(
+                        Math.min(
+                          ...property.rooms
+                            .map((room) => room.securityDepositPaise)
+                            .filter((deposit): deposit is number => deposit !== null),
+                        ),
+                      )
+                    : "Confirm with property"}
+                </strong>
+              </div>
+              <p>No payment is collected for this enquiry</p>
+            </div>
+          )}
           <Link className="primary-button" href={bookingHref}>
             {property.isDemo ? "Preview enquiry steps" : "Send booking request"} <ArrowRight size={17} />
           </Link>
