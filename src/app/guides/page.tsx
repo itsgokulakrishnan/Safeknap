@@ -14,58 +14,102 @@ export const metadata: Metadata = {
 const guides = [
   {
     number: "01",
-    category: ["renting-tips", "student-living"],
-    categoryLabel: "RENTING TIPS",
-    title: "Before you visit a room",
+    category: ["neighbourhoods", "renting-tips"],
+    categoryLabel: "NEIGHBOURHOODS",
+    title:
+      "Moving to Bengaluru: Choosing between Indiranagar, Koramangala, HSR & Whitefield",
     description:
-      "Compare the room category with the actual room you see. Check ventilation, water, locks, storage, shared areas and whether the photos match the current space.",
-    image: "/images/stitch-current/private-studio.jpg",
+      "Compare the localities and published stay details that matter to your routine. Check current commute routes and room terms before deciding.",
+    image: "/images/stitch-current/indiranagar.jpg",
     checklist: [
-      "Ask which room and occupancy the quoted rent applies to.",
-      "Check what is included: meals, Wi-Fi, laundry and utilities.",
-      "Read visitor, entry-time and shared-space rules.",
+      "Compare your commute to work, campus, or transit.",
+      "Review the room, food, and house-rule details on each listing.",
+      "Confirm travel times and accepted stay terms directly.",
     ],
   },
   {
     number: "02",
     category: ["renting-tips", "flexible-stays"],
-    categoryLabel: "RENTING TIPS · COSTS",
-    title: "Understand the full monthly cost",
+    categoryLabel: "RENTING TIPS",
+    title:
+      "Understanding PG security deposits, notice periods & electricity terms",
     description:
-      "A monthly rent is only one part of your budget. Ask for the complete amount due before move-in and what happens if your plans change.",
-    image: "/images/stitch-current/relocation.jpg",
+      "A practical checklist of terms to verify with a property before paying a token or booking deposit.",
+    image: "/images/stitch-current/serviced-suite.jpg",
     checklist: [
-      "Confirm rent, deposit, advance and payment schedule.",
-      "Ask whether food, electricity, maintenance or laundry cost extra.",
-      "Get notice, cancellation and refund terms in writing.",
+      "Confirm the deposit amount, due date, and refund conditions.",
+      "Ask how electricity and other utilities are calculated.",
+      "Get notice, cancellation, and payment terms in writing.",
     ],
   },
   {
     number: "03",
-    category: ["neighbourhoods", "student-living"],
-    categoryLabel: "NEIGHBOURHOOD NOTES",
-    title: "Choose an area for your routine",
+    category: ["flexible-stays", "renting-tips"],
+    categoryLabel: "FLEXIBLE STAYS",
+    title: "Daily vs weekly vs monthly: Comparing stay plans",
     description:
-      "Look beyond a pin on a map. Think about your commute at the hours you travel and the everyday places you need nearby.",
-    image: "/images/stitch-current/indiranagar.jpg",
+      "Compare your intended dates with the stay lengths and prices a property is willing to confirm.",
+    image: "/images/stitch-current/professionals.jpg",
     checklist: [
-      "Check your route to work, campus or transit at a realistic time.",
-      "Explore grocery, meals, pharmacy and laundry access.",
-      "Visit the locality yourself where possible before committing.",
+      "Set the move-in and expected move-out dates you need.",
+      "Ask whether the property accepts that stay length.",
+      "Confirm the total rate and any additional charges directly.",
     ],
   },
   {
     number: "04",
+    category: ["student-living", "neighbourhoods"],
+    categoryLabel: "STUDENT LIVING",
+    title: "Student stay guide: Jayanagar, Koramangala & Bannerghatta Road",
+    description:
+      "Compare room sharing, meals, study needs, and the route to your campus before you send an enquiry.",
+    image: "/images/stitch-current/students.jpg",
+    checklist: [
+      "Confirm which occupancy and room type the listed rent covers.",
+      "Ask what meals, Wi-Fi, and utilities are included.",
+      "Check commute options and house rules with the property.",
+    ],
+  },
+  {
+    number: "05",
+    category: ["neighbourhoods", "flexible-stays"],
+    categoryLabel: "NEIGHBOURHOODS",
+    title: "Living along Namma Metro Purple Line: Whitefield to Indiranagar",
+    description:
+      "Use Bengaluru's Purple Line corridor as a starting point, then verify routes and door-to-door travel times for your daily commute.",
+    image: "/images/stitch-current/whitefield.jpg",
+    checklist: [
+      "Check the latest metro route and operating information.",
+      "Compare the full trip from a property to your destination.",
+      "Confirm neighbourhood and room details directly before visiting.",
+    ],
+  },
+  {
+    number: "06",
     category: ["flexible-stays", "renting-tips"],
     categoryLabel: "FLEXIBLE STAYS",
-    title: "Send a useful enquiry",
+    title: "Co-living vs serviced apartments vs PGs: Which fits your stay?",
     description:
-      "A clear request helps a property respond with the right information. It still does not reserve a bed or confirm your stay.",
-    image: "/images/stitch-current/professionals.jpg",
+      "Compare the privacy, services, room arrangements, and shared spaces described by each property.",
+    image: "/images/stitch-current/hostel.jpg",
     checklist: [
-      "Share your preferred move-in date and expected stay length.",
-      "Mention room sharing and any important requirements.",
-      "Wait for explicit approval and verify the final terms directly.",
+      "Decide which room-sharing arrangement suits you.",
+      "Check kitchen, housekeeping, food, and common-area details.",
+      "Verify the listed services and terms with the property.",
+    ],
+  },
+  {
+    number: "07",
+    category: ["renting-tips", "student-living"],
+    categoryLabel: "RENTING TIPS",
+    title: "First-week Bengaluru arrival checklist for newcomers",
+    description:
+      "Plan the first few days around your accommodation, local travel, and the practical details to confirm before you move in.",
+    image: "/images/stitch-current/private-studio.jpg",
+    checklist: [
+      "Keep your move-in date and the property contact details handy.",
+      "Confirm check-in timing, entry instructions, and payment terms.",
+      "Plan local transport and essential errands near your stay.",
     ],
   },
 ] as const;
@@ -123,37 +167,30 @@ async function GuidesContent({
                 choosing a neighbourhood and sending a property enquiry.
               </p>
             </div>
-            <div className="stitch-guides-hero-note">
-              <span>Clear information for a more informed stay search.</span>
-            </div>
-            <nav className="stitch-guides-categories" aria-label="Guide categories">
-              {categories.map((category) => (
-                <Link
-                  aria-current={selectedCategory === category.slug ? "page" : undefined}
-                  className={
-                    selectedCategory === category.slug ? "is-active" : undefined
-                  }
-                  href={
-                    category.slug === "all"
-                      ? "/guides"
-                      : `/guides?category=${category.slug}`
-                  }
-                  key={category.slug}
-                >
-                  {category.label}
-                </Link>
-              ))}
-            </nav>
           </div>
+          <nav className="stitch-guides-categories" aria-label="Guide categories">
+            {categories.map((category) => (
+              <Link
+                aria-current={selectedCategory === category.slug ? "page" : undefined}
+                className={
+                  selectedCategory === category.slug ? "is-active" : undefined
+                }
+                href={
+                  category.slug === "all"
+                    ? "/guides"
+                    : `/guides?category=${category.slug}`
+                }
+                key={category.slug}
+              >
+                {category.label}
+              </Link>
+            ))}
+          </nav>
         </section>
 
         {featuredGuide ? (
           <section className="stitch-editorial-section stitch-guides-featured">
             <div className="stitch-editorial-container">
-              <div className="stitch-editorial-heading">
-                <p className="stitch-eyebrow">FEATURED GUIDE</p>
-                <h2>Start with the questions that matter.</h2>
-              </div>
               <article className="stitch-guides-feature-card">
                 <div
                   className="stitch-guides-feature-image"
@@ -162,10 +199,11 @@ async function GuidesContent({
                   style={{ backgroundImage: `url('${featuredGuide.image}')` }}
                 />
                 <div className="stitch-guides-feature-copy">
+                  <p className="stitch-eyebrow">FEATURED GUIDE</p>
                   <span className="stitch-guides-category">
                     {featuredGuide.categoryLabel}
                   </span>
-                  <h3>{featuredGuide.title}</h3>
+                  <h2>{featuredGuide.title}</h2>
                   <p>{featuredGuide.description}</p>
                   <GuideChecklist guide={featuredGuide} />
                 </div>
@@ -183,15 +221,6 @@ async function GuidesContent({
         {articleGuides.length > 0 && (
           <section className="stitch-editorial-section stitch-guides-list-section">
             <div className="stitch-editorial-container">
-              <div className="stitch-editorial-heading stitch-editorial-heading-row">
-                <div>
-                  <p className="stitch-eyebrow">THE FIELD NOTES</p>
-                  <h2>Helpful reads for every step.</h2>
-                </div>
-                <span className="stitch-guides-count">
-                  {visibleGuides.length} practical guides
-                </span>
-              </div>
               <div className="stitch-guides-grid">
                 {articleGuides.map((guide) => (
                   <article className="stitch-guides-card" key={guide.number}>
@@ -220,10 +249,10 @@ async function GuidesContent({
           <div className="stitch-editorial-container stitch-guides-newsletter-inner">
             <div>
               <p className="stitch-eyebrow">BENGALURU LIVING GUIDES</p>
-              <h2>Have a question we should cover?</h2>
+              <h2>Get new Bengaluru neighbourhood guides</h2>
               <p>
-                Tell us what would help with your stay search. Email updates
-                are not available yet.
+                Email updates are not available yet. Contact us with a topic
+                that would help with your stay search.
               </p>
             </div>
             <Link className="stitch-primary-button" href="/contact">

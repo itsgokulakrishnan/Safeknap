@@ -52,7 +52,7 @@ const stayModes = [
   { mode: "daily", label: "Daily", duration: "1–6 nights" },
   { mode: "weekly", label: "Weekly", duration: "7–29 nights" },
   { mode: "monthly", label: "Monthly", duration: "30+ days" },
-  { mode: "long_term", label: "Long-term", duration: "3–12 months" },
+  { mode: "long_term", label: "Other", duration: "3–12 months" },
 ] as const satisfies readonly {
   mode: StayMode;
   label: string;

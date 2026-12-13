@@ -58,9 +58,14 @@ export default function AboutPage() {
                 one place. Send an enquiry to confirm current availability,
                 accepted stay lengths and final terms with the property.
               </p>
-              <Link className="stitch-primary-button" href="/pgs?city=Bengaluru">
-                Explore stays <ArrowRight size={17} aria-hidden="true" />
-              </Link>
+              <div className="stitch-about-hero-actions">
+                <Link className="stitch-primary-button" href="/pgs?city=Bengaluru">
+                  Browse Bengaluru stays <ArrowRight size={17} aria-hidden="true" />
+                </Link>
+                <Link className="stitch-light-button" href="/contact">
+                  Talk to our team
+                </Link>
+              </div>
             </div>
             <div
               className="stitch-about-hero-image"
@@ -139,39 +144,54 @@ export default function AboutPage() {
 
         <section className="stitch-editorial-section stitch-about-requests">
           <div className="stitch-editorial-container stitch-about-requests-grid">
-            <div className="stitch-about-request-copy">
-              <p className="stitch-eyebrow">HOW REQUESTS WORK</p>
-              <h2>Request-first booking for accurate room availability</h2>
-              <p>
-                Property teams manage their own room availability. A request
-                gives them your dates and room preferences so they can respond
-                with current information.
-              </p>
-              <ol>
-                <li><span>01</span><strong>Choose a stay and room option</strong></li>
-                <li><span>02</span><strong>Send your dates and enquiry</strong></li>
-                <li><span>03</span><strong>Confirm details with the property</strong></li>
-              </ol>
-              <p className="stitch-about-request-note">
-                A request does not reserve a room or confirm a booking.
-              </p>
-            </div>
-            <div className="stitch-about-owner-card">
-              <div className="stitch-about-owner-images" aria-hidden="true">
-                <span style={{ backgroundImage: "url('/images/stitch-current/private-studio.jpg')" }} />
-                <span style={{ backgroundImage: "url('/images/stitch-current/relocation.jpg')" }} />
+            <div className="stitch-about-request-row">
+              <div className="stitch-about-request-copy">
+                <p className="stitch-eyebrow">HOW REQUESTS WORK</p>
+                <h2>Request-first booking for accurate room availability</h2>
+                <p>
+                  Property teams manage their own room availability. A request
+                  gives them your dates and room preferences so they can respond
+                  with current information.
+                </p>
+                <ol>
+                  <li><span>01</span><strong>Choose a stay and room option</strong></li>
+                  <li><span>02</span><strong>Send your dates and enquiry</strong></li>
+                  <li><span>03</span><strong>Confirm details with the property</strong></li>
+                </ol>
+                <p className="stitch-about-request-note">
+                  A request does not reserve a room or confirm a booking.
+                </p>
               </div>
-              <div>
-                <p className="stitch-eyebrow">FOR PROPERTY OWNERS</p>
-                <h3>Operate a PG, hostel, or serviced residence in Bengaluru?</h3>
+              <div
+                className="stitch-about-request-image"
+                role="img"
+                aria-label="Illustrative PG room photography"
+                style={{ backgroundImage: "url('/images/stitch-current/private-studio.jpg')" }}
+              />
+            </div>
+            <div className="stitch-about-partnership">
+              <div className="stitch-about-partnership-copy">
+                <p className="stitch-eyebrow">PARTNER WITH US</p>
+                <h2>Operate a PG, hostel, or serviced residence in Bengaluru?</h2>
                 <p>
                   Learn how to share accurate property, room and pricing
                   information with Safeknap.
                 </p>
-                <Link className="stitch-primary-button" href="/owners">
-                  Talk to our team <ArrowRight size={16} aria-hidden="true" />
-                </Link>
+                <div className="stitch-about-partnership-actions">
+                  <Link className="stitch-primary-button" href="/owners">
+                    Contact onboarding team <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                  <Link className="stitch-text-link" href="/guides">
+                    Read Bengaluru living guides <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
+              <div
+                className="stitch-about-partnership-image"
+                role="img"
+                aria-label="Illustrative shared dining and lounge space"
+                style={{ backgroundImage: "url('/images/stitch-current/relocation.jpg')" }}
+              />
             </div>
           </div>
         </section>

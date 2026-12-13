@@ -91,6 +91,12 @@ export function SiteHeader({
           </div>
         </>
       )}
+      {isStitchVariant && (
+        <Link className="stitch-mobile-signin" href="/login">
+          <UserRound size={16} aria-hidden="true" />
+          Sign In
+        </Link>
+      )}
       <details className="site-mobile-menu">
         <summary aria-label="Open navigation menu">
           <Menu size={19} aria-hidden="true" />

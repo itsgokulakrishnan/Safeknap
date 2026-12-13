@@ -6,9 +6,8 @@ import {
   CalendarDays,
   CalendarRange,
   Check,
-  Handshake,
+  CircleDollarSign,
   MapPin,
-  Receipt,
   Sun,
 } from "lucide-react";
 import Link from "next/link";
@@ -27,7 +26,6 @@ import type { ListingFilters, StayMode } from "@/lib/listing-filters";
 import { searchPublishedProperties } from "@/lib/properties";
 
 const stitchImages = {
-  hero: "/images/stitch-current/hero.jpg",
   professionals: "/images/stitch-current/professionals.jpg",
   students: "/images/stitch-current/students.jpg",
   relocation: "/images/stitch-current/relocation.jpg",
@@ -83,28 +81,10 @@ const lifestyleCards = [
 ] as const;
 
 const quickSearches = [
-  {
-    label: "Co-living",
-    href: getLifestyleSearchHref(lifestylePages["co-living"].searchFilters),
-  },
-  { label: "Boys PG", href: "/pgs?city=Bengaluru&gender=men_only" },
-  { label: "Girls PG", href: "/pgs?city=Bengaluru&gender=women_only" },
-  {
-    label: "Professionals",
-    href: getLifestyleSearchHref(
-      lifestylePages["working-professionals"].searchFilters,
-    ),
-  },
-  {
-    label: "Students",
-    href: getLifestyleSearchHref(lifestylePages.students.searchFilters),
-  },
-  { label: "Budget Stays", href: "/pgs?city=Bengaluru&maxRent=15000" },
-  {
-    label: "Ready to Move",
-    href: `/pgs?city=Bengaluru&moveInDate=${new Date().toISOString().slice(0, 10)}`,
-  },
-  { label: "Hostels", href: undefined },
+  { label: "Indiranagar", href: "/pgs?city=Bengaluru&locality=Indiranagar" },
+  { label: "Koramangala", href: "/pgs?city=Bengaluru&locality=Koramangala" },
+  { label: "HSR Layout", href: "/pgs?city=Bengaluru&locality=HSR%20Layout" },
+  { label: "Whitefield", href: "/pgs?city=Bengaluru&locality=Whitefield" },
 ] as const;
 
 const accommodationTypes = [
@@ -316,75 +296,43 @@ export default function Home() {
               </p>
               <h1>Flexible stays across Bengaluru, built for how you live</h1>
               <p className="stitch-hero-description">
-                Discover published PG and co-living listings across Bengaluru.
-                Compare room options and listed monthly prices, then send an
-                enquiry to confirm current availability with the property.
+                Explore published stays, compare room details and send a direct
+                enquiry. The property confirms current availability and terms.
               </p>
-              <div className="stitch-hero-facts">
-                <div>
-                  <CalendarRange size={16} aria-hidden="true" />
-                  <span>Set your move-in dates</span>
-                </div>
-                <span className="stitch-hero-fact-separator" aria-hidden="true" />
-                <div>
-                  <Receipt size={16} aria-hidden="true" />
-                  <span>Rent &amp; deposit, when listed</span>
-                </div>
-                <span className="stitch-hero-fact-separator" aria-hidden="true" />
-                <div>
-                  <Handshake size={16} aria-hidden="true" />
-                  <span>Property confirms availability</span>
-                </div>
-              </div>
-            </div>
-            <div
-              className="stitch-hero-image"
-              role="group"
-              aria-label="Illustrative accommodation photography"
-              style={{ backgroundImage: `url("${stitchImages.hero}")` }}
-            >
-              <span className="stitch-hero-image-badge">Illustrative photography</span>
-              <div className="stitch-hero-image-caption">
-                <div>
-                  <span>SAFEKNAP · BENGALURU</span>
-                  <strong>Browse published stays</strong>
-                </div>
-                <Link href="/pgs">
-                  Explore stays <ArrowRight size={15} aria-hidden="true" />
-                </Link>
-              </div>
             </div>
           </div>
           <section className="stitch-search-section" aria-label="Search stays">
             <div className="stitch-container">
-              <PgSearchForm variant="home" stayMode="monthly" />
+              <PgSearchForm
+                variant="home"
+                stayMode="monthly"
+                occupancy="single"
+              />
             </div>
           </section>
-        </section>
-
-        <section className="stitch-quick-search-section">
-          <nav
-            className="stitch-container stitch-quick-search-list"
-            aria-label="Popular accommodation searches"
-          >
-            {quickSearches.map((item) =>
-              item.href ? (
+          <section className="stitch-quick-search-section">
+            <nav
+              className="stitch-container stitch-quick-search-list"
+              aria-label="Popular Bengaluru localities"
+            >
+              <span className="stitch-quick-search-label">POPULAR:</span>
+              {quickSearches.map((item) => (
                 <Link className="stitch-quick-search" href={item.href} key={item.label}>
                   {item.label}
-                  <ArrowRight size={14} aria-hidden="true" />
                 </Link>
-              ) : (
-                <span
-                  aria-disabled="true"
-                  className="stitch-quick-search is-unavailable"
-                  key={item.label}
-                  title="Hostel listings are not searchable yet"
-                >
-                  {item.label}
+              ))}
+              <span className="stitch-hero-search-notes">
+                <span>
+                  <CalendarDays size={15} aria-hidden="true" />
+                  1 night to 12 months
                 </span>
-              ),
-            )}
-          </nav>
+                <span>
+                  <CircleDollarSign size={15} aria-hidden="true" />
+                  Listed rent
+                </span>
+              </span>
+            </nav>
+          </section>
         </section>
 
         <section

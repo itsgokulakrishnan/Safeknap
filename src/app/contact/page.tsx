@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Building2,
   CircleHelp,
-  MapPin,
   MessageSquareText,
 } from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
@@ -52,21 +51,6 @@ export default function ContactPage() {
                 PG or co-living property in Bengaluru? Send an enquiry below.
               </p>
             </div>
-            <aside className="stitch-contact-hero-panel">
-              <span className="stitch-contact-hero-icon">
-                <MapPin size={22} aria-hidden="true" />
-              </span>
-              <div>
-                <strong>Guest and property support</strong>
-                <p>
-                  For a specific property, send your request from its listing
-                  page so the property can confirm current details.
-                </p>
-                <Link href="/pgs?city=Bengaluru">
-                  Browse Bengaluru stays <ArrowRight size={15} aria-hidden="true" />
-                </Link>
-              </div>
-            </aside>
           </div>
         </section>
 
