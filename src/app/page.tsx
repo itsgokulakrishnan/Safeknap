@@ -1,775 +1,853 @@
+import { cache, Suspense } from "react";
 import {
   ArrowRight,
-  BedDouble,
-  BriefcaseBusiness,
-  Building2,
+  ArrowUpRight,
   CalendarCheck2,
   CalendarDays,
   CalendarRange,
   Check,
-  GraduationCap,
-  House,
-  Hotel,
   MapPin,
-  ShieldCheck,
   Sun,
-  TrainFront,
-  Users,
 } from "lucide-react";
 import Link from "next/link";
-import { Suspense } from "react";
 import { connection } from "next/server";
+import { HomePropertyTabs, type HomePropertyItem } from "@/components/home-property-tabs";
+import { PropertyCard } from "@/components/property-card";
+import { PgSearchForm } from "@/components/pg-search-form";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { PropertyCard } from "@/components/property-card";
 import { getFavouriteState } from "@/lib/favourites";
-import { PgSearchForm } from "@/components/pg-search-form";
-import type { ListingFilters } from "@/lib/listing-filters";
-import { searchPublishedProperties } from "@/lib/properties";
 import {
   getLifestyleSearchHref,
   lifestylePages,
-  neighbourhoods,
 } from "@/lib/discovery-content";
+import type { ListingFilters, StayMode } from "@/lib/listing-filters";
+import { searchPublishedProperties } from "@/lib/properties";
 
-const faqs = [
-  {
-    question: "Does sending an enquiry confirm my booking?",
-    answer:
-      "No. An enquiry is a request to hear from the property representative. Your stay is only confirmed after the property reviews and approves it.",
-  },
-  {
-    question: "Will I see live room availability here?",
-    answer:
-      "We will only describe availability when it has been confirmed by the property. A room type or photograph by itself is not a promise that a bed is available.",
-  },
-  {
-    question: "Can I compare different room-sharing options?",
-    answer:
-      "Yes. As homes are added, room types, occupancy, rent and deposit will be shown separately so you can compare what matters to you.",
-  },
-  {
-    question: "Are online payments available?",
-    answer:
-      "Not in this first release. The initial experience is for discovery and booking requests; never pay a property based on an unapproved enquiry.",
-  },
-];
+const stitchImages = {
+  hero: "/images/stitch/hero.jpg",
+  professionals: "/images/stitch/professionals.jpg",
+  students: "/images/stitch/students.jpg",
+  relocation: "/images/stitch/relocation.jpg",
+  shortStay: "/images/stitch/short-stay.jpg",
+  privateStudio: "/images/stitch/bedroom.jpg",
+  servicedApartment: "/images/stitch/hero.jpg",
+  guestHouse: "/images/stitch/short-stay.jpg",
+  indiranagar: "/images/stitch/professionals.jpg",
+  koramangala: "/images/stitch/students.jpg",
+  hsrLayout: "/images/stitch/relocation.jpg",
+  whitefield: "/images/stitch/bedroom.jpg",
+} as const;
 
-const budgetShortcuts = [
+const lifestyleCards = [
   {
-    label: "Under ₹10,000",
-    note: "Set a lower monthly ceiling",
-    minRent: undefined,
-    maxRent: 10_000,
-    level: 25,
+    title: "Working Professionals",
+    category: "Work & commute",
+    description:
+      "Browse stays tagged for working professionals, then compare the details listed by each property.",
+    href: getLifestyleSearchHref(
+      lifestylePages["working-professionals"].searchFilters,
+    ),
+    image: stitchImages.professionals,
+    imageAlt: "Illustrative co-living workspace in Bengaluru",
   },
   {
-    label: "₹10,000–₹15,000",
-    note: "Explore a mid-range budget",
-    minRent: 10_000,
-    maxRent: 15_000,
-    level: 50,
+    title: "Students",
+    category: "Campus life",
+    description:
+      "Explore student-tagged stays and compare room, food, and deposit details.",
+    href: getLifestyleSearchHref(lifestylePages.students.searchFilters),
+    image: stitchImages.students,
+    imageAlt: "Illustrative student accommodation in Bengaluru",
   },
   {
-    label: "₹15,000–₹20,000",
-    note: "See more room options",
-    minRent: 15_000,
-    maxRent: 20_000,
-    level: 75,
+    title: "New to Bengaluru",
+    category: "Easy relocation",
+    description:
+      "Start with published Bengaluru listings and confirm move-in details directly.",
+    href: "/pgs?city=Bengaluru",
+    image: stitchImages.relocation,
+    imageAlt: "Illustrative shared residence in Bengaluru",
   },
   {
-    label: "₹20,000 and above",
-    note: "Explore higher monthly budgets",
-    minRent: 20_000,
-    maxRent: undefined,
-    level: 100,
+    title: "Short-term Visitors",
+    category: "Daily & weekly",
+    description:
+      "Set your intended dates, then confirm stay length and availability with the property.",
+    href: "/pgs?city=Bengaluru&stayMode=daily",
+    image: stitchImages.shortStay,
+    imageAlt: "Illustrative short-stay accommodation in Bengaluru",
   },
-];
+] as const;
 
-const popularCities = [
-  {
-    name: "Bengaluru",
-    region: "Karnataka",
-    image:
-      "https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=480&q=80",
-  },
-  {
-    name: "Mumbai",
-    region: "Maharashtra",
-    image:
-      "https://images.unsplash.com/photo-1595658658481-d53d3f999875?auto=format&fit=crop&w=480&q=80",
-  },
-  {
-    name: "Hyderabad",
-    region: "Telangana",
-    image:
-      "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=480&q=80",
-  },
-  {
-    name: "Pune",
-    region: "Maharashtra",
-    image:
-      "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=480&q=80",
-  },
-  {
-    name: "Chennai",
-    region: "Tamil Nadu",
-    image:
-      "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=480&q=80",
-  },
-  {
-    name: "Delhi",
-    region: "Delhi NCR",
-    image:
-      "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=480&q=80",
-  },
-];
-
-const roomShortcuts = [
-  { label: "Private room", occupancy: "single", note: "Your own room" },
-  { label: "Two sharing", occupancy: "double", note: "A room for two" },
-  { label: "Three sharing", occupancy: "triple", note: "More room-mates" },
-  { label: "Four sharing", occupancy: "four_sharing", note: "Shared, budget-first" },
-];
-
-const homeSearchShortcuts = [
+const quickSearches = [
   {
     label: "Co-living",
     href: getLifestyleSearchHref(lifestylePages["co-living"].searchFilters),
   },
+  { label: "Boys PG", href: "/pgs?city=Bengaluru&gender=men_only" },
+  { label: "Girls PG", href: "/pgs?city=Bengaluru&gender=women_only" },
   {
-    label: "Men's PGs",
-    href: getLifestyleSearchHref(lifestylePages.men.searchFilters),
-  },
-  {
-    label: "Women's PGs",
-    href: getLifestyleSearchHref(lifestylePages.women.searchFilters),
+    label: "Professionals",
+    href: getLifestyleSearchHref(
+      lifestylePages["working-professionals"].searchFilters,
+    ),
   },
   {
     label: "Students",
     href: getLifestyleSearchHref(lifestylePages.students.searchFilters),
   },
+  { label: "Budget Stays", href: "/pgs?city=Bengaluru&maxRent=15000" },
   {
-    label: "Working professionals",
-    href: getLifestyleSearchHref(
-      lifestylePages["working-professionals"].searchFilters,
-    ),
+    label: "Ready to Move",
+    href: `/pgs?city=Bengaluru&moveInDate=${new Date().toISOString().slice(0, 10)}`,
   },
-  { label: "Under ₹10,000", href: "/pgs?city=Bengaluru&maxRent=10000" },
-  { label: "Short stays", href: "/pgs?city=Bengaluru&stayMode=daily" },
-  { label: "Recently added", href: "/pgs?city=Bengaluru&sort=newest" },
-];
-
-const lifestyleDiscoveries = [
-  {
-    key: "professionals",
-    eyebrow: "WORK & LIVE",
-    title: "Working Professionals",
-    description: "Homes tagged for working professionals, with published room and rent details.",
-    action: "Explore professional stays",
-    href: getLifestyleSearchHref(
-      lifestylePages["working-professionals"].searchFilters,
-    ),
-    image:
-      "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=85",
-    alt: "Illustrative shared workspace",
-  },
-  {
-    key: "students",
-    eyebrow: "STUDY & STAY",
-    title: "Students",
-    description: "Browse published PGs explicitly tagged for student stays.",
-    action: "Explore student stays",
-    href: getLifestyleSearchHref(lifestylePages.students.searchFilters),
-    image:
-      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=85",
-    alt: "Illustrative students studying together",
-  },
-  {
-    key: "relocation",
-    eyebrow: "A FRESH START",
-    title: "New to Bengaluru",
-    description: "Start with published Bengaluru homes and compare their details before enquiring.",
-    action: "Explore Bengaluru stays",
-    href: "/pgs?city=Bengaluru",
-    image:
-      "https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=1200&q=85",
-    alt: "Illustrative Bengaluru city view",
-  },
-  {
-    key: "short-term",
-    eyebrow: "FLEXIBLE DATES",
-    title: "Short-term Visitors",
-    description: "Choose intended dates, then confirm stay length and availability with the property.",
-    action: "Start a short-stay search",
-    href: "/pgs?city=Bengaluru&stayMode=daily",
-    image:
-      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=85",
-    alt: "Illustrative furnished accommodation interior",
-  },
+  { label: "Hostels", href: undefined },
 ] as const;
 
 const accommodationTypes = [
   {
-    label: "PGs",
-    description: "Browse published PG listings",
-    icon: BedDouble,
+    title: "Paying Guest (PG)",
+    description: "Search published PG listings",
+    image: stitchImages.students,
     href: "/pgs?city=Bengaluru",
   },
   {
-    label: "Co-living",
-    description: "Search homes tagged as co-living",
-    icon: Users,
+    title: "Hostels",
+    description: "Not yet searchable in Safeknap",
+    image: stitchImages.shortStay,
+    href: undefined,
+  },
+  {
+    title: "Co-living Spaces",
+    description: "Search co-living listings",
+    image: stitchImages.professionals,
     href: getLifestyleSearchHref(lifestylePages["co-living"].searchFilters),
   },
   {
-    label: "Hostels",
+    title: "Serviced Apartments",
     description: "Not yet searchable in Safeknap",
-    icon: Hotel,
+    image: stitchImages.servicedApartment,
     href: undefined,
   },
   {
-    label: "Serviced Apartments",
+    title: "Guest Houses",
     description: "Not yet searchable in Safeknap",
-    icon: Building2,
-    href: undefined,
-  },
-  {
-    label: "Guest Houses",
-    description: "Not yet searchable in Safeknap",
-    icon: House,
+    image: stitchImages.guestHouse,
     href: undefined,
   },
 ] as const;
 
-const stayDurationDiscoveries = [
+const stayDurations: Array<{
+  mode: StayMode;
+  title: string;
+  detail: string;
+  image: string;
+}> = [
   {
     mode: "daily",
-    label: "Daily stays",
-    duration: "1–6 nights",
-    note: "Choose dates for a short visit",
-    icon: Sun,
+    title: "Daily stays",
+    detail: "Choose dates for a short visit",
+    image: stitchImages.shortStay,
   },
   {
     mode: "weekly",
-    label: "Weekly stays",
-    duration: "7–29 nights",
-    note: "Set a week-or-two date range",
-    icon: CalendarDays,
+    title: "Weekly stays",
+    detail: "Set your intended weekly dates",
+    image: stitchImages.professionals,
   },
   {
     mode: "monthly",
-    label: "Monthly stays",
-    duration: "30+ days",
-    note: "Compare published monthly rent",
-    icon: CalendarRange,
+    title: "Monthly stays",
+    detail: "Compare published monthly rent",
+    image: stitchImages.privateStudio,
   },
   {
     mode: "long_term",
-    label: "Long-term stays",
-    duration: "3–12 months",
-    note: "Ask about the property's accepted term",
-    icon: CalendarCheck2,
+    title: "Long-term stays",
+    detail: "Confirm the accepted term with each property",
+    image: stitchImages.guestHouse,
+  },
+];
+
+const budgets = [
+  {
+    title: "Under ₹10,000 / mo",
+    note: "Search monthly rents below ₹10,000.",
+    minRent: undefined,
+    maxRent: 10_000,
+  },
+  {
+    title: "₹10,000 – ₹15,000 / mo",
+    note: "Search published monthly rents in this range.",
+    minRent: 10_000,
+    maxRent: 15_000,
+  },
+  {
+    title: "₹15,000 – ₹22,000 / mo",
+    note: "Search published monthly rents in this range.",
+    minRent: 15_000,
+    maxRent: 22_000,
+  },
+  {
+    title: "₹22,000+ / mo",
+    note: "Search monthly rents from ₹22,000.",
+    minRent: 22_000,
+    maxRent: undefined,
+  },
+];
+
+const featuredLocalities = [
+  { name: "Indiranagar", image: stitchImages.indiranagar },
+  { name: "Koramangala", image: stitchImages.koramangala },
+  { name: "HSR Layout", image: stitchImages.hsrLayout },
+  { name: "Whitefield", image: stitchImages.whitefield },
+] as const;
+
+const additionalLocalities = [
+  { name: "Bellandur" },
+  { name: "BTM Layout" },
+  { name: "Electronic City" },
+  { name: "Jayanagar" },
+] as const;
+
+const localityHubs = [
+  { label: "Manyata Tech Park · Hebbal", locality: "Hebbal" },
+  { label: "Ecospace & ITPL · Whitefield", locality: "Whitefield" },
+  { label: "Christ Univ & IIM-B · Koramangala", locality: "Koramangala" },
+  { label: "Purple & Green Metro · Indiranagar", locality: "Indiranagar" },
+] as const;
+
+const destinationHubs = [
+  {
+    id: "it-parks",
+    title: "ITPL, Ecospace & Manyata",
+    description:
+      "Browse listings in Whitefield and Bellandur. Exact distances to these hubs aren't available.",
+    localities: ["Whitefield", "Bellandur"],
+    image: stitchImages.whitefield,
+    imageAlt: "Illustrative technology campus in Bengaluru",
+  },
+  {
+    id: "universities",
+    title: "Christ Univ, IIM-B & Jain",
+    description:
+      "Browse listings in Koramangala and Jayanagar. Confirm your commute independently.",
+    localities: ["Koramangala", "Jayanagar"],
+    image: stitchImages.koramangala,
+    imageAlt: "Illustrative campus neighbourhood in Bengaluru",
+  },
+  {
+    id: "metro",
+    title: "Purple & Green Line Metro",
+    description:
+      "Browse listings in Indiranagar and Jayanagar. Station distances aren't verified.",
+    localities: ["Indiranagar", "Jayanagar"],
+    image: stitchImages.indiranagar,
+    imageAlt: "Illustrative Bengaluru streetscape",
+  },
+  {
+    id: "business-districts",
+    title: "HSR 27th Main & CBD",
+    description:
+      "Browse listings in HSR Layout and Bellandur. Confirm travel times independently.",
+    localities: ["HSR Layout", "Bellandur"],
+    image: stitchImages.hsrLayout,
+    imageAlt: "Illustrative HSR Layout neighbourhood",
   },
 ] as const;
 
-const commuteDiscoveries = [
+const howItWorks = [
   {
-    title: "IT park corridors",
-    description: "Search by locality around major Bengaluru work hubs.",
-    icon: BriefcaseBusiness,
-    localities: ["Whitefield", "Bellandur", "Electronic City"],
-    href: undefined,
-    action: undefined,
+    title: "Choose stay duration & locality",
+    description:
+      "Filter published Bengaluru listings by area and intended dates.",
+    icon: CalendarRange,
   },
   {
-    title: "Colleges & universities",
-    description: "Find homes tagged for students, or start with a locality.",
-    icon: GraduationCap,
-    localities: ["Koramangala", "Jayanagar"],
-    href: getLifestyleSearchHref(lifestylePages.students.searchFilters),
-    action: "Student-tagged stays",
+    title: "Send a booking request",
+    description:
+      "Review the property's listed rent, deposit, and rules before enquiring.",
+    icon: ArrowUpRight,
   },
   {
-    title: "Metro-side localities",
-    description: "Explore neighbourhoods; exact station distances are not listed.",
-    icon: TrainFront,
-    localities: ["Indiranagar", "Jayanagar", "Whitefield"],
-    href: undefined,
-    action: undefined,
+    title: "Confirm with host & move in",
+    description:
+      "An enquiry isn't a confirmed booking. Confirm availability and terms with the property.",
+    icon: Check,
   },
 ] as const;
+
+const faqs = [
+  {
+    question: "Is a booking request on SAFekNAP an instant confirmed reservation?",
+    answer:
+      "No. A booking request is an enquiry to the property. Your stay is only confirmed after the property reviews and approves it.",
+  },
+  {
+    question: "Can I book a PG or co-living room for just a few days or weeks?",
+    answer:
+      "The daily and weekly controls set your intended dates. Current listings show monthly rent, so confirm the accepted stay length, price, and availability directly with the property.",
+  },
+  {
+    question: "Are security deposits and food charges shown upfront?",
+    answer:
+      "Property pages show the rent, deposit, and food details supplied for each listing. Confirm all charges and terms with the property before making plans.",
+  },
+];
+
+function localitySearchHref(locality: string) {
+  return `/pgs?city=Bengaluru&locality=${encodeURIComponent(locality)}`;
+}
 
 export default function Home() {
   return (
-    <main>
-      <SiteHeader />
-
-      <section className="booking-home-hero stitch-home-hero" id="top">
-        <div className="booking-home-copy">
-          <p className="eyebrow">
-            <MapPin size={15} aria-hidden="true" />
-            Bengaluru · Daily, weekly, monthly &amp; long-term stays
-          </p>
-          <h1>Flexible stays across Bengaluru, built for how you live.</h1>
-          <p>
-            Find PGs and co-living homes by area, room sharing and move-in
-            dates. Compare the details before you send a request.
-          </p>
-          <div className="booking-home-proof">
-            <span><CalendarRange size={17} /> Choose your stay dates</span>
-            <span><Check size={17} /> Compare rent and deposits</span>
-            <span><ShieldCheck size={17} /> Enquiries are not bookings</span>
-          </div>
-        </div>
-        <div
-          className="booking-home-visual"
-          role="img"
-          aria-label="Illustrative accommodation interior, not a listed property"
-        >
-          <div className="booking-home-visual-overlay" />
-          <div className="booking-home-location">
-            <span>ROOM TO SETTLE IN</span>
-            <strong>Find a place for what comes next.</strong>
-          </div>
-          <span className="booking-home-photo-note">
-            Illustrative photo · Not a property listing
-          </span>
-        </div>
-      </section>
-
-      <section className="booking-home-search-wrap" aria-label="Search PGs">
-        <div className="booking-home-search" id="home-search">
-          <PgSearchForm variant="hero" />
-        </div>
-      </section>
-
-      <nav className="home-search-categories" aria-label="Popular PG searches">
-        <span className="home-search-categories-label">Popular searches</span>
-        <div>
-          {homeSearchShortcuts.map((shortcut) => (
-            <Link href={shortcut.href} key={shortcut.label}>
-              {shortcut.label}
-              <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          ))}
-        </div>
-      </nav>
-
-      <section
-        className="lifestyle-section section-wrap"
-        aria-labelledby="lifestyle-heading"
-      >
-        <div className="lifestyle-section-heading">
-          <div>
-            <p className="eyebrow">FIND YOUR KIND OF STAY</p>
-            <h2 id="lifestyle-heading">
-              A place that fits<br /><em>your next chapter.</em>
-            </h2>
-          </div>
-          <p>
-            Explore stays by what brings you to the city. Listings are only
-            described by the preferences recorded on Safeknap.
-          </p>
-        </div>
-        <div className="lifestyle-grid">
-          {lifestyleDiscoveries.map((stay) => (
-            <Link
-              className={`lifestyle-card lifestyle-card-${stay.key}`}
-              href={stay.href}
-              key={stay.key}
-            >
-              <span
-                className="lifestyle-card-image"
-                role="img"
-                aria-label={stay.alt}
-                style={{ backgroundImage: `url("${stay.image}")` }}
-              />
-              <span className="lifestyle-card-copy">
-                <span>{stay.eyebrow}</span>
-                <strong>{stay.title}</strong>
-                <span className="lifestyle-card-description">
-                  {stay.description}
-                </span>
-                <span className="lifestyle-card-action">
-                  {stay.action}
-                  <ArrowRight size={16} aria-hidden="true" />
-                </span>
-              </span>
-              <span className="lifestyle-photo-note">Illustrative photo</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="home-listings section-wrap">
-        <Suspense fallback={<HomeListingsLoading />}>
-          <HomePropertyCollections />
-        </Suspense>
-      </section>
-
-      <section
-        className="home-catalog-section section-wrap"
-        aria-labelledby="accommodation-types-heading"
-      >
-        <div className="home-catalog-heading">
-          <div>
-            <p className="eyebrow">EXPLORE ACCOMMODATION TYPES</p>
-            <h2 id="accommodation-types-heading">Choose the kind of stay</h2>
-          </div>
-          <p>
-            PG and co-living searches use Safeknap&apos;s current listing data.
-            Other accommodation types are shown as unavailable until they can
-            be searched accurately.
-          </p>
-        </div>
-        <div className="home-type-grid">
-          {accommodationTypes.map((type) => {
-            const Icon = type.icon;
-            const content = (
-              <>
-                <span className="home-discovery-icon">
-                  <Icon size={20} aria-hidden="true" />
-                </span>
-                <strong>{type.label}</strong>
-                <span className="home-type-card-description">
-                  {type.description}
-                </span>
-                {type.href && (
-                  <span className="home-discovery-action">
-                    Explore <ArrowRight size={15} aria-hidden="true" />
-                  </span>
-                )}
-              </>
-            );
-
-            return type.href ? (
-              <Link className="home-type-card" href={type.href} key={type.label}>
-                {content}
-              </Link>
-            ) : (
-              <article
-                className="home-type-card home-type-card-unavailable"
-                key={type.label}
-              >
-                {content}
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      <section
-        className="home-duration-section section-wrap"
-        aria-labelledby="stay-durations-heading"
-      >
-        <div className="home-catalog-heading">
-          <div>
-            <p className="eyebrow">FLEXIBLE STAY PLANS</p>
-            <h2 id="stay-durations-heading">Stays for every duration</h2>
-          </div>
-          <p>
-            These are date presets, not duration guarantees. Search currently
-            uses recent move-in availability and monthly room rents; confirm
-            your full term and end-date availability with each property.
-          </p>
-        </div>
-        <div className="home-duration-grid">
-          {stayDurationDiscoveries.map((stay) => {
-            const Icon = stay.icon;
-            const params = new URLSearchParams({
-              city: "Bengaluru",
-              stayMode: stay.mode,
-            });
-
-            return (
-              <Link
-                className="home-duration-card"
-                href={`/pgs?${params.toString()}`}
-                key={stay.mode}
-              >
-                <span className="home-discovery-icon">
-                  <Icon size={20} aria-hidden="true" />
-                </span>
-                <span className="home-duration-copy">
-                  <strong>{stay.label}</strong>
-                  <span>{stay.duration}</span>
-                  <span>{stay.note}</span>
-                </span>
-                <ArrowRight
-                  className="home-duration-arrow"
-                  size={17}
-                  aria-hidden="true"
-                />
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="city-section section-wrap" aria-labelledby="city-heading">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">SEARCH BY CITY</p>
-            <h2 id="city-heading">Where are you<br /><em>headed next?</em></h2>
-          </div>
-          <p className="section-aside">
-            Bengaluru is our first collection. City photos are illustrative;
-            PG results appear as properties are published in each location.
-          </p>
-        </div>
-        <div className="city-links">
-          {popularCities.map((city) => (
-            <Link
-              href={`/pgs?city=${encodeURIComponent(city.name)}`}
-              key={city.name}
-            >
-              <span
-                className="city-image"
-                style={{ backgroundImage: `url("${city.image}")` }}
-                aria-hidden="true"
-              />
-              <span className="city-link-label">
-                <span className="city-link-name">
-                  {city.name}
-                  <ArrowRight size={14} aria-hidden="true" />
-                </span>
-                <span className="city-link-region">{city.region}</span>
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="budget-discovery section-wrap" aria-labelledby="budget-heading">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">START WITH YOUR MONTHLY BUDGET</p>
-            <h2 id="budget-heading">Find a range that<br /><em>feels right.</em></h2>
-          </div>
-          <p className="section-aside">
-            Choose a rent range to open matching PGs. Prices are monthly room
-            rates; food, deposit and other charges may be separate.
-          </p>
-        </div>
-        <div className="budget-shortcut-grid">
-          {budgetShortcuts.map((budget) => {
-            const params = new URLSearchParams({ city: "Bengaluru" });
-            if (budget.minRent !== undefined) {
-              params.set("minRent", String(budget.minRent));
-            }
-            if (budget.maxRent !== undefined) {
-              params.set("maxRent", String(budget.maxRent));
-            }
-
-            return (
-              <Link
-                className="budget-shortcut"
-                href={`/pgs?${params.toString()}`}
-                key={budget.label}
-              >
-                <span className="budget-shortcut-top">
-                  <span className="budget-shortcut-kicker">RENT RANGE</span>
-                  <ArrowRight size={17} aria-hidden="true" />
-                </span>
-                <span className="budget-shortcut-copy">
-                  <strong>{budget.label}</strong>
-                  <span>{budget.note}</span>
-                </span>
-                <span className="budget-range-meter" aria-hidden="true">
-                  <span style={{ width: `${budget.level}%` }} />
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="room-discovery section-wrap" aria-labelledby="room-heading">
-        <div className="room-discovery-heading">
-          <div>
-            <p className="eyebrow">CHOOSE HOW YOU WANT TO LIVE</p>
-            <h2 id="room-heading">Room for one, or<br /><em>room to share.</em></h2>
-          </div>
-          <Link className="text-link" href="/pgs?city=Bengaluru">
-            Browse all room types <ArrowRight size={16} />
-          </Link>
-        </div>
-        <div className="room-shortcut-grid">
-          {roomShortcuts.map((room, index) => (
-            <Link
-              className="room-shortcut"
-              href={`/pgs?city=Bengaluru&occupancy=${room.occupancy}`}
-              key={room.occupancy}
-            >
-              <span className="room-shortcut-index">0{index + 1}</span>
-              <strong>{room.label}</strong>
-              <span>{room.note}</span>
-              <ArrowRight className="room-shortcut-arrow" size={17} aria-hidden="true" />
-            </Link>
-          ))}
-        </div>
-        <p className="room-discovery-note">
-          Room options are separate from live bed availability. Confirm current
-          availability and all charges with the property before deciding.
-        </p>
-      </section>
-
-      <section className="neighbourhood-section section-wrap" id="neighbourhoods">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">POPULAR BENGALURU AREAS</p>
-            <h2>Find a PG near<br /><em>your everyday.</em></h2>
-          </div>
-          <p className="section-aside">
-            Search neighbourhoods that work for your commute, campus and
-            routine. Bengaluru sample listings are marked clearly throughout.
-          </p>
-        </div>
-
-        <div className="area-toolbar">
-          <span className="area-count">6 BENGALURU NEIGHBOURHOODS</span>
-          <span className="area-filter-note">
-            Open an area to see matching PG listings.
-          </span>
-        </div>
-
-        <div className="area-grid">
-          {neighbourhoods.map((area, index) => (
-            <Link
-              className={`area-card area-card-${index + 1}`}
-              href={`/pgs?city=Bengaluru&locality=${encodeURIComponent(area.name)}`}
-              key={area.name}
-            >
-              <div
-                className="area-image"
-                role="img"
-                aria-label="Illustrative neighbourhood photography, not a local property listing"
-                style={{ backgroundImage: `url("${area.image}")` }}
-              >
-                <span className="area-number">0{index + 1}</span>
-              </div>
-              <h3>{area.name}</h3>
-              <p>{area.note}</p>
-            </Link>
-          ))}
-        </div>
-
-        <div className="home-commute-discovery">
-          <div className="home-commute-heading">
-            <div>
-              <p className="eyebrow">WORK, CAMPUS &amp; TRANSIT</p>
-              <h3>Stay close to where life happens</h3>
+    <div className="stitch-home">
+      <SiteHeader variant="stitch" />
+      <main className="stitch-home-main">
+        <section className="stitch-hero" id="top">
+          <div className="stitch-container stitch-hero-grid">
+            <div className="stitch-hero-copy">
+              <p className="stitch-hero-kicker">
+                <MapPin size={16} aria-hidden="true" />
+                Bengaluru · Daily, Weekly, Monthly &amp; Long-Term Stays
+              </p>
+              <h1>Flexible stays across Bengaluru, built for how you live</h1>
+              <p className="stitch-hero-description">
+                Discover curated PGs, hostels, co-living spaces, and serviced
+                apartments across Bengaluru—compare daily, weekly, and monthly
+                rates upfront with direct booking requests.
+              </p>
             </div>
-            <p>
-              Start with a locality or student-tagged search. Exact distances
-              to IT parks, campuses and metro stations are not stored in
-              Safeknap listings yet.
-            </p>
+            <div
+              className="stitch-hero-image"
+              role="img"
+              aria-label="Sunlit modern co-living residence lounge in Bengaluru"
+              style={{ backgroundImage: `url("${stitchImages.hero}")` }}
+            >
+              <span>Illustrative accommodation photography</span>
+            </div>
           </div>
-          <div className="home-commute-grid">
-            {commuteDiscoveries.map((hub) => {
-              const Icon = hub.icon;
+        </section>
 
-              return (
-                <article className="home-commute-card" key={hub.title}>
-                  <span className="home-discovery-icon">
-                    <Icon size={20} aria-hidden="true" />
-                  </span>
-                  <h4>{hub.title}</h4>
-                  <p>{hub.description}</p>
-                  {hub.href && (
-                    <Link href={hub.href}>
-                      {hub.action}
-                      <ArrowRight size={14} aria-hidden="true" />
-                    </Link>
-                  )}
-                  <div className="home-commute-links">
-                    {hub.localities.map((locality) => (
-                      <Link
-                        href={`/pgs?city=Bengaluru&locality=${encodeURIComponent(locality)}`}
-                        key={locality}
-                      >
-                        {locality}
-                      </Link>
-                    ))}
+        <section className="stitch-search-section" aria-label="Search stays">
+          <div className="stitch-container">
+            <PgSearchForm variant="home" stayMode="monthly" />
+          </div>
+        </section>
+
+        <section className="stitch-quick-search-section">
+          <nav
+            className="stitch-container stitch-quick-search-list"
+            aria-label="Popular accommodation searches"
+          >
+            {quickSearches.map((item) =>
+              item.href ? (
+                <Link className="stitch-quick-search" href={item.href} key={item.label}>
+                  {item.label}
+                  <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              ) : (
+                <span
+                  aria-disabled="true"
+                  className="stitch-quick-search is-unavailable"
+                  key={item.label}
+                  title="Hostel listings are not searchable yet"
+                >
+                  {item.label}
+                </span>
+              ),
+            )}
+          </nav>
+        </section>
+
+        <section
+          className="stitch-section stitch-lifestyle-section"
+          aria-labelledby="stitch-lifestyle-title"
+        >
+          <div className="stitch-container">
+            <div className="stitch-section-heading">
+              <div>
+                <p className="stitch-eyebrow">LIFESTYLE DISCOVERY</p>
+                <h2 id="stitch-lifestyle-title">Find a stay that fits your lifestyle</h2>
+              </div>
+              <p>
+                Curated Bengaluru stays tailored to how you work, study,
+                relocate, or visit.
+              </p>
+            </div>
+            <div className="stitch-lifestyle-grid">
+              {lifestyleCards.map((card) => (
+                <Link className="stitch-lifestyle-card" href={card.href} key={card.title}>
+                  <div
+                    className="stitch-card-image"
+                    role="img"
+                    aria-label={card.imageAlt}
+                    style={{ backgroundImage: `url("${card.image}")` }}
+                  />
+                  <div className="stitch-lifestyle-card-copy">
+                    <span>{card.category}</span>
+                    <h3>{card.title}</h3>
+                    <p>{card.description}</p>
+                    <span className="stitch-card-link">
+                      Explore stays <ArrowRight size={15} aria-hidden="true" />
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section
+          className="stitch-section stitch-popular-section"
+          aria-labelledby="stitch-popular-title"
+        >
+          <div className="stitch-container">
+            <div className="stitch-section-heading">
+              <div>
+                <p className="stitch-eyebrow">BENGALURU COLLECTION</p>
+                <h2 id="stitch-popular-title">Popular stays in Bengaluru</h2>
+              </div>
+              <p>
+                Browse published properties. Rent and availability are shown
+                from each property&apos;s current listing data.
+              </p>
+            </div>
+            <Suspense fallback={<HomeCollectionLoading />}>
+              <HomePopularProperties />
+            </Suspense>
+          </div>
+        </section>
+
+        <section
+          className="stitch-section stitch-types-section"
+          aria-labelledby="stitch-types-title"
+        >
+          <div className="stitch-container">
+            <div className="stitch-section-heading">
+              <div>
+                <p className="stitch-eyebrow">ACCOMMODATION FORMATS</p>
+                <h2 id="stitch-types-title">Explore by accommodation type</h2>
+              </div>
+              <Link className="stitch-text-link" href="/pgs?city=Bengaluru">
+                Browse searchable stays <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+            <p className="stitch-section-intro">
+              Compare the stay types Safeknap can search today. Unsupported
+              categories are clearly marked until listings can be filtered
+              accurately.
+            </p>
+            <div className="stitch-types-grid">
+              {accommodationTypes.map((type) => {
+                const content = (
+                  <>
+                    <div
+                      className="stitch-type-image"
+                      role="img"
+                      aria-label={`Illustrative ${type.title.toLowerCase()} photography`}
+                      style={{ backgroundImage: `url("${type.image}")` }}
+                    />
+                    <div className="stitch-type-card-copy">
+                      <h3>{type.title}</h3>
+                      <p>{type.description}</p>
+                      {type.href ? (
+                        <span className="stitch-card-link">
+                          Explore <ArrowRight size={15} aria-hidden="true" />
+                        </span>
+                      ) : (
+                        <span className="stitch-type-status">
+                          Not yet searchable
+                        </span>
+                      )}
+                    </div>
+                  </>
+                );
+
+                return type.href ? (
+                  <Link className="stitch-type-card" href={type.href} key={type.title}>
+                    {content}
+                  </Link>
+                ) : (
+                  <article
+                    className="stitch-type-card is-unavailable"
+                    key={type.title}
+                  >
+                    {content}
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section
+          className="stitch-section stitch-duration-section"
+          aria-labelledby="stitch-duration-title"
+        >
+          <div className="stitch-container">
+            <div className="stitch-section-heading">
+              <div>
+                <p className="stitch-eyebrow">FLEXIBLE STAY PLANS</p>
+                <h2 id="stitch-duration-title">Stays for every duration</h2>
+              </div>
+              <p>
+                Choose your intended dates. Current listings show monthly
+                pricing; confirm stay length and availability with each
+                property.
+              </p>
+            </div>
+            <div className="stitch-duration-grid">
+              {stayDurations.map((stay) => {
+                const Icon =
+                  stay.mode === "daily"
+                    ? Sun
+                    : stay.mode === "weekly"
+                      ? CalendarDays
+                      : stay.mode === "monthly"
+                        ? CalendarRange
+                        : CalendarCheck2;
+                const href = `/pgs?city=Bengaluru&stayMode=${stay.mode}`;
+
+                return (
+                  <Link
+                    className="stitch-duration-card"
+                    href={href}
+                    key={stay.mode}
+                    style={{ backgroundImage: `url("${stay.image}")` }}
+                  >
+                    <span className="stitch-duration-icon">
+                      <Icon size={18} aria-hidden="true" />
+                    </span>
+                    <span className="stitch-duration-copy">
+                      <strong>{stay.title}</strong>
+                      <span>{stay.detail}</span>
+                    </span>
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section
+          className="stitch-section stitch-budget-section"
+          aria-labelledby="stitch-budget-title"
+        >
+          <div className="stitch-container">
+            <div className="stitch-section-heading">
+              <div>
+                <p className="stitch-eyebrow">MONTHLY BUDGET GUIDE</p>
+                <h2 id="stitch-budget-title">Discover stays within your budget</h2>
+              </div>
+              <p>
+                These filters use the monthly room rents published for
+                searchable properties.
+              </p>
+            </div>
+            <div className="stitch-budget-grid">
+              {budgets.map((budget, index) => {
+                const params = new URLSearchParams({ city: "Bengaluru" });
+                if (budget.minRent !== undefined) {
+                  params.set("minRent", String(budget.minRent));
+                }
+                if (budget.maxRent !== undefined) {
+                  params.set("maxRent", String(budget.maxRent));
+                }
+
+                return (
+                  <Link
+                    className="stitch-budget-card"
+                    href={`/pgs?${params.toString()}`}
+                    key={budget.title}
+                  >
+                    <span className="stitch-budget-index">0{index + 1}</span>
+                    <h3>{budget.title}</h3>
+                    <p>{budget.note}</p>
+                    <span className="stitch-card-link">
+                      View stays <ArrowRight size={15} aria-hidden="true" />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section
+          className="stitch-section stitch-locality-section"
+          id="localities"
+          aria-labelledby="stitch-locality-title"
+        >
+          <div className="stitch-container">
+            <div className="stitch-section-heading">
+              <div>
+                <p className="stitch-eyebrow">BENGALURU NEIGHBOURHOODS</p>
+                <h2 id="stitch-locality-title">Browse by Bengaluru locality</h2>
+              </div>
+              <p>
+                Explore neighbourhoods by commute, campus proximity, and
+                monthly budget. Locality searches don&apos;t verify distances to
+                nearby landmarks.
+              </p>
+            </div>
+            <div className="stitch-locality-grid">
+              {featuredLocalities.map((locality) => (
+                <Link
+                  className="stitch-locality-card"
+                  href={localitySearchHref(locality.name)}
+                  key={locality.name}
+                >
+                  <div
+                    className="stitch-locality-image"
+                    role="img"
+                    aria-label={`Illustrative ${locality.name} neighbourhood photography`}
+                    style={{ backgroundImage: `url("${locality.image}")` }}
+                  />
+                  <div className="stitch-locality-copy">
+                    <h3>{locality.name}</h3>
+                    <span>Search published stays</span>
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+            <div className="stitch-locality-pills" aria-label="More Bengaluru localities">
+              {additionalLocalities.map((locality) => (
+                <Link href={localitySearchHref(locality.name)} key={locality.name}>
+                  {locality.name} <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
+            <div className="stitch-locality-hubs">
+              <div>
+                <p className="stitch-eyebrow">COMMUTE &amp; CAMPUS SHORTCUTS</p>
+                <h3>Stays near IT parks, colleges &amp; metro</h3>
+                <p>
+                  Search the listed neighbourhoods. Exact distances to the
+                  named hubs are not available in Safeknap yet.
+                </p>
+              </div>
+              <div className="stitch-locality-hub-links">
+                {localityHubs.map((hub) => (
+                  <Link href={localitySearchHref(hub.locality)} key={hub.label}>
+                    {hub.label} <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
+                ))}
+                <Link className="stitch-all-hubs-link" href="#nearby-hubs">
+                  Explore all hubs <ArrowUpRight size={14} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          className="stitch-section stitch-nearby-section"
+          id="nearby-hubs"
+          aria-labelledby="stitch-nearby-title"
+        >
+          <div className="stitch-container">
+            <div className="stitch-section-heading">
+              <div>
+                <p className="stitch-eyebrow">DESTINATION DISCOVERY</p>
+                <h2 id="stitch-nearby-title">Stay close to where life happens</h2>
+              </div>
+              <p>
+                Explore accommodation around Bengaluru&apos;s IT parks,
+                colleges, metro stations, and business districts. Distances
+                aren&apos;t currently verified.
+              </p>
+            </div>
+            <div className="stitch-nearby-grid">
+              {destinationHubs.map((hub) => (
+                <article className="stitch-nearby-card" key={hub.id}>
+                  <div
+                    className="stitch-nearby-image"
+                    role="img"
+                    aria-label={hub.imageAlt}
+                    style={{ backgroundImage: `url("${hub.image}")` }}
+                  />
+                  <div className="stitch-nearby-copy">
+                    <span className="stitch-nearby-category">
+                      {hub.id === "it-parks"
+                        ? "IT Parks"
+                        : hub.id === "universities"
+                          ? "Universities"
+                          : hub.id === "metro"
+                            ? "Metro Stations"
+                            : "Business Districts"}
+                    </span>
+                    <h3>{hub.title}</h3>
+                    <p>{hub.description}</p>
+                    <div className="stitch-nearby-links">
+                      {hub.localities.map((locality) => (
+                        <Link
+                          href={localitySearchHref(locality)}
+                          key={locality}
+                        >
+                          {locality}
+                        </Link>
+                      ))}
+                    </div>
                   </div>
                 </article>
-              );
-            })}
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="approach-section section-wrap" id="approach">
-        <div className="section-heading approach-heading">
-          <div>
-            <p className="eyebrow">A BETTER WAY TO BEGIN</p>
-            <h2>Three steps.<br /><em>No crossed fingers.</em></h2>
+        <section
+          className="stitch-section stitch-latest-section"
+          aria-labelledby="stitch-latest-title"
+        >
+          <div className="stitch-container">
+            <div className="stitch-section-heading">
+              <div>
+                <p className="stitch-eyebrow">FRESH &amp; MOVE-IN READY</p>
+                <h2 id="stitch-latest-title">
+                  Recently added and ready-to-move-in stays
+                </h2>
+              </div>
+              <p>
+                Availability reflects recent property updates, not a
+                reservation. Confirm your dates and terms directly.
+              </p>
+            </div>
+            <Suspense fallback={<HomeCollectionLoading />}>
+              <HomeRecentReadyProperties />
+            </Suspense>
           </div>
-          <p className="section-aside">
-            Finding a room is a big decision. The process should feel
-            straightforward—and honest about what happens next.
-          </p>
-        </div>
-        <div className="steps-grid">
-          <article className="step-card">
-            <span className="step-number">01</span>
-            <h3>Find your area</h3>
-            <p>Start with the neighbourhood, budget and room setup that work for you.</p>
-          </article>
-          <article className="step-card">
-            <span className="step-number">02</span>
-            <h3>Compare the details</h3>
-            <p>Understand rent, deposit, occupancy and what is included before you ask.</p>
-          </article>
-          <article className="step-card">
-            <span className="step-number">03</span>
-            <h3>Send a request</h3>
-            <p>The property reviews your enquiry. It is not a confirmed booking until approved.</p>
-          </article>
-        </div>
-      </section>
+        </section>
 
-      <section className="faq-section section-wrap" id="faq">
-        <div className="faq-intro">
-          <p className="eyebrow">GOOD QUESTIONS, STRAIGHT ANSWERS</p>
-          <h2>Before you<br /><em>settle in.</em></h2>
-          <p>We believe the details matter. Here&apos;s what to know about how this works.</p>
-        </div>
-        <div className="faq-list">
-          {faqs.map((faq) => (
-            <details className="faq-item" key={faq.question}>
-              <summary>{faq.question}<span aria-hidden="true">+</span></summary>
-              <p>{faq.answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+        <section
+          className="stitch-section stitch-how-section"
+          id="how-it-works"
+          aria-labelledby="stitch-how-title"
+        >
+          <div className="stitch-container">
+            <div className="stitch-section-heading">
+              <div>
+                <p className="stitch-eyebrow">SIMPLE &amp; TRANSPARENT</p>
+                <h2 id="stitch-how-title">How SAFekNAP works</h2>
+              </div>
+              <p>
+                Simple, transparent booking requests with no hidden brokerage.
+              </p>
+            </div>
+            <div className="stitch-steps-grid">
+              {howItWorks.map((step, index) => {
+                const Icon = step.icon;
 
-      <section className="owner-banner" id="owners">
-        <div>
-          <p className="eyebrow">FOR PG OWNERS</p>
-          <h2>Good homes deserve<br /><em>to be found.</em></h2>
-        </div>
-        <div className="owner-copy">
-          <p>
-            We&apos;re shaping a more thoughtful way to present PG homes. Owner
-            partnerships will open as the first Bengaluru collection takes shape.
-          </p>
-          <span className="coming-soon"><span /> OWNER PARTNERSHIPS — COMING SOON</span>
-          <Link className="owner-details-link" href="/owners">
-            See owner partnership details <ArrowRight size={15} />
-          </Link>
-        </div>
-      </section>
+                return (
+                  <article className="stitch-step-card" key={step.title}>
+                    <span className="stitch-step-number">0{index + 1}</span>
+                    <span className="stitch-step-icon">
+                      <Icon size={20} aria-hidden="true" />
+                    </span>
+                    <h3>{step.title}</h3>
+                    <p>{step.description}</p>
+                  </article>
+                );
+              })}
+            </div>
+            <div className="stitch-owner-callout" id="list-property">
+              <div
+                className="stitch-owner-image"
+                role="img"
+                aria-label="Illustrative modern co-living dining and lounge space"
+                style={{ backgroundImage: `url("${stitchImages.relocation}")` }}
+              />
+              <div className="stitch-owner-copy">
+                <p className="stitch-eyebrow">PROPERTY PARTNERSHIPS</p>
+                <h2>Own a PG, hostel, or serviced residence in Bengaluru?</h2>
+                <p>
+                  Reach people exploring Bengaluru stays. Learn about property
+                  partnerships and share your details with the Safeknap team.
+                </p>
+                <Link className="stitch-primary-button" href="/owners">
+                  List Your Property <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
 
-      <SiteFooter />
-    </main>
+        <section
+          className="stitch-section stitch-faq-section"
+          aria-labelledby="stitch-faq-title"
+        >
+          <div className="stitch-container stitch-faq-layout">
+            <div className="stitch-faq-intro">
+              <p className="stitch-eyebrow">GOOD QUESTIONS, CLEAR ANSWERS</p>
+              <h2 id="stitch-faq-title">Frequently asked questions</h2>
+              <p>
+                Clear answers on flexible stay durations, deposits, and how
+                booking requests work.
+              </p>
+            </div>
+            <div className="stitch-faq-list">
+              {faqs.map((faq) => (
+                <details className="stitch-faq-item" key={faq.question}>
+                  <summary>
+                    {faq.question}
+                    <span aria-hidden="true">+</span>
+                  </summary>
+                  <p>{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+      <SiteFooter variant="stitch" />
+    </div>
   );
 }
 
-async function HomePropertyCollections() {
+async function HomePopularProperties() {
+  const listings = await getHomepageListings();
+
+  return <HomePropertyTabs collections={listings.collections} />;
+}
+
+async function HomeRecentReadyProperties() {
+  const listings = await getHomepageListings();
+
+  return listings.recentAndReady.length > 0 ? (
+    <div className="stitch-property-grid stitch-latest-grid">
+      {listings.recentAndReady.map(({ item, status }) => (
+        <div className="stitch-property-card-slot" key={item.property.id}>
+          <span className={`stitch-property-status is-${status}`}>
+            {status === "ready"
+              ? "Availability recently verified"
+              : "Recently added"}
+          </span>
+          <PropertyCard
+            favouriteState={item.favouriteState}
+            property={item.property}
+          />
+        </div>
+      ))}
+    </div>
+  ) : (
+    <p className="stitch-empty-message">
+      No recently added or move-in-verified stays are available to show yet.
+    </p>
+  );
+}
+
+function HomeCollectionLoading() {
+  return (
+    <p className="stitch-empty-message" role="status">
+      Loading published Bengaluru stays…
+    </p>
+  );
+}
+
+const getHomepageListings = cache(async () => {
   await connection();
   const moveInDate = new Date().toISOString().slice(0, 10);
   const baseFilters: ListingFilters = {
@@ -778,158 +856,69 @@ async function HomePropertyCollections() {
     sort: "relevance",
     amenities: [],
   };
-  const [featuredResults, readyResults, newestResults] = await Promise.all([
-    searchPublishedProperties(baseFilters),
-    searchPublishedProperties({ ...baseFilters, moveInDate }),
-    searchPublishedProperties({ ...baseFilters, sort: "newest" }),
-  ]);
-  const featuredItems = featuredResults.items
+
+  const [featuredResults, readyResults, budgetResults, recentResults] =
+    await Promise.all([
+      searchPublishedProperties(baseFilters),
+      searchPublishedProperties({ ...baseFilters, moveInDate }),
+      searchPublishedProperties({ ...baseFilters, maxRent: 15_000 }),
+      searchPublishedProperties({ ...baseFilters, sort: "newest" }),
+    ]);
+
+  const featured = featuredResults.items
     .filter((property) => !property.isDemo && property.featuredRank !== null)
-    .slice(0, 3);
-  const featuredIds = new Set(featuredItems.map((property) => property.id));
-  const availableItems = readyResults.items
+    .slice(0, 6);
+  const ready = readyResults.items
     .filter(
       (property) =>
-        !property.isDemo &&
-        property.hasFreshVerifiedAvailability &&
-        !featuredIds.has(property.id),
+        !property.isDemo && property.hasFreshVerifiedAvailability,
     )
-    .slice(0, 3);
-  const readyIds = new Set(availableItems.map((property) => property.id));
-  const newestItems = newestResults.items
-    .filter(
-      (property) =>
-        !featuredIds.has(property.id) && !readyIds.has(property.id),
-    )
-    .slice(0, 3);
-
-  const favouriteIds = [
-    ...featuredItems,
-    ...availableItems,
-    ...newestItems,
-  ]
+    .slice(0, 6);
+  const budget = budgetResults.items
     .filter((property) => !property.isDemo)
-    .map((property) => property.id);
-  const favouriteState = await getFavouriteState(favouriteIds);
+    .slice(0, 6);
+  const recent = recentResults.items
+    .filter((property) => !property.isDemo)
+    .slice(0, 6);
+  const readyIds = new Set(ready.map((property) => property.id));
+  const recentAndReady = [
+    ...ready.map((property) => ({ property, status: "ready" as const })),
+    ...recent
+      .filter((property) => !readyIds.has(property.id))
+      .map((property) => ({ property, status: "recent" as const })),
+  ].slice(0, 4);
+  const allProperties = [
+    ...featured,
+    ...ready,
+    ...budget,
+    ...recent,
+  ].filter(
+    (property, index, properties) =>
+      properties.findIndex((item) => item.id === property.id) === index,
+  );
+  const favourites = await getFavouriteState(
+    allProperties.map((property) => property.id),
+  );
 
-  const cardFavouriteState = (propertyId: string) => ({
-    authReady: favouriteState.authReady,
-    isAuthenticated: favouriteState.isAuthenticated,
-    isFavourite: favouriteState.favouriteIds.has(propertyId),
+  const toItem = (property: (typeof allProperties)[number]): HomePropertyItem => ({
+    property,
+    favouriteState: {
+      authReady: favourites.authReady,
+      isAuthenticated: favourites.isAuthenticated,
+      isFavourite: favourites.favouriteIds.has(property.id),
+    },
   });
 
-  return (
-    <>
-      <div className="home-listing-block">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">FEATURED BENGALURU HOMES</p>
-            <h2>Popular stays in<br /><em>Bengaluru.</em></h2>
-          </div>
-          <Link className="text-link" href="/pgs?city=Bengaluru">
-            Explore all homes <ArrowRight size={16} />
-          </Link>
-        </div>
-        {featuredItems.length > 0 ? (
-          <div className="property-grid home-property-grid">
-            {featuredItems.map((property) => (
-              <PropertyCard
-                key={property.id}
-                property={property}
-                favouriteState={cardFavouriteState(property.id)}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="home-listings-empty" role="status">
-            <p>No featured Bengaluru homes are currently published.</p>
-          </div>
-        )}
-      </div>
-
-      <div className="home-listing-block">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">RECENTLY VERIFIED AVAILABILITY</p>
-            <h2>Ready to move,<br /><em>when confirmed.</em></h2>
-          </div>
-          <Link
-            className="text-link"
-            href={`/pgs?city=Bengaluru&moveInDate=${moveInDate}`}
-          >
-            See available matches <ArrowRight size={16} />
-          </Link>
-        </div>
-        {availableItems.length > 0 ? (
-          <>
-          <p className="ready-to-move-note">
-            These properties have a recent availability update. Confirm your
-            dates directly with the property before making plans.
-          </p>
-          <div className="property-grid home-property-grid">
-            {availableItems.map((property) => (
-              <PropertyCard
-                key={property.id}
-                property={property}
-                stayDates={{ moveInDate }}
-                favouriteState={cardFavouriteState(property.id)}
-              />
-            ))}
-          </div>
-          </>
-        ) : (
-          <div className="home-listings-empty" role="status">
-            <p>
-              No Bengaluru homes currently have recently verified availability.
-              Confirm dates directly with a property before making plans.
-            </p>
-          </div>
-        )}
-      </div>
-
-      <div className="home-listing-block">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">
-              {newestResults.isDemo
-                ? "SAMPLE LISTINGS · NOT REAL"
-                : "RECENTLY ADDED PGs"}
-            </p>
-            <h2>
-              {newestResults.isDemo
-                ? <>See a PG profile<br /><em>in full detail.</em></>
-                : <>New options as<br /><em>they come online.</em></>}
-            </h2>
-          </div>
-          <Link className="text-link" href="/pgs?city=Bengaluru&sort=newest">
-            Explore all homes <ArrowRight size={16} />
-          </Link>
-        </div>
-        {newestItems.length > 0 ? (
-          <div className="property-grid home-property-grid">
-            {newestItems.map((property) => (
-              <PropertyCard
-                key={property.id}
-                property={property}
-                favouriteState={cardFavouriteState(property.id)}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="home-listings-empty" role="status">
-            <p>No recently added Bengaluru homes are available to show.</p>
-          </div>
-        )}
-      </div>
-    </>
-  );
-}
-
-function HomeListingsLoading() {
-  return (
-    <div className="home-listings-empty" role="status">
-      <span className="loading-dot" />
-      <p>Loading published homes…</p>
-    </div>
-  );
-}
+  return {
+    collections: {
+      featured: featured.map(toItem),
+      ready: ready.map(toItem),
+      budget: budget.map(toItem),
+      recent: recent.map(toItem),
+    },
+    recentAndReady: recentAndReady.map(({ property, status }) => ({
+      item: toItem(property),
+      status,
+    })),
+  };
+});

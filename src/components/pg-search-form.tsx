@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import type { StayMode } from "@/lib/listing-filters";
 
 type PgSearchFormProps = {
-  variant?: "hero" | "compact";
+  variant?: "home" | "hero" | "compact";
   city?: string;
   locality?: string;
   moveInDate?: string;
@@ -27,6 +27,14 @@ const occupancyOptions = [
   ["", "Any sharing"],
   ["single", "Single occupancy"],
   ["double", "Double sharing"],
+  ["triple", "Triple sharing"],
+  ["four_sharing", "Four sharing"],
+] as const;
+
+const homeOccupancyOptions = [
+  ["", "Any occupancy"],
+  ["single", "Private · 1 guest"],
+  ["double", "Twin · 2 guests"],
   ["triple", "Triple sharing"],
   ["four_sharing", "Four sharing"],
 ] as const;
@@ -60,6 +68,7 @@ export function PgSearchForm({
   gender = "",
   stayMode: initialStayMode,
 }: PgSearchFormProps) {
+  const isHomepageSearch = variant === "home";
   const id = `pg-search-${variant}`;
   const [selectedMoveInDate, setSelectedMoveInDate] = useState(moveInDate);
   const [selectedMoveOutDate, setSelectedMoveOutDate] =
@@ -109,6 +118,9 @@ export function PgSearchForm({
       {stayMode !== "custom" && (
         <input type="hidden" name="stayMode" value={stayMode} />
       )}
+      {isHomepageSearch && (
+        <input type="hidden" name="city" defaultValue={city} />
+      )}
       <div className="stay-mode-selector" role="tablist" aria-label="Stay duration">
         {stayModes.map(({ mode, label, duration }) => (
           <button
@@ -124,35 +136,43 @@ export function PgSearchForm({
           </button>
         ))}
       </div>
-      <label className="pg-search-field" htmlFor={`${id}-city`}>
-        <span className="pg-search-field-icon"><MapPin size={18} /></span>
-        <span>
-          <span className="pg-search-label">City</span>
-          <Input
-            id={`${id}-city`}
-            name="city"
-            type="text"
-            maxLength={80}
-            autoComplete="address-level2"
-            defaultValue={city}
-            placeholder="Where are you looking?"
-            required
-            className="h-auto border-0 bg-transparent px-0 py-0 text-[13px] shadow-none ring-0"
-          />
-        </span>
-      </label>
+      {!isHomepageSearch && (
+        <label className="pg-search-field" htmlFor={`${id}-city`}>
+          <span className="pg-search-field-icon"><MapPin size={18} /></span>
+          <span>
+            <span className="pg-search-label">City</span>
+            <Input
+              id={`${id}-city`}
+              name="city"
+              type="text"
+              maxLength={80}
+              autoComplete="address-level2"
+              defaultValue={city}
+              placeholder="Where are you looking?"
+              required
+              className="h-auto border-0 bg-transparent px-0 py-0 text-[13px] shadow-none ring-0"
+            />
+          </span>
+        </label>
+      )}
 
       <label className="pg-search-field" htmlFor={`${id}-locality`}>
         <span className="pg-search-field-icon"><MapPin size={18} /></span>
         <span>
-          <span className="pg-search-label">Neighbourhood</span>
+          <span className="pg-search-label">
+            {isHomepageSearch ? "Locality, IT park, or metro" : "Neighbourhood"}
+          </span>
           <Input
             id={`${id}-locality`}
             name="locality"
             type="search"
             maxLength={80}
             defaultValue={locality}
-            placeholder="Area or landmark"
+            placeholder={
+              isHomepageSearch
+                ? "Indiranagar, Koramangala, HSR..."
+                : "Area or landmark"
+            }
             className="h-auto border-0 bg-transparent px-0 py-0 text-[13px] shadow-none ring-0"
           />
         </span>
@@ -161,7 +181,9 @@ export function PgSearchForm({
       <label className="pg-search-field" htmlFor={`${id}-move-in`}>
         <span className="pg-search-field-icon"><CalendarDays size={18} /></span>
         <span>
-          <span className="pg-search-label">Move-in date</span>
+          <span className="pg-search-label">
+            {isHomepageSearch ? "Check-in" : "Move-in date"}
+          </span>
           <Input
             id={`${id}-move-in`}
             name="moveInDate"
@@ -205,7 +227,9 @@ export function PgSearchForm({
       <label className="pg-search-field" htmlFor={`${id}-move-out`}>
         <span className="pg-search-field-icon"><CalendarDays size={18} /></span>
         <span>
-          <span className="pg-search-label">Check-out / end date</span>
+          <span className="pg-search-label">
+            {isHomepageSearch ? "Check-out" : "Check-out / end date"}
+          </span>
           <Input
             id={`${id}-move-out`}
             name="expectedMoveOutDate"
@@ -223,51 +247,55 @@ export function PgSearchForm({
         </span>
       </label>
 
-      <label className="pg-search-field" htmlFor={`${id}-stay-duration`}>
-        <span className="pg-search-field-icon"><CalendarDays size={18} /></span>
-        <span>
-          <span className="pg-search-label">Length of stay</span>
-          <select
-            id={`${id}-stay-duration`}
-            value={stayDuration}
-            onChange={(event) => {
-              const value = event.currentTarget.value;
-              setStayDuration(value);
-              setStayMode(
-                value === "1"
-                  ? "monthly"
-                  : value === "12"
-                    ? "long_term"
-                    : "custom",
-              );
-              setSelectedMoveOutDate(
-                value && value !== "custom" && selectedMoveInDate
-                  ? addMonths(selectedMoveInDate, Number(value))
-                  : value === "custom"
-                    ? selectedMoveOutDate
-                    : "",
-              );
-            }}
-          >
-            <option value="">Flexible dates</option>
-            <option value="custom" disabled>Custom dates</option>
-            {stayDurationOptions.map(([value, label]) => (
-              <option value={value} key={value}>{label}</option>
-            ))}
-          </select>
-        </span>
-      </label>
+      {!isHomepageSearch && (
+        <label className="pg-search-field" htmlFor={`${id}-stay-duration`}>
+          <span className="pg-search-field-icon"><CalendarDays size={18} /></span>
+          <span>
+            <span className="pg-search-label">Length of stay</span>
+            <select
+              id={`${id}-stay-duration`}
+              value={stayDuration}
+              onChange={(event) => {
+                const value = event.currentTarget.value;
+                setStayDuration(value);
+                setStayMode(
+                  value === "1"
+                    ? "monthly"
+                    : value === "12"
+                      ? "long_term"
+                      : "custom",
+                );
+                setSelectedMoveOutDate(
+                  value && value !== "custom" && selectedMoveInDate
+                    ? addMonths(selectedMoveInDate, Number(value))
+                    : value === "custom"
+                      ? selectedMoveOutDate
+                      : "",
+                );
+              }}
+            >
+              <option value="">Flexible dates</option>
+              <option value="custom" disabled>Custom dates</option>
+              {stayDurationOptions.map(([value, label]) => (
+                <option value={value} key={value}>{label}</option>
+              ))}
+            </select>
+          </span>
+        </label>
+      )}
 
       <label className="pg-search-field" htmlFor={`${id}-occupancy`}>
         <span className="pg-search-field-icon"><Users size={18} /></span>
         <span>
-          <span className="pg-search-label">Room sharing</span>
+          <span className="pg-search-label">
+            {isHomepageSearch ? "Guests & occupancy" : "Room sharing"}
+          </span>
           <select
             id={`${id}-occupancy`}
             name="occupancy"
             defaultValue={occupancy}
           >
-            {occupancyOptions.map(([value, label]) => (
+            {(isHomepageSearch ? homeOccupancyOptions : occupancyOptions).map(([value, label]) => (
               <option value={value} key={value}>{label}</option>
             ))}
           </select>
@@ -277,9 +305,11 @@ export function PgSearchForm({
       <label className="pg-search-field" htmlFor={`${id}-gender`}>
         <span className="pg-search-field-icon"><Building2 size={18} /></span>
         <span>
-          <span className="pg-search-label">Accommodation preference</span>
+          <span className="pg-search-label">
+            {isHomepageSearch ? "Accommodation type" : "Accommodation preference"}
+          </span>
           <select id={`${id}-gender`} name="gender" defaultValue={gender}>
-            <option value="">All PG types</option>
+            <option value="">{isHomepageSearch ? "All searchable stays" : "All PG types"}</option>
             <option value="men_only">Men&apos;s PG</option>
             <option value="women_only">Women&apos;s PG</option>
             <option value="co_living">Co-living</option>
@@ -289,7 +319,7 @@ export function PgSearchForm({
 
       <Button className="pg-search-submit" type="submit" size="lg">
         <Search size={18} />
-        <span>Search PGs</span>
+        <span>{isHomepageSearch ? "Search Stays" : "Search PGs"}</span>
       </Button>
     </form>
   );

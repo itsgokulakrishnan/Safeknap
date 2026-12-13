@@ -11,20 +11,26 @@ import {
 } from "lucide-react";
 import { lifestylePages, neighbourhoods } from "@/lib/discovery-content";
 
-export function SiteHeader() {
+export function SiteHeader({
+  variant = "default",
+}: {
+  variant?: "default" | "stitch";
+}) {
+  const isStitchHomepage = variant === "stitch";
+
   return (
-    <header className="site-header">
+    <header className={`site-header${isStitchHomepage ? " stitch-site-header" : ""}`}>
       <Link className="wordmark" href="/" aria-label="Safeknap home">
         <span className="wordmark-mark" aria-hidden="true">
           <House size={19} strokeWidth={1.8} />
           <span className="wordmark-mark-accent" />
         </span>
-        <span>Safeknap</span>
+        <span>{isStitchHomepage ? "SAFekNAP" : "Safeknap"}</span>
         <span className="wordmark-period">.</span>
       </Link>
       <Link
         className="header-city-link"
-        href="/locations"
+        href={isStitchHomepage ? "#localities" : "/locations"}
         aria-label="Browse Bengaluru locations"
       >
         <MapPin size={15} aria-hidden="true" />
@@ -32,38 +38,76 @@ export function SiteHeader() {
         <ChevronDown size={14} aria-hidden="true" />
       </Link>
       <nav className="main-nav" aria-label="Main navigation">
-        <NavigationLinks />
+        {isStitchHomepage ? <StitchNavigationLinks /> : <NavigationLinks />}
       </nav>
-      <Link className="mobile-find-link" href="/pgs" aria-label="Find a PG">
-        <Search size={16} aria-hidden="true" />
-        <span>Find a PG</span>
-      </Link>
-      <div className="header-actions">
-        <Link className="account-link" href="/account" aria-label="My enquiries">
-          <ClipboardList size={16} aria-hidden="true" />
-          <span>My enquiries</span>
+      {isStitchHomepage ? (
+        <Link className="stitch-signin-link" href="/login">
+          Sign In
         </Link>
-        <Link className="header-link" href="/owners">
-          <span className="owner-link-full">List your property</span>
-          <span className="owner-link-short">For owners</span>
-          <ArrowUpRight size={15} strokeWidth={1.8} />
-        </Link>
-      </div>
+      ) : (
+        <>
+          <Link className="mobile-find-link" href="/pgs" aria-label="Find a PG">
+            <Search size={16} aria-hidden="true" />
+            <span>Find a PG</span>
+          </Link>
+          <div className="header-actions">
+            <Link className="account-link" href="/account" aria-label="My enquiries">
+              <ClipboardList size={16} aria-hidden="true" />
+              <span>My enquiries</span>
+            </Link>
+            <Link className="header-link" href="/owners">
+              <span className="owner-link-full">List your property</span>
+              <span className="owner-link-short">For owners</span>
+              <ArrowUpRight size={15} strokeWidth={1.8} />
+            </Link>
+          </div>
+        </>
+      )}
       <details className="site-mobile-menu">
         <summary aria-label="Open navigation menu">
           <Menu size={19} aria-hidden="true" />
           <span>Menu</span>
         </summary>
         <div className="mobile-menu-panel">
-          <nav className="main-nav mobile-main-nav" aria-label="Mobile navigation">
-            <NavigationLinks includeSecondaryPages />
+          <nav
+            className="main-nav mobile-main-nav"
+            aria-label="Mobile navigation"
+          >
+            {isStitchHomepage ? (
+              <StitchNavigationLinks includeSignIn />
+            ) : (
+              <NavigationLinks includeSecondaryPages />
+            )}
           </nav>
-          <Link className="mobile-owner-link" href="/owners">
-            For property owners <ArrowRight size={16} aria-hidden="true" />
-          </Link>
+          {!isStitchHomepage && (
+            <Link className="mobile-owner-link" href="/owners">
+              For property owners <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          )}
         </div>
       </details>
     </header>
+  );
+}
+
+function StitchNavigationLinks({
+  includeSignIn = false,
+}: {
+  includeSignIn?: boolean;
+}) {
+  return (
+    <>
+      <Link className="nav-explore-link" href="/pgs">
+        <Search size={15} aria-hidden="true" />
+        <span>Explore Stays</span>
+      </Link>
+      <Link href="#localities">Localities</Link>
+      <Link href="#how-it-works">How it Works</Link>
+      <Link className="stitch-owner-nav-link" href="#list-property">
+        List Your Property
+      </Link>
+      {includeSignIn && <Link href="/login">Sign In</Link>}
+    </>
   );
 }
 
