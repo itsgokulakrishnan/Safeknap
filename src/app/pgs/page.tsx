@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ArrowLeft, ArrowRight, ChevronDown, Search } from "lucide-react";
 import { PropertyCard } from "@/components/property-card";
+import { ExploreViewSwitcher } from "@/components/explore-view-switcher";
 import { PgSearchForm } from "@/components/pg-search-form";
 import { ResponsiveFilterPanel } from "@/components/responsive-filter-panel";
 import { getFavouriteState } from "@/lib/favourites";
@@ -35,23 +36,15 @@ const amenityOptions = [
 
 export default function ExplorePage(props: PageProps<"/pgs">) {
   return (
-    <>
-      <SiteHeader />
-      <main className="listing-page">
-        <section className="listing-page-heading">
-          <p className="eyebrow">FIND YOUR NEXT PG</p>
-          <h1>Find a PG <em>with more clarity.</em></h1>
-          <p>
-            Compare areas, rooms and rent. Confirm availability directly with
-            each property.
-          </p>
-        </section>
+    <div className="stitch-theme stitch-explore-page">
+      <SiteHeader variant="stitch-property" />
+      <main className="listing-page stitch-explore-main">
         <Suspense fallback={<SearchLoading />}>
           <SearchExperience searchParams={props.searchParams} />
         </Suspense>
       </main>
-      <SiteFooter />
-    </>
+      <SiteFooter variant="stitch" />
+    </div>
   );
 }
 
@@ -79,7 +72,7 @@ async function SearchExperience({
 
   return (
     <>
-    <section className="listing-search-dock" aria-label="Search PGs">
+    <section className="listing-search-dock stitch-explore-search" aria-label="Search stays">
       <PgSearchForm
         variant="compact"
         city={filters?.city ?? firstParam(rawParams.city) ?? "Bengaluru"}
@@ -89,6 +82,7 @@ async function SearchExperience({
         occupancy={filters?.occupancy ?? ""}
         gender={filters?.gender ?? ""}
         stayMode={filters?.stayMode}
+        preservedFilters={filters}
       />
       {filters?.stayMode && (
         <p className="stay-mode-disclosure">
@@ -324,36 +318,33 @@ async function PropertyResults({ filters }: { filters: ListingFilters }) {
     <>
       <div className="results-topline">
         <div>
-          <p className="eyebrow">
-            {results.isDemo ? "SAMPLE SEARCH DATA" : "PUBLISHED PG STAYS"}
-          </p>
-          <h2>{filters.locality || filters.city}</h2>
+          <h1>{filters.locality || filters.city} stays</h1>
           <p className="results-count">{countLabel}</p>
         </div>
-        <label className="results-sort" htmlFor="results-sort">
-          <span>Sort by</span>
-          <select
-            id="results-sort"
-            form="listing-filter-form"
-            name="sort"
-            defaultValue={filters.sort}
-          >
-            <option value="relevance">Recommended</option>
-            <option value="price_asc">Price: low to high</option>
-            <option value="price_desc">Price: high to low</option>
-            <option value="newest">{results.isDemo ? "Sample order" : "Recently added"}</option>
-          </select>
-        </label>
+        <div className="explore-results-actions">
+          <label className="results-sort" htmlFor="results-sort">
+            <span>Sort by</span>
+            <select
+              id="results-sort"
+              form="listing-filter-form"
+              name="sort"
+              defaultValue={filters.sort}
+            >
+              <option value="relevance">Recommended</option>
+              <option value="price_asc">Price: low to high</option>
+              <option value="price_desc">Price: high to low</option>
+              <option value="newest">{results.isDemo ? "Sample order" : "Recently added"}</option>
+            </select>
+          </label>
+        </div>
       </div>
       {activeFilters.length > 0 && (
         <div className="active-filter-summary" aria-label="Applied search filters">
-          <span className="active-filter-title">FILTERS APPLIED</span>
           <ul>
             {activeFilters.map((filter, index) => (
               <li key={`${filter}-${index}`}>{filter}</li>
             ))}
           </ul>
-          <span className="active-filter-hint">Adjust these in the filter panel.</span>
         </div>
       )}
       {browseNeighbourhoods.length > 0 && (
@@ -376,23 +367,27 @@ async function PropertyResults({ filters }: { filters: ListingFilters }) {
         </nav>
       )}
       {results.items.length > 0 ? (
-        <div className="property-grid">
-          {results.items.map((property) => (
-            <PropertyCard
-              key={property.id}
-              property={property}
-              stayDates={{
-                moveInDate: filters.moveInDate,
-                expectedMoveOutDate: filters.expectedMoveOutDate,
-              }}
-              favouriteState={{
-                authReady: favouriteState.authReady,
-                isAuthenticated: favouriteState.isAuthenticated,
-                isFavourite: favouriteState.favouriteIds.has(property.id),
-              }}
-            />
-          ))}
-        </div>
+        <ExploreViewSwitcher
+          locationQuery={`${filters.locality ? `${filters.locality}, ` : ""}${filters.city}`}
+        >
+          <div className="property-grid">
+            {results.items.map((property) => (
+              <PropertyCard
+                key={property.id}
+                property={property}
+                stayDates={{
+                  moveInDate: filters.moveInDate,
+                  expectedMoveOutDate: filters.expectedMoveOutDate,
+                }}
+                favouriteState={{
+                  authReady: favouriteState.authReady,
+                  isAuthenticated: favouriteState.isAuthenticated,
+                  isFavourite: favouriteState.favouriteIds.has(property.id),
+                }}
+              />
+            ))}
+          </div>
+        </ExploreViewSwitcher>
       ) : (
         <div className="service-state empty-state" role="status">
           <span className="service-state-mark"><Search size={20} /></span>

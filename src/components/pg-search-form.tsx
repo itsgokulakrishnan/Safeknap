@@ -10,7 +10,7 @@ import {
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { StayMode } from "@/lib/listing-filters";
+import type { ListingFilters, StayMode } from "@/lib/listing-filters";
 
 type PgSearchFormProps = {
   variant?: "home" | "hero" | "compact";
@@ -21,6 +21,7 @@ type PgSearchFormProps = {
   occupancy?: string;
   gender?: string;
   stayMode?: StayMode;
+  preservedFilters?: Partial<ListingFilters>;
 };
 
 const occupancyOptions = [
@@ -67,8 +68,10 @@ export function PgSearchForm({
   occupancy = "",
   gender = "",
   stayMode: initialStayMode,
+  preservedFilters,
 }: PgSearchFormProps) {
   const isHomepageSearch = variant === "home";
+  const isCompactSearch = variant === "compact";
   const id = `pg-search-${variant}`;
   const [selectedMoveInDate, setSelectedMoveInDate] = useState(moveInDate);
   const [selectedMoveOutDate, setSelectedMoveOutDate] =
@@ -118,24 +121,78 @@ export function PgSearchForm({
       {stayMode !== "custom" && (
         <input type="hidden" name="stayMode" value={stayMode} />
       )}
+      {isCompactSearch && (
+        <>
+          <input
+            type="hidden"
+            name="expectedMoveOutDate"
+            value={selectedMoveOutDate}
+          />
+          {occupancy && <input type="hidden" name="occupancy" value={occupancy} />}
+          {gender && <input type="hidden" name="gender" value={gender} />}
+          {preservedFilters?.minRent !== undefined && (
+            <input type="hidden" name="minRent" value={preservedFilters.minRent} />
+          )}
+          {preservedFilters?.maxRent !== undefined && (
+            <input type="hidden" name="maxRent" value={preservedFilters.maxRent} />
+          )}
+          {preservedFilters?.audience && (
+            <input type="hidden" name="audience" value={preservedFilters.audience} />
+          )}
+          {preservedFilters?.airConditioned !== undefined && (
+            <input
+              type="hidden"
+              name="airConditioned"
+              value={String(preservedFilters.airConditioned)}
+            />
+          )}
+          {preservedFilters?.attachedBathroom !== undefined && (
+            <input
+              type="hidden"
+              name="attachedBathroom"
+              value={String(preservedFilters.attachedBathroom)}
+            />
+          )}
+          {preservedFilters?.food && (
+            <input type="hidden" name="food" value={preservedFilters.food} />
+          )}
+          {preservedFilters?.furnishing && (
+            <input
+              type="hidden"
+              name="furnishing"
+              value={preservedFilters.furnishing}
+            />
+          )}
+          {preservedFilters?.amenities?.map((amenity) => (
+            <input type="hidden" name="amenities" value={amenity} key={amenity} />
+          ))}
+          <input
+            type="hidden"
+            name="sort"
+            value={preservedFilters?.sort ?? "relevance"}
+          />
+        </>
+      )}
       {isHomepageSearch && (
         <input type="hidden" name="city" defaultValue={city} />
       )}
-      <div className="stay-mode-selector" role="tablist" aria-label="Stay duration">
-        {stayModes.map(({ mode, label, duration }) => (
-          <button
-            type="button"
-            role="tab"
-            aria-selected={stayMode === mode}
-            className={stayMode === mode ? "is-active" : ""}
-            onClick={() => selectStayMode(mode)}
-            key={mode}
-          >
-            <span>{label}</span>
-            <span>{duration}</span>
-          </button>
-        ))}
-      </div>
+      {!isCompactSearch && (
+        <div className="stay-mode-selector" role="tablist" aria-label="Stay duration">
+          {stayModes.map(({ mode, label, duration }) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={stayMode === mode}
+              className={stayMode === mode ? "is-active" : ""}
+              onClick={() => selectStayMode(mode)}
+              key={mode}
+            >
+              <span>{label}</span>
+              <span>{duration}</span>
+            </button>
+          ))}
+        </div>
+      )}
       {!isHomepageSearch && (
         <label className="pg-search-field" htmlFor={`${id}-city`}>
           <span className="pg-search-field-icon"><MapPin size={18} /></span>
@@ -171,7 +228,9 @@ export function PgSearchForm({
             placeholder={
               isHomepageSearch
                 ? "Indiranagar, Koramangala, HSR..."
-                : "Area or landmark"
+                : isCompactSearch
+                  ? "Locality"
+                  : "Area or landmark"
             }
             className="h-auto border-0 bg-transparent px-0 py-0 text-[13px] shadow-none ring-0"
           />
@@ -224,30 +283,62 @@ export function PgSearchForm({
         </span>
       </label>
 
-      <label className="pg-search-field" htmlFor={`${id}-move-out`}>
-        <span className="pg-search-field-icon"><CalendarDays size={18} /></span>
-        <span>
-          <span className="pg-search-label">
-            {isHomepageSearch ? "Check-out" : "Check-out / end date"}
+      {isCompactSearch ? (
+        <label className="pg-search-field" htmlFor={`${id}-stay-mode`}>
+          <span className="pg-search-field-icon"><CalendarDays size={18} /></span>
+          <span>
+            <span className="pg-search-label">Stay duration</span>
+            <select
+              id={`${id}-stay-mode`}
+              value={stayMode === "custom" ? "" : stayMode}
+              onChange={(event) => {
+                const selectedMode = stayModes.find(
+                  ({ mode }) => mode === event.currentTarget.value,
+                )?.mode;
+                if (selectedMode) {
+                  selectStayMode(selectedMode);
+                } else {
+                  setStayMode("custom");
+                  setStayDuration("");
+                  setSelectedMoveOutDate("");
+                }
+              }}
+            >
+              <option value="">Flexible dates</option>
+              {stayModes.map(({ mode, label, duration }) => (
+                <option value={mode} key={mode}>
+                  {label} · {duration}
+                </option>
+              ))}
+            </select>
           </span>
-          <Input
-            id={`${id}-move-out`}
-            name="expectedMoveOutDate"
-            type="date"
-            min={selectedMoveInDate || undefined}
-            value={selectedMoveOutDate}
-            className="h-auto border-0 bg-transparent px-0 py-0 text-[13px] shadow-none ring-0"
-            onChange={(event) => {
-              const value = event.currentTarget.value;
-              setSelectedMoveOutDate(value);
-              setStayDuration(getStayDuration(selectedMoveInDate, value));
-              setStayMode(getStayMode(selectedMoveInDate, value));
-            }}
-          />
-        </span>
-      </label>
+        </label>
+      ) : (
+        <label className="pg-search-field" htmlFor={`${id}-move-out`}>
+          <span className="pg-search-field-icon"><CalendarDays size={18} /></span>
+          <span>
+            <span className="pg-search-label">
+              {isHomepageSearch ? "Check-out" : "Check-out / end date"}
+            </span>
+            <Input
+              id={`${id}-move-out`}
+              name="expectedMoveOutDate"
+              type="date"
+              min={selectedMoveInDate || undefined}
+              value={selectedMoveOutDate}
+              className="h-auto border-0 bg-transparent px-0 py-0 text-[13px] shadow-none ring-0"
+              onChange={(event) => {
+                const value = event.currentTarget.value;
+                setSelectedMoveOutDate(value);
+                setStayDuration(getStayDuration(selectedMoveInDate, value));
+                setStayMode(getStayMode(selectedMoveInDate, value));
+              }}
+            />
+          </span>
+        </label>
+      )}
 
-      {!isHomepageSearch && (
+      {!isHomepageSearch && !isCompactSearch && (
         <label className="pg-search-field" htmlFor={`${id}-stay-duration`}>
           <span className="pg-search-field-icon"><CalendarDays size={18} /></span>
           <span>
@@ -284,7 +375,7 @@ export function PgSearchForm({
         </label>
       )}
 
-      <label className="pg-search-field" htmlFor={`${id}-occupancy`}>
+      {!isCompactSearch && <label className="pg-search-field" htmlFor={`${id}-occupancy`}>
         <span className="pg-search-field-icon"><Users size={18} /></span>
         <span>
           <span className="pg-search-label">
@@ -300,9 +391,9 @@ export function PgSearchForm({
             ))}
           </select>
         </span>
-      </label>
+      </label>}
 
-      <label className="pg-search-field" htmlFor={`${id}-gender`}>
+      {!isCompactSearch && <label className="pg-search-field" htmlFor={`${id}-gender`}>
         <span className="pg-search-field-icon"><Building2 size={18} /></span>
         <span>
           <span className="pg-search-label">
@@ -315,11 +406,17 @@ export function PgSearchForm({
             <option value="co_living">Co-living</option>
           </select>
         </span>
-      </label>
+      </label>}
 
       <Button className="pg-search-submit" type="submit" size="lg">
         <Search size={18} />
-        <span>{isHomepageSearch ? "Search Stays" : "Search PGs"}</span>
+        <span>
+          {isHomepageSearch
+            ? "Search Stays"
+            : isCompactSearch
+              ? "Update"
+              : "Search PGs"}
+        </span>
       </Button>
     </form>
   );

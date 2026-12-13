@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -32,7 +32,25 @@ export function ResponsiveFilterPanel({
         )}
         <ChevronDown size={17} aria-hidden="true" />
       </Button>
+      {isMobileOpen && (
+        <button
+          className="filter-drawer-backdrop"
+          type="button"
+          aria-label="Close filters"
+          onClick={() => setIsMobileOpen(false)}
+        />
+      )}
       <Card className="filter-panel-content" id="listing-filter-content">
+        <div className="filter-drawer-header">
+          <h2>Filter Stays</h2>
+          <button
+            type="button"
+            aria-label="Close filters"
+            onClick={() => setIsMobileOpen(false)}
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
         {children}
       </Card>
     </aside>
