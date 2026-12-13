@@ -423,7 +423,7 @@ export function PgSearchForm({
             {isHomepageSearch ? "Accommodation type" : "Accommodation preference"}
           </span>
           <select id={`${id}-gender`} name="gender" defaultValue={gender}>
-            <option value="">{isHomepageSearch ? "All searchable stays" : "All PG types"}</option>
+            <option value="">{isHomepageSearch ? "All stay types" : "All PG types"}</option>
             <option value="men_only">Men&apos;s PG</option>
             <option value="women_only">Women&apos;s PG</option>
             <option value="co_living">Co-living</option>

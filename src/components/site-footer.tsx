@@ -63,16 +63,15 @@ async function StitchSiteFooter() {
             <span className="wordmark-period">.</span>
           </Link>
           <p>
-            Flexible accommodation discovery across Bengaluru for daily,
-            weekly, monthly, and long-term stays.
+            Flexible PG and co-living discovery, starting with Bengaluru.
           </p>
         </div>
         <div className="stitch-footer-column">
           <h3>Stay Durations</h3>
-          <Link href="/pgs?city=Bengaluru&stayMode=daily">Daily Stays · 1–6 nights</Link>
-          <Link href="/pgs?city=Bengaluru&stayMode=weekly">Weekly Stays · 7–29 nights</Link>
-          <Link href="/pgs?city=Bengaluru&stayMode=monthly">Monthly Stays · 30+ days</Link>
-          <Link href="/pgs?city=Bengaluru&stayMode=long_term">Long-term · 3, 6, 12 months</Link>
+          <Link href="/pgs?city=Bengaluru&stayMode=daily">Daily stay search</Link>
+          <Link href="/pgs?city=Bengaluru&stayMode=weekly">Weekly stay search</Link>
+          <Link href="/pgs?city=Bengaluru&stayMode=monthly">Monthly stay search</Link>
+          <Link href="/pgs?city=Bengaluru&stayMode=long_term">Long-term stay search</Link>
         </div>
         <div className="stitch-footer-column">
           <h3>Bengaluru Hubs</h3>
@@ -82,17 +81,26 @@ async function StitchSiteFooter() {
           <Link href="/pgs?city=Bengaluru&locality=Jayanagar">Jayanagar &amp; BTM Layout</Link>
         </div>
         <div className="stitch-footer-column">
-          <h3>Platform</h3>
-          <Link href="/about">About &amp; How it Works</Link>
-          <Link href="/owners">List Your Property</Link>
+          <h3>Company &amp; Guides</h3>
+          <Link href="/about">About SAFekNAP</Link>
+          <Link href="/guides">Bengaluru living guides</Link>
           <Link href="/contact">Contact Support</Link>
-          <Link href="/privacy">Privacy Policy</Link>
-          <Link href="/terms">Terms</Link>
+          <Link href="/owners">List Your Property</Link>
+        </div>
+        <div className="stitch-footer-column">
+          <h3>Bengaluru Desk</h3>
+          <p>Neighbourhood-first discovery for flexible stays across Bengaluru.</p>
+          <Link href="/locations">Browse localities</Link>
+          <Link href="/pgs?city=Bengaluru">Explore published stays</Link>
         </div>
       </div>
       <div className="stitch-footer-bottom">
         <span>© {currentYear} Safeknap. All rights reserved.</span>
-        <Link href="/pgs">Explore Stays <ArrowUpRight size={14} aria-hidden="true" /></Link>
+        <div>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+          <Link href="/pgs">Explore Stays <ArrowUpRight size={14} aria-hidden="true" /></Link>
+        </div>
       </div>
     </footer>
   );

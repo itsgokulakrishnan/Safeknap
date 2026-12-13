@@ -183,6 +183,7 @@ async function PropertyContent({
               <span>{property.addressLine1}, {property.locality}, {property.city}</span>
             </p>
             <p className="stitch-property-summary">{property.shortDescription}</p>
+            <p className="property-long-description">{property.description}</p>
             {cheapestRoom && (
               <p className="stitch-property-starting-price">
                 Monthly rent from{" "}
@@ -191,15 +192,9 @@ async function PropertyContent({
             )}
           </section>
 
-          <section className="property-section">
-            <p className="eyebrow">ABOUT THIS HOME</p>
-            <h2>More than a place to sleep.</h2>
-            <p className="property-long-description">{property.description}</p>
-          </section>
-
           <section className="property-section" id="rooms">
             <p className="eyebrow">ROOM OPTIONS</p>
-            <h2>Choose how you live.</h2>
+            <h2>Room types &amp; monthly rent.</h2>
             {property.rooms.length > 0 ? (
               <div className="room-option-list">
                 {property.rooms.map((room) => (
@@ -252,17 +247,24 @@ async function PropertyContent({
             )}
           </section>
 
-          <section className="property-section">
-            <p className="eyebrow">WHAT&apos;S INCLUDED</p>
+          <section className="property-section stitch-property-amenities">
+            <p className="eyebrow">AMENITIES</p>
             <h2>Everyday essentials.</h2>
             <div className="amenity-list">
-              <div><Utensils size={18} /><span>{foodLabels[property.foodPlan]}</span></div>
               {property.amenities.map((amenity) => (
                 <div key={amenity.slug}>
                   {amenity.slug === "wifi" ? <Wifi size={18} /> : <Check size={18} />}
                   <span>{amenity.name}</span>
                 </div>
               ))}
+            </div>
+          </section>
+
+          <section className="property-section stitch-property-food">
+            <p className="eyebrow">FOOD &amp; DINING</p>
+            <h2>Meals and dining information.</h2>
+            <div className="amenity-list">
+              <div><Utensils size={18} /><span>{foodLabels[property.foodPlan]}</span></div>
             </div>
           </section>
 

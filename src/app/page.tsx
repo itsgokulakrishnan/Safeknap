@@ -6,7 +6,9 @@ import {
   CalendarDays,
   CalendarRange,
   Check,
+  Handshake,
   MapPin,
+  Receipt,
   Sun,
 } from "lucide-react";
 import Link from "next/link";
@@ -25,18 +27,18 @@ import type { ListingFilters, StayMode } from "@/lib/listing-filters";
 import { searchPublishedProperties } from "@/lib/properties";
 
 const stitchImages = {
-  hero: "/images/stitch/hero.jpg",
-  professionals: "/images/stitch/professionals.jpg",
-  students: "/images/stitch/students.jpg",
-  relocation: "/images/stitch/relocation.jpg",
-  shortStay: "/images/stitch/short-stay.jpg",
-  privateStudio: "/images/stitch/bedroom.jpg",
-  servicedApartment: "/images/stitch/hero.jpg",
-  guestHouse: "/images/stitch/short-stay.jpg",
-  indiranagar: "/images/stitch/professionals.jpg",
-  koramangala: "/images/stitch/students.jpg",
-  hsrLayout: "/images/stitch/relocation.jpg",
-  whitefield: "/images/stitch/bedroom.jpg",
+  hero: "/images/stitch-current/hero.jpg",
+  professionals: "/images/stitch-current/professionals.jpg",
+  students: "/images/stitch-current/students.jpg",
+  relocation: "/images/stitch-current/relocation.jpg",
+  shortStay: "/images/stitch-current/hostel.jpg",
+  privateStudio: "/images/stitch-current/private-studio.jpg",
+  servicedApartment: "/images/stitch-current/serviced-suite.jpg",
+  guestHouse: "/images/stitch-current/relocation.jpg",
+  indiranagar: "/images/stitch-current/indiranagar.jpg",
+  koramangala: "/images/stitch-current/koramangala.jpg",
+  hsrLayout: "/images/stitch-current/hsr-layout.jpg",
+  whitefield: "/images/stitch-current/whitefield.jpg",
 } as const;
 
 const lifestyleCards = [
@@ -310,30 +312,54 @@ export default function Home() {
             <div className="stitch-hero-copy">
               <p className="stitch-hero-kicker">
                 <MapPin size={16} aria-hidden="true" />
-                Bengaluru · Daily, Weekly, Monthly &amp; Long-Term Stays
+                Bengaluru · Flexible stay search
               </p>
               <h1>Flexible stays across Bengaluru, built for how you live</h1>
               <p className="stitch-hero-description">
-                Discover curated PGs, hostels, co-living spaces, and serviced
-                apartments across Bengaluru—compare daily, weekly, and monthly
-                rates upfront with direct booking requests.
+                Discover published PG and co-living listings across Bengaluru.
+                Compare room options and listed monthly prices, then send an
+                enquiry to confirm current availability with the property.
               </p>
+              <div className="stitch-hero-facts">
+                <div>
+                  <CalendarRange size={16} aria-hidden="true" />
+                  <span>Set your move-in dates</span>
+                </div>
+                <span className="stitch-hero-fact-separator" aria-hidden="true" />
+                <div>
+                  <Receipt size={16} aria-hidden="true" />
+                  <span>Rent &amp; deposit, when listed</span>
+                </div>
+                <span className="stitch-hero-fact-separator" aria-hidden="true" />
+                <div>
+                  <Handshake size={16} aria-hidden="true" />
+                  <span>Property confirms availability</span>
+                </div>
+              </div>
             </div>
             <div
               className="stitch-hero-image"
-              role="img"
-              aria-label="Sunlit modern co-living residence lounge in Bengaluru"
+              role="group"
+              aria-label="Illustrative accommodation photography"
               style={{ backgroundImage: `url("${stitchImages.hero}")` }}
             >
-              <span>Illustrative accommodation photography</span>
+              <span className="stitch-hero-image-badge">Illustrative photography</span>
+              <div className="stitch-hero-image-caption">
+                <div>
+                  <span>SAFEKNAP · BENGALURU</span>
+                  <strong>Browse published stays</strong>
+                </div>
+                <Link href="/pgs">
+                  Explore stays <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </div>
-        </section>
-
-        <section className="stitch-search-section" aria-label="Search stays">
-          <div className="stitch-container">
-            <PgSearchForm variant="home" stayMode="monthly" />
-          </div>
+          <section className="stitch-search-section" aria-label="Search stays">
+            <div className="stitch-container">
+              <PgSearchForm variant="home" stayMode="monthly" />
+            </div>
+          </section>
         </section>
 
         <section className="stitch-quick-search-section">
@@ -428,7 +454,10 @@ export default function Home() {
             <div className="stitch-section-heading">
               <div>
                 <p className="stitch-eyebrow">ACCOMMODATION FORMATS</p>
-                <h2 id="stitch-types-title">Explore by accommodation type</h2>
+                <h2 id="stitch-types-title">
+                  <span className="stitch-desktop-copy">Compare stay formats side by side</span>
+                  <span className="stitch-mobile-copy">Explore by accommodation type</span>
+                </h2>
               </div>
               <Link className="stitch-text-link" href="/pgs?city=Bengaluru">
                 Browse searchable stays <ArrowRight size={16} aria-hidden="true" />
@@ -540,7 +569,10 @@ export default function Home() {
             <div className="stitch-section-heading">
               <div>
                 <p className="stitch-eyebrow">MONTHLY BUDGET GUIDE</p>
-                <h2 id="stitch-budget-title">Discover stays within your budget</h2>
+                <h2 id="stitch-budget-title">
+                  <span className="stitch-desktop-copy">Estimate your monthly Bengaluru stay</span>
+                  <span className="stitch-mobile-copy">Discover stays within your budget</span>
+                </h2>
               </div>
               <p>
                 These filters use the monthly room rents published for

@@ -41,7 +41,7 @@ export default function ExplorePage(props: PageProps<"/pgs">) {
           <SearchExperience searchParams={props.searchParams} />
         </Suspense>
       </main>
-      <SiteFooter variant="stitch-search" />
+      <SiteFooter variant="stitch" />
     </div>
   );
 }

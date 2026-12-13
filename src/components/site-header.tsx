@@ -16,7 +16,12 @@ import { lifestylePages, neighbourhoods } from "@/lib/discovery-content";
 export function SiteHeader({
   variant = "default",
 }: {
-  variant?: "default" | "stitch" | "stitch-property" | "stitch-explore";
+  variant?:
+    | "default"
+    | "stitch"
+    | "stitch-editorial"
+    | "stitch-property"
+    | "stitch-explore";
 }) {
   const isStitchHomepage = variant === "stitch";
   const isStitchExplore = variant === "stitch-explore";
@@ -55,7 +60,7 @@ export function SiteHeader({
           <NavigationLinks />
         )}
       </nav>
-      {isStitchExplore ? (
+      {isStitchVariant ? (
         <div className="stitch-explore-header-actions">
           <span className="stitch-currency-label">₹ INR</span>
           <Link className="stitch-saved-link" href="/account">
@@ -67,10 +72,6 @@ export function SiteHeader({
             <span>Sign In</span>
           </Link>
         </div>
-      ) : isStitchVariant ? (
-        <Link className="stitch-signin-link" href="/login">
-          Sign In
-        </Link>
       ) : (
         <>
           <Link className="mobile-find-link" href="/pgs" aria-label="Find a PG">
@@ -103,7 +104,7 @@ export function SiteHeader({
             {isStitchVariant ? (
               <StitchNavigationLinks
                 includeSignIn
-                includeSaved={isStitchExplore}
+                includeSaved
                 isHomepage={isStitchHomepage}
               />
             ) : (

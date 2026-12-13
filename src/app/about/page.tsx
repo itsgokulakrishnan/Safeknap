@@ -1,75 +1,182 @@
-import type { Metadata } from "next";
-import { ArrowRight, BadgeCheck, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import {
+  ArrowRight,
+  CalendarRange,
+  CircleDollarSign,
+  MapPin,
+  MessageCircle,
+} from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
-export const metadata: Metadata = {
-  title: "About Safeknap | A clearer way to find a PG",
-  description:
-    "Learn about Safeknap's approach to making PG discovery clearer, more useful and more honest for people moving to Bengaluru.",
-};
+const principles = [
+  {
+    icon: CalendarRange,
+    title: "True duration flexibility",
+    description:
+      "Choose the dates and length of stay that fit your plans. Confirm accepted durations and rates with the property.",
+  },
+  {
+    icon: CircleDollarSign,
+    title: "Upfront fee breakdown",
+    description:
+      "Compare published rent, deposits and food details, then verify every charge and term before you commit.",
+  },
+  {
+    icon: MessageCircle,
+    title: "Direct host requests",
+    description:
+      "Send a booking request to the property. It is an enquiry—not a reservation—and needs the property’s approval.",
+  },
+  {
+    icon: MapPin,
+    title: "Bengaluru-first context",
+    description:
+      "Explore neighbourhoods across Bengaluru and use the locality information to guide your search.",
+  },
+];
+
+const neighbourhoods = [
+  { name: "Indiranagar", image: "indiranagar.jpg", note: "Metro, studios & cafes" },
+  { name: "Koramangala", image: "koramangala.jpg", note: "South-east Bengaluru" },
+  { name: "HSR Layout", image: "hsr-layout.jpg", note: "Parks & residences" },
+  { name: "Whitefield", image: "whitefield.jpg", note: "East Bengaluru" },
+];
 
 export default function AboutPage() {
   return (
-    <>
-      <SiteHeader />
-      <main className="editorial-page">
-        <section className="editorial-hero">
-          <p className="eyebrow">A PLACE TO BEGIN</p>
-          <h1>Finding a home<br />should feel <em>clearer.</em></h1>
-          <p>
-            Safeknap is being built around a simple idea: choosing a PG deserves
-            better information, a thoughtful search and an honest next step.
-          </p>
-        </section>
-        <section className="editorial-content">
-          <div className="editorial-lead">
-            <p className="eyebrow">OUR POINT OF VIEW</p>
-            <h2>More than a pin<br />on a map.</h2>
-          </div>
-          <div className="editorial-copy">
-            <p>
-              A room is part of a bigger decision. Your neighbourhood, commute,
-              budget, sharing arrangement and house rules all shape what
-              everyday life will feel like.
-            </p>
-            <p>
-              We are building a Bengaluru-first discovery experience that
-              presents those details together. As the platform grows, its
-              location model is designed to support more cities across India.
-            </p>
+    <div className="stitch-theme stitch-editorial-page stitch-about-page">
+      <SiteHeader variant="stitch-editorial" />
+      <main>
+        <section className="stitch-editorial-hero stitch-about-hero">
+          <div className="stitch-editorial-container stitch-about-hero-grid">
+            <div className="stitch-about-hero-copy">
+              <p className="stitch-eyebrow">ABOUT SAFEKNAP · BUILT FOR BENGALURU</p>
+              <h1>Rethinking how Bengaluru finds flexible, transparent stays</h1>
+              <p className="stitch-editorial-lede">
+                Compare published property details, room options and costs in
+                one place. Send an enquiry to confirm current availability,
+                accepted stay lengths and final terms with the property.
+              </p>
+              <Link className="stitch-primary-button" href="/pgs?city=Bengaluru">
+                Explore stays <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+            </div>
+            <div
+              className="stitch-about-hero-image"
+              role="img"
+              aria-label="Illustrative shared accommodation photography"
+              style={{ backgroundImage: "url('/images/stitch-current/hero.jpg')" }}
+            >
+              <span>Flexible stays, with the details in view.</span>
+            </div>
           </div>
         </section>
-        <section className="principle-grid" aria-label="Our principles">
-          <article>
-            <span><Search size={19} /></span>
-            <p className="eyebrow">01 / USEFUL DISCOVERY</p>
-            <h2>Find the right fit.</h2>
-            <p>Search by place, price, room setup and the details that matter to your stay.</p>
-          </article>
-          <article>
-            <span><BadgeCheck size={19} /></span>
-            <p className="eyebrow">02 / CLEAR DETAILS</p>
-            <h2>Know what is known.</h2>
-            <p>Published room information and recent availability checks are kept distinct.</p>
-          </article>
-          <article>
-            <span><ShieldCheck size={19} /></span>
-            <p className="eyebrow">03 / HONEST NEXT STEPS</p>
-            <h2>Ask before you commit.</h2>
-            <p>An enquiry is only a request. A property must approve it before a stay is confirmed.</p>
-          </article>
+
+        <section className="stitch-editorial-section stitch-about-principles">
+          <div className="stitch-editorial-container">
+            <div className="stitch-editorial-heading">
+              <p className="stitch-eyebrow">OUR APPROACH</p>
+              <h2>Designed around clarity, not guesswork</h2>
+              <p>
+                Finding a short or longer stay can mean unclear terms and
+                scattered conversations. We bring the important published
+                information together and keep the request process explicit.
+              </p>
+            </div>
+            <div className="stitch-about-principle-grid">
+              {principles.map(({ icon: Icon, title, description }) => (
+                <article className="stitch-about-principle" key={title}>
+                  <span className="stitch-about-principle-icon">
+                    <Icon size={20} aria-hidden="true" />
+                  </span>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
         </section>
-        <section className="editorial-cta">
-          <p className="eyebrow">START WITH BENGALURU</p>
-          <h2>Your next chapter<br /><em>starts with a search.</em></h2>
-          <Link className="text-link" href="/pgs?city=Bengaluru">
-            Explore homes <ArrowRight size={16} />
-          </Link>
+
+        <section className="stitch-editorial-section stitch-about-neighbourhoods">
+          <div className="stitch-editorial-container">
+            <div className="stitch-editorial-heading stitch-editorial-heading-row">
+              <div>
+                <p className="stitch-eyebrow">WHERE WE FOCUS</p>
+                <h2>Rooted in Bengaluru&apos;s key neighbourhoods</h2>
+              </div>
+              <Link className="stitch-text-link" href="/locations">
+                Explore all localities <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="stitch-about-neighbourhood-grid">
+              {neighbourhoods.map((neighbourhood) => (
+                <Link
+                  className="stitch-about-neighbourhood"
+                  href={`/pgs?city=Bengaluru&locality=${encodeURIComponent(neighbourhood.name)}`}
+                  key={neighbourhood.name}
+                >
+                  <span
+                    className="stitch-about-neighbourhood-image"
+                    role="img"
+                    aria-label={`Illustrative ${neighbourhood.name} neighbourhood photography`}
+                    style={{
+                      backgroundImage: `url('/images/stitch-current/${neighbourhood.image}')`,
+                    }}
+                  />
+                  <span className="stitch-about-neighbourhood-copy">
+                    <span>{neighbourhood.note}</span>
+                    <strong>{neighbourhood.name}</strong>
+                    <span className="stitch-card-link">
+                      Explore stays <ArrowRight size={15} aria-hidden="true" />
+                    </span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="stitch-editorial-section stitch-about-requests">
+          <div className="stitch-editorial-container stitch-about-requests-grid">
+            <div className="stitch-about-request-copy">
+              <p className="stitch-eyebrow">HOW REQUESTS WORK</p>
+              <h2>Request-first booking for accurate room availability</h2>
+              <p>
+                Property teams manage their own room availability. A request
+                gives them your dates and room preferences so they can respond
+                with current information.
+              </p>
+              <ol>
+                <li><span>01</span><strong>Choose a stay and room option</strong></li>
+                <li><span>02</span><strong>Send your dates and enquiry</strong></li>
+                <li><span>03</span><strong>Confirm details with the property</strong></li>
+              </ol>
+              <p className="stitch-about-request-note">
+                A request does not reserve a room or confirm a booking.
+              </p>
+            </div>
+            <div className="stitch-about-owner-card">
+              <div className="stitch-about-owner-images" aria-hidden="true">
+                <span style={{ backgroundImage: "url('/images/stitch-current/private-studio.jpg')" }} />
+                <span style={{ backgroundImage: "url('/images/stitch-current/relocation.jpg')" }} />
+              </div>
+              <div>
+                <p className="stitch-eyebrow">FOR PROPERTY OWNERS</p>
+                <h3>Operate a PG, hostel, or serviced residence in Bengaluru?</h3>
+                <p>
+                  Learn how to share accurate property, room and pricing
+                  information with Safeknap.
+                </p>
+                <Link className="stitch-primary-button" href="/owners">
+                  Talk to our team <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
-      <SiteFooter />
-    </>
+      <SiteFooter variant="stitch" />
+    </div>
   );
 }
