@@ -14,18 +14,19 @@ import { lifestylePages, neighbourhoods } from "@/lib/discovery-content";
 export function SiteHeader({
   variant = "default",
 }: {
-  variant?: "default" | "stitch";
+  variant?: "default" | "stitch" | "stitch-property";
 }) {
   const isStitchHomepage = variant === "stitch";
+  const isStitchVariant = variant !== "default";
 
   return (
-    <header className={`site-header${isStitchHomepage ? " stitch-site-header" : ""}`}>
+    <header className={`site-header${isStitchVariant ? " stitch-site-header" : ""}`}>
       <Link className="wordmark" href="/" aria-label="Safeknap home">
         <span className="wordmark-mark" aria-hidden="true">
           <House size={19} strokeWidth={1.8} />
           <span className="wordmark-mark-accent" />
         </span>
-        <span>{isStitchHomepage ? "SAFekNAP" : "Safeknap"}</span>
+        <span>{isStitchVariant ? "SAFekNAP" : "Safeknap"}</span>
         <span className="wordmark-period">.</span>
       </Link>
       <Link
@@ -38,9 +39,13 @@ export function SiteHeader({
         <ChevronDown size={14} aria-hidden="true" />
       </Link>
       <nav className="main-nav" aria-label="Main navigation">
-        {isStitchHomepage ? <StitchNavigationLinks /> : <NavigationLinks />}
+        {isStitchVariant ? (
+          <StitchNavigationLinks isHomepage={isStitchHomepage} />
+        ) : (
+          <NavigationLinks />
+        )}
       </nav>
-      {isStitchHomepage ? (
+      {isStitchVariant ? (
         <Link className="stitch-signin-link" href="/login">
           Sign In
         </Link>
@@ -73,8 +78,11 @@ export function SiteHeader({
             className="main-nav mobile-main-nav"
             aria-label="Mobile navigation"
           >
-            {isStitchHomepage ? (
-              <StitchNavigationLinks includeSignIn />
+            {isStitchVariant ? (
+              <StitchNavigationLinks
+                includeSignIn
+                isHomepage={isStitchHomepage}
+              />
             ) : (
               <NavigationLinks includeSecondaryPages />
             )}
@@ -92,8 +100,10 @@ export function SiteHeader({
 
 function StitchNavigationLinks({
   includeSignIn = false,
+  isHomepage,
 }: {
   includeSignIn?: boolean;
+  isHomepage: boolean;
 }) {
   return (
     <>
@@ -101,9 +111,14 @@ function StitchNavigationLinks({
         <Search size={15} aria-hidden="true" />
         <span>Explore Stays</span>
       </Link>
-      <Link href="#localities">Localities</Link>
-      <Link href="#how-it-works">How it Works</Link>
-      <Link className="stitch-owner-nav-link" href="#list-property">
+      <Link href={isHomepage ? "#localities" : "/locations"}>Localities</Link>
+      <Link href={isHomepage ? "#how-it-works" : "/how-it-works"}>
+        How it Works
+      </Link>
+      <Link
+        className="stitch-owner-nav-link"
+        href={isHomepage ? "#list-property" : "/owners"}
+      >
         List Your Property
       </Link>
       {includeSignIn && <Link href="/login">Sign In</Link>}

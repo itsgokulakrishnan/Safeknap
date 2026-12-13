@@ -57,15 +57,15 @@ export default function PropertyPage(
   },
 ) {
   return (
-    <>
-      <SiteHeader />
-      <main className="property-page">
+    <div className="stitch-theme stitch-property-page">
+      <SiteHeader variant="stitch-property" />
+      <main className="property-page stitch-property-main">
         <Suspense fallback={<PropertyLoading />}>
           <PropertyContent params={props.params} searchParams={props.searchParams} />
         </Suspense>
       </main>
-      <SiteFooter />
-    </>
+      <SiteFooter variant="stitch" />
+    </div>
   );
 }
 
@@ -91,7 +91,13 @@ async function PropertyContent({
         expectedMoveOutDate: parsedStaySearch.data.expectedMoveOutDate,
       }
     : undefined;
-  const bookingHref = buildStayHref(`/booking/${property.slug}`, stayDates);
+  const cheapestRoom = [...property.rooms].sort(
+    (first, second) => first.monthlyRentPaise - second.monthlyRentPaise,
+  )[0];
+  const bookingPath = cheapestRoom
+    ? `/booking/${property.slug}?roomCategory=${encodeURIComponent(cheapestRoom.id)}`
+    : `/booking/${property.slug}`;
+  const bookingHref = buildStayHref(bookingPath, stayDates);
   const searchHref = buildStayHref(
     `/pgs?city=${encodeURIComponent(property.city)}&locality=${encodeURIComponent(property.locality)}`,
     stayDates,
@@ -141,33 +147,50 @@ async function PropertyContent({
 
   return (
     <>
-      <div className="property-breadcrumb">
-        <Link href={searchHref}><ArrowLeft size={15} /> Back to search</Link>
-        <span>{property.locality}, {property.city}</span>
+      <div className="property-breadcrumb stitch-property-breadcrumb">
+        <nav aria-label="Breadcrumb">
+          <Link href={`/pgs?city=${encodeURIComponent(property.city)}`}>
+            {property.city}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <Link href={searchHref}>{property.locality}</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{property.name}</span>
+        </nav>
+        <Link href={searchHref} className="stitch-back-link">
+          <ArrowLeft size={15} aria-hidden="true" />
+          Back to results
+        </Link>
       </div>
-      <section className="property-hero">
-        <div className="property-hero-copy">
-          <p className="eyebrow">
-            {property.isDemo ? "SAMPLE LISTING · NOT REAL" : `${genderLabels[property.genderPreference]} PG · ${property.city}`}
-          </p>
-          <h1>{property.name}</h1>
-          <p>{property.shortDescription}</p>
-          <div className="property-address">
-            <MapPin size={16} />
-            <span>{property.addressLine1}, {property.locality}, {property.city}</span>
-          </div>
-          {property.rooms.length > 0 && (
-            <p className="property-starting-price">
-              Rooms from <strong>{formatRupees(Math.min(...property.rooms.map((room) => room.monthlyRentPaise)))}</strong>
-              <span> / month</span>
-            </p>
-          )}
-        </div>
+      <section
+        className="stitch-property-gallery"
+        aria-label={`${property.name} photo gallery`}
+      >
         <PropertyGallery photos={property.images} propertyName={property.name} />
       </section>
 
-      <div className="property-content-layout">
+      <div className="property-content-layout stitch-property-layout">
         <div className="property-main-column">
+          <section className="property-section stitch-property-intro">
+            <div className="stitch-property-badges">
+              <span>{genderLabels[property.genderPreference]}</span>
+              <span>{property.city}</span>
+              {property.isDemo && <span>Sample listing</span>}
+            </div>
+            <h1>{property.name}</h1>
+            <p className="stitch-property-address">
+              <MapPin size={17} aria-hidden="true" />
+              <span>{property.addressLine1}, {property.locality}, {property.city}</span>
+            </p>
+            <p className="stitch-property-summary">{property.shortDescription}</p>
+            {cheapestRoom && (
+              <p className="stitch-property-starting-price">
+                Monthly rent from{" "}
+                <strong>{formatRupees(cheapestRoom.monthlyRentPaise)}</strong>
+              </p>
+            )}
+          </section>
+
           <section className="property-section">
             <p className="eyebrow">ABOUT THIS HOME</p>
             <h2>More than a place to sleep.</h2>
@@ -191,6 +214,9 @@ async function PropertyContent({
                         <span> / month</span>
                       </p>
                     </div>
+                    <p className="stitch-room-duration-note">
+                      Daily and weekly rates: confirm with the property
+                    </p>
                     <div className="room-option-details">
                       <span>{room.furnishing.replaceAll("_", " ")}</span>
                       <span>{room.airConditioned ? "Air conditioned" : "Non-AC"}</span>
@@ -240,61 +266,114 @@ async function PropertyContent({
             </div>
           </section>
 
-          <section className="property-section">
-            <p className="eyebrow">THE IMPORTANT DETAILS</p>
-            <h2>Know before you go.</h2>
-            <dl className="property-facts">
-              <div>
-                <dt><Clock3 size={16} /> Check-in</dt>
-                <dd>
-                  {property.checkInFrom && property.checkInUntil
-                    ? `${property.checkInFrom.slice(0, 5)}–${property.checkInUntil.slice(0, 5)}`
-                    : "Confirm with the property"}
-                </dd>
-              </div>
-              <div>
-                <dt><Utensils size={16} /> Food</dt>
-                <dd>{foodLabels[property.foodPlan]}</dd>
-              </div>
-              <div>
-                <dt><Bath size={16} /> Room setup</dt>
-                <dd>Room-specific amenities are listed with each option.</dd>
-              </div>
-            </dl>
-            <h3 className="property-subheading">House rules</h3>
-            {property.houseRules.length > 0 ? (
-              <ul className="property-rules">
-                {property.houseRules.map((rule) => <li key={rule}>{rule}</li>)}
-              </ul>
-            ) : (
-              <p className="property-empty-note">Ask the property representative for current house rules.</p>
-            )}
-            <h3 className="property-subheading">Cancellation policy</h3>
-            <p className="property-long-description">{property.cancellationPolicy}</p>
+          <section className="property-section stitch-property-detail-grid">
+            <div>
+              <p className="eyebrow">HOUSE RULES</p>
+              <h2>Make yourself at home.</h2>
+              {property.houseRules.length > 0 ? (
+                <ul className="property-rules">
+                  {property.houseRules.map((rule) => <li key={rule}>{rule}</li>)}
+                </ul>
+              ) : (
+                <p className="property-empty-note">
+                  Ask the property representative for current house rules.
+                </p>
+              )}
+            </div>
+            <div className="stitch-property-security">
+              <p className="eyebrow">CHECK-IN &amp; SECURITY</p>
+              <h2>Know before you go.</h2>
+              <dl className="property-facts">
+                <div>
+                  <dt><Clock3 size={16} /> Check-in</dt>
+                  <dd>
+                    {property.checkInFrom && property.checkInUntil
+                      ? `${property.checkInFrom.slice(0, 5)}–${property.checkInUntil.slice(0, 5)}`
+                      : "Confirm with the property"}
+                  </dd>
+                </div>
+                <div>
+                  <dt><Bath size={16} /> Room setup</dt>
+                  <dd>Room-specific facilities are listed with each option.</dd>
+                </div>
+              </dl>
+              <h3 className="property-subheading">Security information</h3>
+              {property.amenities.some((amenity) => amenity.category === "safety") ? (
+                <ul className="property-rules">
+                  {property.amenities
+                    .filter((amenity) => amenity.category === "safety")
+                    .map((amenity) => <li key={amenity.slug}>{amenity.name}</li>)}
+                </ul>
+              ) : (
+                <p className="property-empty-note">
+                  No security details have been published for this property.
+                </p>
+              )}
+            </div>
+            <div className="stitch-property-cancellation">
+              <h3 className="property-subheading">Cancellation policy</h3>
+              <p className="property-long-description">{property.cancellationPolicy}</p>
+            </div>
           </section>
 
-          <section className="property-section property-map-section">
-            <p className="eyebrow">FIND THE NEIGHBOURHOOD</p>
-            <h2>{property.locality}, {property.city}</h2>
-            <p>{fullAddress}</p>
-            {property.isDemo && (
-              <p className="demo-map-disclosure">
-                Fictional sample address. The map opens the neighbourhood only,
-                not a property location.
-              </p>
-            )}
-            <a
-              className="text-link"
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {property.isDemo ? "Explore this area in Google Maps" : "Open in Google Maps"} <ArrowRight size={15} />
-            </a>
+          <section className="property-section stitch-property-location">
+            <div>
+              <p className="eyebrow">MAP &amp; NEARBY</p>
+              <h2>{property.locality}, {property.city}</h2>
+              <p>{fullAddress}</p>
+              {property.isDemo && (
+                <p className="demo-map-disclosure">
+                  Fictional sample address. The map opens the neighbourhood only,
+                  not a property location.
+                </p>
+              )}
+              <a
+                className="text-link"
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {property.isDemo ? "Explore this area in Google Maps" : "Open in Google Maps"} <ArrowRight size={15} />
+              </a>
+            </div>
+            <div className="stitch-property-availability">
+              <p className="eyebrow">ROOM AVAILABILITY</p>
+              <h2>Check with the property.</h2>
+              {property.rooms.length > 0 ? (
+                <ul>
+                  {property.rooms.map((room) => (
+                    <li key={room.id}>
+                      <strong>{room.name}</strong>
+                      <span>
+                        {property.isDemo
+                          ? "Sample only — availability is not live"
+                          : availabilityLabel(
+                              room.availability,
+                              room.availabilityVerifiedAt,
+                              room.availableFrom,
+                            )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="property-empty-note">
+                  Availability has not been published for this property.
+                </p>
+              )}
+            </div>
+          </section>
+
+          <section className="property-section stitch-property-reviews">
+            <p className="eyebrow">GUEST REVIEWS</p>
+            <h2>Reviews you can trust.</h2>
+            <p>
+              Reviews aren&apos;t available for this property in Safeknap yet.
+            </p>
           </section>
         </div>
 
-        <aside className="property-contact-card">
+        <aside className="property-contact-card stitch-property-request-card">
           <p className="eyebrow">
             {property.isDemo ? "SAMPLE PROFILE · NO CONTACT" : "INTERESTED IN THIS HOME?"}
           </p>
@@ -307,30 +386,27 @@ async function PropertyContent({
             ? "This fictional PG has no real owner or contact details. The next screen is a preview only."
             : "Send a request to the property representative. Your stay is not confirmed until they approve it."
           }</p>
-          {property.rooms.length > 0 && (
+          {cheapestRoom && (
             <div className="booking-price-breakdown" aria-label="Price breakdown">
               <div>
-                <span>Room rent from</span>
+                <span>Monthly rent · {cheapestRoom.name}</span>
                 <strong>
-                  {formatRupees(Math.min(...property.rooms.map((room) => room.monthlyRentPaise)))}
+                  {formatRupees(cheapestRoom.monthlyRentPaise)}
                   <small> / month</small>
                 </strong>
               </div>
               <div>
                 <span>Security deposit</span>
                 <strong>
-                  {property.rooms.find((room) => room.securityDepositPaise !== null)?.securityDepositPaise
-                    ? formatRupees(
-                        Math.min(
-                          ...property.rooms
-                            .map((room) => room.securityDepositPaise)
-                            .filter((deposit): deposit is number => deposit !== null),
-                        ),
-                      )
+                  {cheapestRoom.securityDepositPaise !== null
+                    ? formatRupees(cheapestRoom.securityDepositPaise)
                     : "Confirm with property"}
                 </strong>
               </div>
-              <p>No payment is collected for this enquiry</p>
+              <p>
+                Daily and weekly rates must be confirmed. No payment is
+                collected with this request.
+              </p>
             </div>
           )}
           <Link className="primary-button" href={bookingHref}>
@@ -371,9 +447,7 @@ async function PropertyContent({
           <div className="mobile-property-price">
             <span>Room rates from</span>
             <strong>
-              {formatRupees(
-                Math.min(...property.rooms.map((room) => room.monthlyRentPaise)),
-              )}
+              {cheapestRoom ? formatRupees(cheapestRoom.monthlyRentPaise) : ""}
             </strong>
             <small>Availability needs confirmation</small>
           </div>
