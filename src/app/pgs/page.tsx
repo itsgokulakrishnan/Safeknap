@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ArrowLeft, ArrowRight, ChevronDown, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, Search } from "lucide-react";
 import { PropertyCard } from "@/components/property-card";
 import { ExploreViewSwitcher } from "@/components/explore-view-switcher";
 import { PgSearchForm } from "@/components/pg-search-form";
 import { ResponsiveFilterPanel } from "@/components/responsive-filter-panel";
 import { getFavouriteState } from "@/lib/favourites";
-import { demoProperties } from "@/lib/demo-properties";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import {
@@ -17,7 +16,6 @@ import {
   type ListingSearchParams,
 } from "@/lib/listing-filters";
 import { searchPublishedProperties } from "@/lib/properties";
-import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Explore PGs in Bengaluru and across India | Safeknap",
@@ -26,8 +24,8 @@ export const metadata: Metadata = {
 };
 
 const amenityOptions = [
-  { slug: "wifi", label: "Wi-Fi" },
-  { slug: "laundry", label: "Laundry" },
+  { slug: "wifi", label: "High-speed Wi-Fi" },
+  { slug: "laundry", label: "Laundry & housekeeping" },
   { slug: "parking", label: "Parking" },
   { slug: "security", label: "Entry security" },
   { slug: "study_area", label: "Study area" },
@@ -37,13 +35,13 @@ const amenityOptions = [
 export default function ExplorePage(props: PageProps<"/pgs">) {
   return (
     <div className="stitch-theme stitch-explore-page">
-      <SiteHeader variant="stitch-property" />
+      <SiteHeader variant="stitch-explore" />
       <main className="listing-page stitch-explore-main">
         <Suspense fallback={<SearchLoading />}>
           <SearchExperience searchParams={props.searchParams} />
         </Suspense>
       </main>
-      <SiteFooter variant="stitch" />
+      <SiteFooter variant="stitch-search" />
     </div>
   );
 }
@@ -57,234 +55,30 @@ async function SearchExperience({
   const rawParams = await searchParams;
   const parsed = parseListingFilters(rawParams);
   const filters = parsed.success ? parsed.data : undefined;
-  const amenities = filters?.amenities ?? [];
-  const activeAdvancedFilterCount = filters
-    ? [
-        filters.audience !== undefined,
-        filters.airConditioned !== undefined,
-        filters.furnishing !== undefined,
-        filters.food !== undefined,
-        filters.amenities.length > 0,
-        filters.attachedBathroom !== undefined,
-      ].filter(Boolean).length
-    : 0;
-  const activeFilterCount = filters ? getActiveFilterLabels(filters).length : 0;
 
   return (
     <>
-    <section className="listing-search-dock stitch-explore-search" aria-label="Search stays">
-      <PgSearchForm
-        variant="compact"
-        city={filters?.city ?? firstParam(rawParams.city) ?? "Bengaluru"}
-        locality={filters?.locality ?? firstParam(rawParams.locality) ?? ""}
-        moveInDate={filters?.moveInDate ?? ""}
-        expectedMoveOutDate={filters?.expectedMoveOutDate ?? ""}
-        occupancy={filters?.occupancy ?? ""}
-        gender={filters?.gender ?? ""}
-        stayMode={filters?.stayMode}
-        preservedFilters={filters}
-      />
-      {filters?.stayMode && (
-        <p className="stay-mode-disclosure">
-          This selects your requested date range. Current listing prices are
-          monthly; confirm the accepted stay length and availability directly
-          with the property.
-        </p>
-      )}
-    </section>
-    <div className="listing-results-layout">
-      <ResponsiveFilterPanel activeFilterCount={activeFilterCount}>
-        <>
-          <div className="filter-panel-heading">
-            <div>
-              <p className="eyebrow">MORE TO CONSIDER</p>
-              <h2>Refine your results</h2>
-            </div>
-            <Search size={18} aria-hidden="true" />
-          </div>
-          <p className="filter-panel-context">
-            Location, stay dates and room sharing are set in the search bar above.
-          </p>
-          <form id="listing-filter-form" action="/pgs" method="get" className="filter-form">
-            {filters?.stayMode && (
-              <input
-                type="hidden"
-                name="stayMode"
-                value={filters.stayMode}
-              />
-            )}
-            <input
-              type="hidden"
-              name="city"
-              value={filters?.city ?? firstParam(rawParams.city) ?? "Bengaluru"}
-            />
-            <input
-              type="hidden"
-              name="locality"
-              value={filters?.locality ?? firstParam(rawParams.locality) ?? ""}
-            />
-            <input
-              type="hidden"
-              name="moveInDate"
-              value={filters?.moveInDate ?? ""}
-            />
-            <input
-              type="hidden"
-              name="expectedMoveOutDate"
-              value={filters?.expectedMoveOutDate ?? ""}
-            />
-            <input
-              type="hidden"
-              name="occupancy"
-              value={filters?.occupancy ?? ""}
-            />
-            <div className="filter-two-column">
-              <label>
-                <span>Min rent / month</span>
-                <input
-                  name="minRent"
-                  type="number"
-                  min={0}
-                  max={10_000_000}
-                  step={500}
-                  placeholder="No min"
-                  defaultValue={filters?.minRent ?? ""}
-                />
-              </label>
-              <label>
-                <span>Max rent / month</span>
-                <input
-                  name="maxRent"
-                  type="number"
-                  min={0}
-                  max={10_000_000}
-                  step={500}
-                  placeholder="No max"
-                  defaultValue={filters?.maxRent ?? ""}
-                />
-              </label>
-            </div>
-            <label>
-              <span>Accommodation preference</span>
-              <select name="gender" defaultValue={filters?.gender ?? ""}>
-                <option value="">Any accommodation</option>
-                <option value="men_only">Men-only PG</option>
-                <option value="women_only">Women-only PG</option>
-                <option value="co_living">Co-living</option>
-              </select>
-            </label>
-            <details
-              className="advanced-filter-options"
-              open={activeAdvancedFilterCount > 0}
-            >
-              <summary>
-                <span>Room features & amenities</span>
-                {activeAdvancedFilterCount > 0 && (
-                  <span className="advanced-filter-count">
-                    {activeAdvancedFilterCount} selected
-                  </span>
-                )}
-                <ChevronDown size={16} aria-hidden="true" />
-              </summary>
-              <div className="advanced-filter-fields">
-                <label>
-                  <span>Who is this home for?</span>
-                  <select name="audience" defaultValue={filters?.audience ?? ""}>
-                    <option value="">Any resident</option>
-                    <option value="student">Students</option>
-                    <option value="working_professional">Working professionals</option>
-                  </select>
-                </label>
-                <div className="filter-two-column">
-                  <label>
-                    <span>Air conditioning</span>
-                    <select
-                      name="airConditioned"
-                      defaultValue={
-                        filters?.airConditioned === undefined
-                          ? ""
-                          : String(filters.airConditioned)
-                      }
-                    >
-                      <option value="">Any</option>
-                      <option value="true">AC</option>
-                      <option value="false">Non-AC</option>
-                    </select>
-                  </label>
-                  <label>
-                    <span>Furnishing</span>
-                    <select name="furnishing" defaultValue={filters?.furnishing ?? ""}>
-                      <option value="">Any</option>
-                      <option value="furnished">Furnished</option>
-                      <option value="semi_furnished">Semi-furnished</option>
-                    </select>
-                  </label>
-                </div>
-                <label>
-                  <span>Food</span>
-                  <select name="food" defaultValue={filters?.food ?? ""}>
-                    <option value="">Any food plan</option>
-                    <option value="included">Included in rent</option>
-                    <option value="excluded">Not included in rent</option>
-                  </select>
-                </label>
-                <fieldset className="amenity-filters">
-                  <legend>Amenities</legend>
-                  {amenityOptions.map((amenity) => (
-                    <label className="check-option" key={amenity.slug}>
-                      <input
-                        type="checkbox"
-                        name="amenities"
-                        value={amenity.slug}
-                        defaultChecked={amenities.includes(amenity.slug)}
-                      />
-                      <span>{amenity.label}</span>
-                    </label>
-                  ))}
-                  <label className="check-option">
-                    <input
-                      type="checkbox"
-                      name="attachedBathroom"
-                      value="true"
-                      defaultChecked={filters?.attachedBathroom === true}
-                    />
-                    <span>Attached bathroom</span>
-                  </label>
-                </fieldset>
-              </div>
-            </details>
-            <p className="availability-disclosure">
-              Move-in matches require a property availability update from the
-              last 7 days. Your selected end date is a request, not a guarantee
-              of availability for the full stay.
-            </p>
-            <div className="filter-actions">
-              <Button type="submit" className="primary-button" size="lg">
-                Apply filters
-              </Button>
-              <Link href="/pgs?city=Bengaluru" className="clear-filters">
-                Clear filters
-              </Link>
-            </div>
-          </form>
-        </>
-      </ResponsiveFilterPanel>
-
-      <section className="results-panel" aria-live="polite">
-        {!parsed.success && (
-          <div className="service-state error-state" role="alert">
-            <h2>Check those filters</h2>
-            <p>{parsed.error.issues[0]?.message ?? "One or more filters are invalid."}</p>
-          </div>
-        )}
-
-        {filters && (
-          <Suspense fallback={<SearchLoading />}>
-            <PropertyResults filters={filters} />
-          </Suspense>
-        )}
+      <section className="listing-search-dock stitch-explore-search" aria-label="Search stays">
+        <PgSearchForm
+          variant="compact"
+          city={filters?.city ?? firstParam(rawParams.city) ?? "Bengaluru"}
+          locality={filters?.locality ?? firstParam(rawParams.locality) ?? ""}
+          moveInDate={filters?.moveInDate ?? ""}
+          expectedMoveOutDate={filters?.expectedMoveOutDate ?? ""}
+          stayMode={filters?.stayMode}
+          preservedFilters={filters}
+        />
       </section>
-    </div>
+      {filters ? (
+        <Suspense fallback={<SearchLoading />}>
+          <PropertyResults filters={filters} />
+        </Suspense>
+      ) : (
+        <div className="stitch-search-error" role="alert">
+          <h1>Check your search</h1>
+          <p>{parsed.error?.issues[0]?.message ?? "One or more filters are invalid."}</p>
+        </div>
+      )}
     </>
   );
 }
@@ -296,81 +90,118 @@ async function PropertyResults({ filters }: { filters: ListingFilters }) {
       .filter((property) => !property.isDemo)
       .map((property) => property.id),
   );
-  const firstResult = results.total === 0 ? 0 : (filters.page - 1) * results.pageSize + 1;
-  const lastResult = Math.min(filters.page * results.pageSize, results.total);
-  const activeFilters = getActiveFilterLabels(filters);
-  const countLabel =
+  const activeFilters = getActiveFilterChips(filters);
+  const listingType = results.isDemo ? "Sample" : "Published";
+  const title =
     results.total === 0
-      ? results.isDemo
-        ? "No sample homes match these filters."
-        : "No published homes match these filters."
-      : results.isDemo
-        ? `Showing ${firstResult}–${lastResult} of ${results.total} sample ${results.total === 1 ? "listing" : "listings"}`
-        : `Showing ${firstResult}–${lastResult} of ${results.total} published ${results.total === 1 ? "home" : "homes"}`;
-  const browseNeighbourhoods =
-    results.isDemo &&
-    filters.city.toLocaleLowerCase() === "bengaluru" &&
-    !filters.locality
-      ? [...new Set(demoProperties.map((property) => property.locality))]
-      : [];
-
-  return (
-    <>
-      <div className="results-topline">
-        <div>
-          <h1>{filters.locality || filters.city} stays</h1>
-          <p className="results-count">{countLabel}</p>
-        </div>
-        <div className="explore-results-actions">
-          <label className="results-sort" htmlFor="results-sort">
-            <span>Sort by</span>
-            <select
-              id="results-sort"
-              form="listing-filter-form"
-              name="sort"
-              defaultValue={filters.sort}
-            >
-              <option value="relevance">Recommended</option>
-              <option value="price_asc">Price: low to high</option>
-              <option value="price_desc">Price: high to low</option>
-              <option value="newest">{results.isDemo ? "Sample order" : "Recently added"}</option>
+      ? `${filters.city} Stays — No Matching Listings`
+      : `${filters.city} Stays — ${results.total} ${listingType} ${results.total === 1 ? "Listing" : "Listings"} Shown`;
+  const sidebar = (
+    <ResponsiveFilterPanel activeFilterCount={activeFilters.length}>
+      <div className="filter-panel-heading">
+        <h2>Filters</h2>
+        <Link href={`/pgs?city=${encodeURIComponent(filters.city)}`}>
+          Reset all
+        </Link>
+      </div>
+      <form id="listing-filter-form" action="/pgs" method="get" className="filter-form">
+        <input type="hidden" name="city" value={filters.city} />
+        <input type="hidden" name="locality" value={filters.locality ?? ""} />
+        <input type="hidden" name="stayMode" value={filters.stayMode ?? ""} />
+        <input type="hidden" name="moveInDate" value={filters.moveInDate ?? ""} />
+        <input
+          type="hidden"
+          name="expectedMoveOutDate"
+          value={filters.expectedMoveOutDate ?? ""}
+        />
+        <BudgetFilter filters={filters} />
+        <fieldset className="stitch-filter-section">
+          <legend>Room occupancy</legend>
+          <RadioOption
+            name="occupancy"
+            value=""
+            label="Any room setup"
+            checked={!filters.occupancy}
+          />
+          <RadioOption name="occupancy" value="single" label="Single / Private room" checked={filters.occupancy === "single"} />
+          <RadioOption name="occupancy" value="double" label="Twin sharing" checked={filters.occupancy === "double"} />
+          <RadioOption name="occupancy" value="triple" label="Triple sharing / Dorm" checked={filters.occupancy === "triple"} />
+          <RadioOption name="occupancy" value="four_sharing" label="Four sharing" checked={filters.occupancy === "four_sharing"} />
+        </fieldset>
+        <fieldset className="stitch-filter-section">
+          <legend>Gender preference</legend>
+          <RadioOption name="gender" value="" label="Any preference" checked={!filters.gender} />
+          <RadioOption name="gender" value="men_only" label="Boys only" checked={filters.gender === "men_only"} />
+          <RadioOption name="gender" value="women_only" label="Girls only" checked={filters.gender === "women_only"} />
+          <RadioOption name="gender" value="co_living" label="Co-living" checked={filters.gender === "co_living"} />
+        </fieldset>
+        <fieldset className="stitch-filter-section">
+          <legend>Food &amp; amenities</legend>
+          <RadioOption name="food" value="" label="Any food plan" checked={!filters.food} />
+          <RadioOption name="food" value="included" label="Meals included" checked={filters.food === "included"} />
+          <RadioOption name="food" value="excluded" label="Food not included" checked={filters.food === "excluded"} />
+          <fieldset className="stitch-filter-nested">
+            <legend>Room &amp; property features</legend>
+            <RadioOption name="airConditioned" value="" label="Any AC setup" checked={filters.airConditioned === undefined} />
+            <RadioOption name="airConditioned" value="true" label="Air conditioning" checked={filters.airConditioned === true} />
+            <RadioOption name="airConditioned" value="false" label="Non-AC" checked={filters.airConditioned === false} />
+            <RadioOption name="furnishing" value="" label="Any furnishing" checked={!filters.furnishing} />
+            <RadioOption name="furnishing" value="furnished" label="Furnished" checked={filters.furnishing === "furnished"} />
+            <RadioOption name="furnishing" value="semi_furnished" label="Semi-furnished" checked={filters.furnishing === "semi_furnished"} />
+            {amenityOptions.map((amenity) => (
+              <label className="check-option" key={amenity.slug}>
+                <input
+                  type="checkbox"
+                  name="amenities"
+                  value={amenity.slug}
+                  defaultChecked={filters.amenities.includes(amenity.slug)}
+                />
+                <span>{amenity.label}</span>
+              </label>
+            ))}
+            <label className="check-option">
+              <input
+                type="checkbox"
+                name="attachedBathroom"
+                value="true"
+                defaultChecked={filters.attachedBathroom === true}
+              />
+              <span>Attached bathroom</span>
+            </label>
+          </fieldset>
+          <label className="stitch-audience-filter">
+            <span>Who is this home for?</span>
+            <select name="audience" defaultValue={filters.audience ?? ""}>
+              <option value="">Anyone</option>
+              <option value="student">Students</option>
+              <option value="working_professional">Working professionals</option>
             </select>
           </label>
+        </fieldset>
+        <fieldset className="stitch-filter-section">
+          <legend>Availability</legend>
+          <p className="availability-disclosure">
+            Choose a move-in date above to see recently verified availability.
+          </p>
+        </fieldset>
+        <div className="filter-actions">
+          <button type="submit" className="primary-button">Apply filters</button>
         </div>
-      </div>
-      {activeFilters.length > 0 && (
-        <div className="active-filter-summary" aria-label="Applied search filters">
-          <ul>
-            {activeFilters.map((filter, index) => (
-              <li key={`${filter}-${index}`}>{filter}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {browseNeighbourhoods.length > 0 && (
-        <nav className="neighbourhood-browse" aria-label="Browse sample Bengaluru neighbourhoods">
-          <div className="neighbourhood-browse-heading">
-            <p className="eyebrow">EXPLORE BY AREA</p>
-            <span>Start with a neighbourhood</span>
-          </div>
-          <div className="neighbourhood-browse-links">
-            {browseNeighbourhoods.map((locality) => (
-              <Link
-                href={paginationHref({ ...filters, locality, page: 1 }, 1)}
-                key={locality}
-              >
-                {locality}
-                <ArrowRight size={13} aria-hidden="true" />
-              </Link>
-            ))}
-          </div>
-        </nav>
-      )}
+      </form>
+    </ResponsiveFilterPanel>
+  );
+
+  return (
+    <ExploreViewSwitcher
+      title={title}
+      activeFilters={activeFilters}
+      selectedSort={filters.sort}
+      locationQuery={`${filters.locality ? `${filters.locality}, ` : ""}${filters.city}`}
+      sidebar={sidebar}
+    >
       {results.items.length > 0 ? (
-        <ExploreViewSwitcher
-          locationQuery={`${filters.locality ? `${filters.locality}, ` : ""}${filters.city}`}
-        >
-          <div className="property-grid">
+        <>
+          <div className="stitch-results-list">
             {results.items.map((property) => (
               <PropertyCard
                 key={property.id}
@@ -387,7 +218,22 @@ async function PropertyResults({ filters }: { filters: ListingFilters }) {
               />
             ))}
           </div>
-        </ExploreViewSwitcher>
+          {results.pageCount > 1 && (
+            <nav className="pagination" aria-label="Search result pages">
+              {filters.page > 1 && (
+                <Link href={paginationHref(filters, filters.page - 1)}>
+                  <ArrowLeft size={15} /> Previous
+                </Link>
+              )}
+              <span>Page {filters.page} of {results.pageCount}</span>
+              {filters.page < results.pageCount && (
+                <Link href={paginationHref(filters, filters.page + 1)}>
+                  Next <ArrowRight size={15} />
+                </Link>
+              )}
+            </nav>
+          )}
+        </>
       ) : (
         <div className="service-state empty-state" role="status">
           <span className="service-state-mark"><Search size={20} /></span>
@@ -405,22 +251,61 @@ async function PropertyResults({ filters }: { filters: ListingFilters }) {
           </p>
         </div>
       )}
-      {results.pageCount > 1 && (
-        <nav className="pagination" aria-label="Search result pages">
-          {filters.page > 1 && (
-            <Link href={paginationHref(filters, filters.page - 1)}>
-              <ArrowLeft size={15} /> Previous
-            </Link>
-          )}
-          <span>Page {filters.page} of {results.pageCount}</span>
-          {filters.page < results.pageCount && (
-            <Link href={paginationHref(filters, filters.page + 1)}>
-              Next <ArrowRight size={15} />
-            </Link>
-          )}
-        </nav>
-      )}
-    </>
+    </ExploreViewSwitcher>
+  );
+}
+
+function BudgetFilter({ filters }: { filters: ListingFilters }) {
+  return (
+    <fieldset className="stitch-filter-section stitch-budget-filter">
+      <legend>Monthly budget (₹)</legend>
+      <div className="stitch-budget-labels">
+        <label>
+          <span className="sr-only">Minimum monthly rent</span>
+          <input
+            name="minRent"
+            type="number"
+            min={0}
+            max={10_000_000}
+            step={500}
+            placeholder="No min"
+            defaultValue={filters.minRent ?? ""}
+          />
+        </label>
+        <span aria-hidden="true">—</span>
+        <label>
+          <span className="sr-only">Maximum monthly rent</span>
+          <input
+            name="maxRent"
+            type="number"
+            min={0}
+            max={10_000_000}
+            step={500}
+            placeholder="No max"
+            defaultValue={filters.maxRent ?? ""}
+          />
+        </label>
+      </div>
+    </fieldset>
+  );
+}
+
+function RadioOption({
+  name,
+  value,
+  label,
+  checked,
+}: {
+  name: string;
+  value: string;
+  label: string;
+  checked: boolean;
+}) {
+  return (
+    <label className="check-option">
+      <input type="radio" name={name} value={value} defaultChecked={checked} />
+      <span>{label}</span>
+    </label>
   );
 }
 
@@ -457,39 +342,64 @@ function firstParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-function getActiveFilterLabels(filters: ListingFilters) {
-  const labels: string[] = [];
+type FilterRemoval =
+  | "locality"
+  | "stayMode"
+  | "budget"
+  | "gender"
+  | "audience"
+  | "occupancy"
+  | "airConditioned"
+  | "furnishing"
+  | "food"
+  | "dates"
+  | "attachedBathroom"
+  | "amenity";
+
+function getActiveFilterChips(filters: ListingFilters) {
+  const chips: { label: string; removeHref: string }[] = [];
   const money = (amount: number) =>
     new Intl.NumberFormat("en-IN", {
       style: "currency",
       currency: "INR",
       maximumFractionDigits: 0,
     }).format(amount);
+  const add = (label: string, removal: FilterRemoval, amenity?: string) => {
+    chips.push({ label, removeHref: removeFilterHref(filters, removal, amenity) });
+  };
 
-  if (filters.locality) labels.push(filters.locality);
+  if (filters.locality) add(filters.locality, "locality");
+  const durationLabels = {
+    daily: "Daily Stay (1–6 nights)",
+    weekly: "Weekly Stay (7–29 nights)",
+    monthly: "Monthly (30+ days)",
+    long_term: "Long-term Stay",
+  } satisfies Record<NonNullable<ListingFilters["stayMode"]>, string>;
   if (filters.minRent !== undefined || filters.maxRent !== undefined) {
     const min = filters.minRent === undefined ? "Any" : money(filters.minRent);
     const max = filters.maxRent === undefined ? "Any" : money(filters.maxRent);
-    labels.push(`${min}–${max} / month`);
+    add(`${min}–${max} / month`, "budget");
   }
   if (filters.gender) {
-    labels.push(
+    add(
       filters.gender === "men_only"
         ? "Men-only PG"
         : filters.gender === "women_only"
           ? "Women-only PG"
           : "Co-living",
+      "gender",
     );
   }
   if (filters.audience) {
-    labels.push(
+    add(
       filters.audience === "student"
         ? "For students"
         : "For working professionals",
+      "audience",
     );
   }
   if (filters.occupancy) {
-    labels.push(
+    add(
       filters.occupancy === "single"
         ? "Private room"
         : filters.occupancy === "double"
@@ -497,27 +407,94 @@ function getActiveFilterLabels(filters: ListingFilters) {
           : filters.occupancy === "triple"
             ? "3 sharing"
             : "4 sharing",
+      "occupancy",
     );
   }
   if (filters.airConditioned !== undefined) {
-    labels.push(filters.airConditioned ? "AC" : "Non-AC");
+    add(filters.airConditioned ? "Air Conditioning" : "Non-AC", "airConditioned");
   }
   if (filters.furnishing) {
-    labels.push(filters.furnishing === "furnished" ? "Furnished" : "Semi-furnished");
+    add(
+      filters.furnishing === "furnished" ? "Furnished" : "Semi-furnished",
+      "furnishing",
+    );
   }
   if (filters.food) {
-    labels.push(filters.food === "included" ? "Food included" : "Food excluded");
+    add(filters.food === "included" ? "Meals Included" : "Food Not Included", "food");
   }
-  if (filters.moveInDate) labels.push(`Move-in ${filters.moveInDate}`);
-  if (filters.expectedMoveOutDate) {
-    labels.push(`Move-out ${filters.expectedMoveOutDate}`);
+  if (filters.moveInDate || filters.expectedMoveOutDate) {
+    const dateLabel =
+      filters.moveInDate && filters.expectedMoveOutDate
+        ? `${filters.stayMode ? `${durationLabels[filters.stayMode]} · ` : ""}${filters.moveInDate} – ${filters.expectedMoveOutDate}`
+        : filters.moveInDate
+          ? `Move-in ${filters.moveInDate}`
+          : `Move-out ${filters.expectedMoveOutDate}`;
+    add(dateLabel, "dates");
+  } else if (filters.stayMode) {
+    add(durationLabels[filters.stayMode], "stayMode");
   }
-  if (filters.attachedBathroom) labels.push("Attached bathroom");
+  if (filters.attachedBathroom) add("Attached Bathroom", "attachedBathroom");
   for (const slug of filters.amenities) {
-    labels.push(amenityOptions.find((amenity) => amenity.slug === slug)?.label ?? slug);
+    add(
+      amenityOptions.find((amenity) => amenity.slug === slug)?.label ?? slug,
+      "amenity",
+      slug,
+    );
   }
 
-  return labels;
+  return chips;
+}
+
+function removeFilterHref(
+  filters: ListingFilters,
+  removal: FilterRemoval,
+  amenity?: string,
+) {
+  const nextFilters = { ...filters, page: 1 };
+  switch (removal) {
+    case "locality":
+      delete nextFilters.locality;
+      break;
+    case "stayMode":
+      delete nextFilters.stayMode;
+      break;
+    case "budget":
+      delete nextFilters.minRent;
+      delete nextFilters.maxRent;
+      break;
+    case "gender":
+      delete nextFilters.gender;
+      break;
+    case "audience":
+      delete nextFilters.audience;
+      break;
+    case "occupancy":
+      delete nextFilters.occupancy;
+      break;
+    case "airConditioned":
+      delete nextFilters.airConditioned;
+      break;
+    case "furnishing":
+      delete nextFilters.furnishing;
+      break;
+    case "food":
+      delete nextFilters.food;
+      break;
+    case "dates":
+      delete nextFilters.moveInDate;
+      delete nextFilters.expectedMoveOutDate;
+      delete nextFilters.stayMode;
+      break;
+    case "attachedBathroom":
+      delete nextFilters.attachedBathroom;
+      break;
+    case "amenity":
+      nextFilters.amenities = nextFilters.amenities.filter(
+        (slug) => slug !== amenity,
+      );
+      break;
+  }
+  return paginationHref(nextFilters, 1);
 }
 
 function SearchLoading() {

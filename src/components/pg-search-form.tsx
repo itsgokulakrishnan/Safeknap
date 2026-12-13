@@ -128,8 +128,20 @@ export function PgSearchForm({
             name="expectedMoveOutDate"
             value={selectedMoveOutDate}
           />
-          {occupancy && <input type="hidden" name="occupancy" value={occupancy} />}
-          {gender && <input type="hidden" name="gender" value={gender} />}
+          {(preservedFilters?.occupancy ?? occupancy) && (
+            <input
+              type="hidden"
+              name="occupancy"
+              value={preservedFilters?.occupancy ?? occupancy}
+            />
+          )}
+          {(preservedFilters?.gender ?? gender) && (
+            <input
+              type="hidden"
+              name="gender"
+              value={preservedFilters?.gender ?? gender}
+            />
+          )}
           {preservedFilters?.minRent !== undefined && (
             <input type="hidden" name="minRent" value={preservedFilters.minRent} />
           )}
@@ -176,6 +188,9 @@ export function PgSearchForm({
       {isHomepageSearch && (
         <input type="hidden" name="city" defaultValue={city} />
       )}
+      {isCompactSearch && (
+        <input type="hidden" name="city" value={city} />
+      )}
       {!isCompactSearch && (
         <div className="stay-mode-selector" role="tablist" aria-label="Stay duration">
           {stayModes.map(({ mode, label, duration }) => (
@@ -193,7 +208,7 @@ export function PgSearchForm({
           ))}
         </div>
       )}
-      {!isHomepageSearch && (
+      {!isHomepageSearch && !isCompactSearch && (
         <label className="pg-search-field" htmlFor={`${id}-city`}>
           <span className="pg-search-field-icon"><MapPin size={18} /></span>
           <span>
@@ -217,7 +232,11 @@ export function PgSearchForm({
         <span className="pg-search-field-icon"><MapPin size={18} /></span>
         <span>
           <span className="pg-search-label">
-            {isHomepageSearch ? "Locality, IT park, or metro" : "Neighbourhood"}
+            {isHomepageSearch
+              ? "Locality, IT park, or metro"
+              : isCompactSearch
+                ? `Edit ${city} locality`
+                : "Neighbourhood"}
           </span>
           <Input
             id={`${id}-locality`}
@@ -241,7 +260,11 @@ export function PgSearchForm({
         <span className="pg-search-field-icon"><CalendarDays size={18} /></span>
         <span>
           <span className="pg-search-label">
-            {isHomepageSearch ? "Check-in" : "Move-in date"}
+            {isHomepageSearch
+              ? "Check-in"
+              : isCompactSearch
+                ? "Edit move-in date"
+                : "Move-in date"}
           </span>
           <Input
             id={`${id}-move-in`}

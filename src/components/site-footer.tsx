@@ -2,9 +2,21 @@ import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { ArrowUpRight } from "lucide-react";
 
-export function SiteFooter({ variant = "default" }: { variant?: "default" | "stitch" }) {
+export function SiteFooter({
+  variant = "default",
+}: {
+  variant?: "default" | "stitch" | "stitch-search";
+}) {
   if (variant === "stitch") {
     return <StitchSiteFooter />;
+  }
+  if (variant === "stitch-search") {
+    return (
+      <footer className="stitch-search-footer">
+        <span>SAFekNAP · Bengaluru Accommodation Discovery</span>
+        <span>Availability requires property confirmation · Enquiries are not bookings</span>
+      </footer>
+    );
   }
 
   return (

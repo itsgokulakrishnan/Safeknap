@@ -4,19 +4,22 @@ import {
   ArrowUpRight,
   ChevronDown,
   ClipboardList,
+  Heart,
   House,
   MapPin,
   Menu,
   Search,
+  UserRound,
 } from "lucide-react";
 import { lifestylePages, neighbourhoods } from "@/lib/discovery-content";
 
 export function SiteHeader({
   variant = "default",
 }: {
-  variant?: "default" | "stitch" | "stitch-property";
+  variant?: "default" | "stitch" | "stitch-property" | "stitch-explore";
 }) {
   const isStitchHomepage = variant === "stitch";
+  const isStitchExplore = variant === "stitch-explore";
   const isStitchVariant = variant !== "default";
 
   return (
@@ -26,7 +29,14 @@ export function SiteHeader({
           <House size={19} strokeWidth={1.8} />
           <span className="wordmark-mark-accent" />
         </span>
-        <span>{isStitchVariant ? "SAFekNAP" : "Safeknap"}</span>
+        {isStitchExplore ? (
+          <span className="stitch-wordmark-copy">
+            <span>SAFekNAP</span>
+            <small>Flexible Stays</small>
+          </span>
+        ) : (
+          <span>{isStitchVariant ? "SAFekNAP" : "Safeknap"}</span>
+        )}
         <span className="wordmark-period">.</span>
       </Link>
       <Link
@@ -45,7 +55,19 @@ export function SiteHeader({
           <NavigationLinks />
         )}
       </nav>
-      {isStitchVariant ? (
+      {isStitchExplore ? (
+        <div className="stitch-explore-header-actions">
+          <span className="stitch-currency-label">₹ INR</span>
+          <Link className="stitch-saved-link" href="/account">
+            <Heart size={17} aria-hidden="true" />
+            <span>Saved</span>
+          </Link>
+          <Link className="stitch-signin-link" href="/login">
+            <UserRound size={17} aria-hidden="true" />
+            <span>Sign In</span>
+          </Link>
+        </div>
+      ) : isStitchVariant ? (
         <Link className="stitch-signin-link" href="/login">
           Sign In
         </Link>
@@ -81,13 +103,14 @@ export function SiteHeader({
             {isStitchVariant ? (
               <StitchNavigationLinks
                 includeSignIn
+                includeSaved={isStitchExplore}
                 isHomepage={isStitchHomepage}
               />
             ) : (
               <NavigationLinks includeSecondaryPages />
             )}
           </nav>
-          {!isStitchHomepage && (
+          {!isStitchHomepage && !isStitchExplore && (
             <Link className="mobile-owner-link" href="/owners">
               For property owners <ArrowRight size={16} aria-hidden="true" />
             </Link>
@@ -100,9 +123,11 @@ export function SiteHeader({
 
 function StitchNavigationLinks({
   includeSignIn = false,
+  includeSaved = false,
   isHomepage,
 }: {
   includeSignIn?: boolean;
+  includeSaved?: boolean;
   isHomepage: boolean;
 }) {
   return (
@@ -121,6 +146,7 @@ function StitchNavigationLinks({
       >
         List Your Property
       </Link>
+      {includeSaved && <Link href="/account">Saved</Link>}
       {includeSignIn && <Link href="/login">Sign In</Link>}
     </>
   );
