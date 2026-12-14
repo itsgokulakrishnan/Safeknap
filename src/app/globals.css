@@ -17367,7 +17367,7 @@ a.stitch-type-card:hover {
   }
 
   .stitch-home .pg-search-form-home {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-columns: repeat(11, minmax(0, 1fr)) minmax(132px, 1fr);
     padding: 15px;
     border-color: rgb(255 255 255 / 70%);
     border-radius: 14px;
