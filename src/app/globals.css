@@ -11845,9 +11845,9 @@ a.home-type-card:hover {
   height: 72px;
   align-items: center;
   justify-content: space-between;
-  gap: clamp(12px, 1.6vw, 24px);
+  gap: clamp(8px, 1vw, 16px);
   margin: 0;
-  padding: 0 max(24px, calc((100% - 1280px) / 2));
+  padding: 0 max(24px, calc((100% - 1440px) / 2));
   border-bottom: 1px solid var(--stitch-outline);
   background: rgb(255 255 255 / 96%);
   box-shadow: none;
@@ -11889,6 +11889,7 @@ a.home-type-card:hover {
 }
 
 .site-header.stitch-site-header .header-city-link {
+  flex: 0 0 auto;
   min-height: 36px;
   gap: 6px;
   padding: 0 12px;
@@ -11909,7 +11910,7 @@ a.home-type-card:hover {
   flex: 1 1 auto;
   align-items: center;
   justify-content: center;
-  gap: clamp(5px, 1vw, 14px);
+  gap: clamp(3px, 0.7vw, 10px);
   padding: 0;
   border: 0;
   background: transparent;
@@ -11920,10 +11921,11 @@ a.home-type-card:hover {
 .site-header.stitch-site-header .main-nav > a,
 .site-header.stitch-site-header .main-nav .nav-dropdown > summary {
   display: inline-flex;
+  flex: 0 0 auto;
   min-height: 40px;
   align-items: center;
   justify-content: center;
-  padding: 0 12px;
+  padding: 0 8px;
   border-radius: 999px;
   color: var(--stitch-muted);
   font-size: 14px;
@@ -13274,9 +13276,37 @@ a.stitch-type-card:hover {
   }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1360px) {
+  .site-header.stitch-site-header {
+    gap: 10px;
+    padding-inline: 20px;
+  }
+
+  .site-header.stitch-site-header .main-nav {
+    gap: 2px;
+  }
+
+  .site-header.stitch-site-header .main-nav > a,
+  .site-header.stitch-site-header .main-nav .nav-dropdown > summary {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+
+  .site-header.stitch-site-header .stitch-currency-label {
+    display: none;
+  }
+}
+
+@media (max-width: 1200px) {
+  .site-header.stitch-site-header .header-city-link {
+    display: none;
+  }
+}
+
+@media (max-width: 1100px) {
   .site-header.stitch-site-header {
     height: 68px;
+    min-height: 68px;
   }
 
   .site-header.stitch-site-header .main-nav,
@@ -13286,7 +13316,24 @@ a.stitch-type-card:hover {
 
   .site-header.stitch-site-header .site-mobile-menu {
     display: block;
+    margin-left: 0;
+  }
+
+  .site-header.stitch-site-header .stitch-mobile-signin {
+    display: inline-flex;
+    min-height: 36px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     margin-left: auto;
+    padding: 0 12px;
+    border: 1px solid var(--stitch-primary);
+    border-radius: 999px;
+    background: var(--stitch-primary);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
   }
 
   .site-header.stitch-site-header .site-mobile-menu > summary {
@@ -17804,7 +17851,7 @@ a.stitch-type-card:hover {
   }
 
   .stitch-property-page .stitch-property-gallery {
-    margin-bottom: 0;
+    margin-bottom: 24px;
   }
 
   .stitch-property-page .property-gallery {
