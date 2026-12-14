@@ -18247,6 +18247,10 @@ a.stitch-type-card:hover {
   text-decoration: none;
 }
 
+.stitch-home .stitch-duration-card::before {
+  display: none;
+}
+
 .stitch-duration-image {
   min-height: 160px;
   flex: 0 0 auto;
