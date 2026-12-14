@@ -17367,7 +17367,7 @@ a.stitch-type-card:hover {
   }
 
   .stitch-home .pg-search-form-home {
-    grid-template-columns: repeat(11, minmax(0, 1fr)) minmax(132px, 1fr);
+    grid-template-columns: repeat(11, minmax(0, 1fr));
     padding: 15px;
     border-color: rgb(255 255 255 / 70%);
     border-radius: 14px;
@@ -17405,13 +17405,14 @@ a.stitch-type-card:hover {
   }
 
   .stitch-home .pg-search-form-home .pg-search-submit {
-    grid-column: span 1;
+    grid-column: 1 / -1;
     height: 44px;
     min-height: 44px;
     align-self: end;
-    justify-self: stretch;
+    justify-self: center;
     gap: 5px;
-    padding-inline: 4px;
+    width: 200px;
+    padding-inline: 12px;
     border-radius: 7px;
     background: var(--stitch-primary);
     font-size: 12px;
