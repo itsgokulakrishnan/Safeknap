@@ -31,6 +31,13 @@ export const genderPreference = pgEnum("gender_preference", [
   "co_living",
 ]);
 
+export const accommodationType = pgEnum("accommodation_type", [
+  "co_living",
+  "pg_accommodation",
+  "hostel",
+  "serviced_apartment",
+]);
+
 export const foodPlan = pgEnum("food_plan", [
   "included",
   "available_at_extra_cost",
@@ -91,6 +98,9 @@ export const properties = pgTable(
     name: text("name").notNull(),
     shortDescription: text("short_description").notNull(),
     description: text("description").notNull(),
+    accommodationType: accommodationType("accommodation_type")
+      .notNull()
+      .default("pg_accommodation"),
     genderPreference: genderPreference("gender_preference").notNull(),
     foodPlan: foodPlan("food_plan").notNull(),
     checkInFrom: time("check_in_from"),

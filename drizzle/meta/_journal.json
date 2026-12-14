@@ -29,6 +29,13 @@
       "when": 1797108586684,
       "tag": "0003_aromatic_speedball",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797227961615,
+      "tag": "0004_flippant_swordsman",
+      "breakpoints": true
     }
   ]
 }

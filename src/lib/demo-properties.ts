@@ -1,5 +1,9 @@
 import "server-only";
-import type { ListingFilters } from "@/lib/listing-filters";
+import {
+  getAccommodationTypes,
+  getSelectedOccupancies,
+  type ListingFilters,
+} from "@/lib/listing-filters";
 
 type DemoRoom = {
   id: string;
@@ -21,6 +25,11 @@ type DemoProperty = {
   name: string;
   shortDescription: string;
   description: string;
+  accommodationType:
+    | "co_living"
+    | "pg_accommodation"
+    | "hostel"
+    | "serviced_apartment";
   genderPreference: "men_only" | "women_only" | "co_living";
   foodPlan: "included" | "available_at_extra_cost" | "not_available";
   checkInFrom: string;
@@ -60,6 +69,7 @@ const initialDemoProperties = [
     id: "demo-property-aster-house",
     slug: "aster-house-coliving-koramangala",
     name: "Aster House Co-Living",
+    accommodationType: "co_living",
     shortDescription:
       "A fictional co-living home with furnished rooms and shared spaces for a preview of the Safeknap experience.",
     description:
@@ -167,6 +177,7 @@ const initialDemoProperties = [
     id: "demo-property-mango-grove",
     slug: "mango-grove-ladies-residence-indiranagar",
     name: "Mango Grove Ladies Residence",
+    accommodationType: "pg_accommodation",
     shortDescription:
       "A fictional women-only residence with several sharing options and a sample meal plan.",
     description:
@@ -274,6 +285,7 @@ const initialDemoProperties = [
     id: "demo-property-namma-nest",
     slug: "namma-nest-student-living-hsr",
     name: "Namma Nest Student Living",
+    accommodationType: "pg_accommodation",
     shortDescription:
       "A fictional student-focused PG profile with budget sharing rooms and everyday essentials.",
     description:
@@ -395,6 +407,7 @@ type DemoPropertySeed = {
   summary: string;
   description: string;
   locality: string;
+  accommodationType: DemoProperty["accommodationType"];
   genderPreference: DemoProperty["genderPreference"];
   foodPlan: DemoProperty["foodPlan"];
   audiences: DemoProperty["audiences"];
@@ -455,6 +468,7 @@ function createDemoProperty(seed: DemoPropertySeed, index: number): DemoProperty
     name: seed.name,
     shortDescription: seed.summary,
     description: `${seed.description}\n\nThis is fictional sample content. The address, photographs, prices, amenities and policies are illustrative and have not been verified at any real property.`,
+    accommodationType: seed.accommodationType,
     genderPreference: seed.genderPreference,
     foodPlan: seed.foodPlan,
     checkInFrom: "13:00",
@@ -511,6 +525,7 @@ const additionalDemoProperties = [
     id: "demo-property-cedarwood-commons",
     slug: "cedarwood-commons-whitefield",
     name: "Cedarwood Commons",
+    accommodationType: "co_living",
     summary: "A fictional shared residence with flexible room options for professionals near Whitefield.",
     description: "A sample co-living profile with furnished rooms, a shared lounge and practical everyday amenities. The meal plan is shown as an optional extra for comparison.",
     locality: "Whitefield",
@@ -529,6 +544,7 @@ const additionalDemoProperties = [
     id: "demo-property-sakhi-house",
     slug: "sakhi-house-womens-pg-bellandur",
     name: "Sakhi House",
+    accommodationType: "pg_accommodation",
     summary: "A fictional women-only PG profile with meal options and a mix of private and shared rooms.",
     description: "A sample women-only residence profile with furnished rooms, a common dining space and a laundry area. The listed meal plan is included in this illustrative rent.",
     locality: "Bellandur",
@@ -547,6 +563,7 @@ const additionalDemoProperties = [
     id: "demo-property-metro-nest",
     slug: "metro-nest-marathahalli",
     name: "Metro Nest",
+    accommodationType: "pg_accommodation",
     summary: "A fictional budget-friendly PG example with shared rooms and a simple meal plan.",
     description: "A sample men's PG profile with furnished shared rooms, a common dining area and everyday essentials. Every detail is illustrative and not tied to a real address.",
     locality: "Marathahalli",
@@ -565,6 +582,7 @@ const additionalDemoProperties = [
     id: "demo-property-banyan-living",
     slug: "banyan-living-btm-layout",
     name: "Banyan Living",
+    accommodationType: "co_living",
     summary: "A fictional co-living home with private and shared room examples in BTM Layout.",
     description: "A sample co-living profile for comparing private and shared room pricing. A common lounge and optional meals are included as illustrative details only.",
     locality: "BTM Layout",
@@ -583,6 +601,7 @@ const additionalDemoProperties = [
     id: "demo-property-jaya-residency",
     slug: "jaya-residency-jayanagar",
     name: "Jaya Residency",
+    accommodationType: "pg_accommodation",
     summary: "A fictional women-only residence example with furnished rooms and everyday amenities.",
     description: "A sample women's residence profile with furnished private and shared rooms. The fictional example lists food as separate so residents can compare meal arrangements.",
     locality: "Jayanagar",
@@ -601,6 +620,7 @@ const additionalDemoProperties = [
     id: "demo-property-nexus-stay",
     slug: "nexus-stay-electronic-city",
     name: "Nexus Stay",
+    accommodationType: "pg_accommodation",
     summary: "A fictional student-friendly PG profile with budget shared rooms in Electronic City.",
     description: "A sample men's PG profile with shared rooms, a common study corner and a weekday meal plan for comparison. No listed feature or price has been verified at a real property.",
     locality: "Electronic City",
@@ -623,7 +643,12 @@ export const demoProperties: DemoProperty[] = [
 ];
 
 export function searchDemoProperties(filters: ListingFilters) {
+  const accommodationTypes = getAccommodationTypes(filters);
+  const selectedOccupancies = getSelectedOccupancies(filters);
   const matches = demoProperties.flatMap((property, originalIndex) => {
+    const accommodationTypeMatches =
+      accommodationTypes.length === 0 ||
+      accommodationTypes.includes(property.accommodationType);
     const cityMatches =
       property.city.toLocaleLowerCase() === filters.city.toLocaleLowerCase();
     const localityMatches =
@@ -650,11 +675,13 @@ export function searchDemoProperties(filters: ListingFilters) {
     if (
       !cityMatches ||
       !localityMatches ||
+      !accommodationTypeMatches ||
       !audienceMatches ||
       !genderMatches ||
       !foodMatches ||
       !amenitiesMatch ||
       !stayModeMatches ||
+      filters.availableNow ||
       filters.moveInDate
     ) {
       return [];
@@ -673,7 +700,12 @@ export function searchDemoProperties(filters: ListingFilters) {
       ) {
         return false;
       }
-      if (filters.occupancy && room.occupancy !== filters.occupancy) return false;
+      if (
+        selectedOccupancies.length > 0 &&
+        !selectedOccupancies.includes(room.occupancy)
+      ) {
+        return false;
+      }
       if (
         filters.airConditioned !== undefined &&
         room.airConditioned !== filters.airConditioned

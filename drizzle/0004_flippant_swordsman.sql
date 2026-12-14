@@ -1,0 +1,2 @@
+CREATE TYPE "public"."accommodation_type" AS ENUM('co_living', 'pg_accommodation', 'hostel', 'serviced_apartment');--> statement-breakpoint
+ALTER TABLE "properties" ADD COLUMN "accommodation_type" "accommodation_type" DEFAULT 'pg_accommodation' NOT NULL;

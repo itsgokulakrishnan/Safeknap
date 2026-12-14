@@ -5,12 +5,34 @@ const booleanParameter = z
   .transform((value) => value === "true");
 
 const stayModeParameter = z.enum(["daily", "weekly", "monthly", "long_term"]);
+const accommodationTypeParameter = z.enum([
+  "co_living",
+  "pg_accommodation",
+  "hostel",
+  "serviced_apartment",
+]);
+const occupancyParameter = z.enum([
+  "single",
+  "double",
+  "triple",
+  "four_sharing",
+]);
+const multiValueParameters = new Set([
+  "accommodationTypes",
+  "occupancies",
+  "amenities",
+]);
 
 const listingFilterSchema = z
   .object({
     city: z.string().trim().min(1).max(80).default("Bengaluru"),
     locality: z.string().trim().max(80).optional(),
     stayMode: stayModeParameter.optional(),
+    accommodationTypes: z
+      .array(accommodationTypeParameter)
+      .max(4)
+      .default(["co_living", "pg_accommodation"]),
+    occupancies: z.array(occupancyParameter).max(4).default([]),
     minRent: z.coerce.number().int().min(0).max(10_000_000).optional(),
     maxRent: z.coerce.number().int().min(0).max(10_000_000).optional(),
     gender: z.enum(["men_only", "women_only", "co_living"]).optional(),
@@ -20,6 +42,7 @@ const listingFilterSchema = z
     attachedBathroom: booleanParameter.optional(),
     food: z.enum(["included", "excluded"]).optional(),
     furnishing: z.enum(["furnished", "semi_furnished"]).optional(),
+    availableNow: booleanParameter.optional(),
     moveInDate: z.iso.date().optional(),
     expectedMoveOutDate: z.iso.date().optional(),
     amenities: z.array(z.string().trim().min(1).max(40)).max(12).default([]),
@@ -56,7 +79,14 @@ const listingFilterSchema = z
     },
   );
 
-export type ListingFilters = z.infer<typeof listingFilterSchema>;
+export type ParsedListingFilters = z.infer<typeof listingFilterSchema>;
+export type ListingFilters = Omit<
+  ParsedListingFilters,
+  "accommodationTypes" | "occupancies"
+> & {
+  accommodationTypes?: ParsedListingFilters["accommodationTypes"];
+  occupancies?: ParsedListingFilters["occupancies"];
+};
 export type StayMode = z.infer<typeof stayModeParameter>;
 
 export type ListingSearchParams = Record<
@@ -69,14 +99,21 @@ export function parseListingFilters(params: ListingSearchParams) {
 
   for (const [key, value] of Object.entries(params)) {
     if (value === undefined) continue;
+    if (
+      key === "accommodationTypesFilter" ||
+      key === "preservedAirConditioned" ||
+      key === "preservedFood"
+    ) {
+      continue;
+    }
     if (key !== "city" && typeof value === "string" && value.trim() === "") {
       continue;
     }
-    if (key === "amenities") {
-      const amenities = Array.isArray(value) ? value : [value];
-      const nonEmptyAmenities = amenities.filter((item) => item.trim() !== "");
-      if (nonEmptyAmenities.length === 0) continue;
-      normalized[key] = nonEmptyAmenities;
+    if (multiValueParameters.has(key)) {
+      const values = Array.isArray(value) ? value : [value];
+      const nonEmptyValues = values.filter((item) => item.trim() !== "");
+      if (nonEmptyValues.length === 0) continue;
+      normalized[key] = nonEmptyValues;
       continue;
     }
     if (Array.isArray(value)) {
@@ -88,5 +125,45 @@ export function parseListingFilters(params: ListingSearchParams) {
     normalized[key] = value;
   }
 
+  if (
+    firstParam(params.accommodationTypesFilter) === "1" &&
+    normalized.accommodationTypes === undefined
+  ) {
+    normalized.accommodationTypes = [];
+  }
+  if (
+    normalized.airConditioned === undefined &&
+    firstParam(params.preservedAirConditioned) === "false"
+  ) {
+    normalized.airConditioned = "false";
+  }
+  if (
+    normalized.food === undefined &&
+    firstParam(params.preservedFood) === "excluded"
+  ) {
+    normalized.food = "excluded";
+  }
+
   return listingFilterSchema.safeParse(normalized);
+}
+
+export function getSelectedOccupancies(
+  filters: Pick<ListingFilters, "occupancy" | "occupancies">,
+) {
+  return [
+    ...new Set([
+      ...(filters.occupancy ? [filters.occupancy] : []),
+      ...(filters.occupancies ?? []),
+    ]),
+  ];
+}
+
+export function getAccommodationTypes(
+  filters: Pick<ListingFilters, "accommodationTypes">,
+) {
+  return filters.accommodationTypes ?? [];
+}
+
+function firstParam(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
 }

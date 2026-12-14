@@ -1,37 +1,19 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { type ReactNode } from "react";
+import { X } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { useExploreFilterContext } from "@/components/explore-filter-context";
 
 export function ResponsiveFilterPanel({
-  activeFilterCount,
   children,
 }: {
-  activeFilterCount: number;
   children: ReactNode;
 }) {
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const { isMobileOpen, setIsMobileOpen } = useExploreFilterContext();
 
   return (
     <aside className="filter-panel" data-mobile-open={isMobileOpen}>
-      <Button
-        className="filter-mobile-toggle"
-        type="button"
-        variant="outline"
-        size="lg"
-        aria-expanded={isMobileOpen}
-        aria-controls="listing-filter-content"
-        onClick={() => setIsMobileOpen((open) => !open)}
-      >
-        <SlidersHorizontal size={17} aria-hidden="true" />
-        <span>Filters</span>
-        {activeFilterCount > 0 && (
-          <span className="filter-mobile-count">{activeFilterCount} active</span>
-        )}
-        <ChevronDown size={17} aria-hidden="true" />
-      </Button>
       {isMobileOpen && (
         <button
           className="filter-drawer-backdrop"
@@ -40,9 +22,15 @@ export function ResponsiveFilterPanel({
           onClick={() => setIsMobileOpen(false)}
         />
       )}
-      <Card className="filter-panel-content" id="listing-filter-content">
+      <Card
+        className="filter-panel-content"
+        id="listing-filter-content"
+        role={isMobileOpen ? "dialog" : undefined}
+        aria-modal={isMobileOpen ? true : undefined}
+        aria-labelledby={isMobileOpen ? "mobile-filter-title" : undefined}
+      >
         <div className="filter-drawer-header">
-          <h2>Filter Stays</h2>
+          <h2 id="mobile-filter-title">Filter Stays</h2>
           <button
             type="button"
             aria-label="Close filters"
@@ -52,6 +40,15 @@ export function ResponsiveFilterPanel({
           </button>
         </div>
         {children}
+        <div className="stitch-mobile-filter-footer">
+          <button
+            type="submit"
+            form="listing-filter-form"
+            className="stitch-mobile-filter-apply"
+          >
+            Apply Filters
+          </button>
+        </div>
       </Card>
     </aside>
   );

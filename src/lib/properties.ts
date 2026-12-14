@@ -29,7 +29,11 @@ import {
   pricingPlans,
   roomCategories,
 } from "@/db/schema";
-import type { ListingFilters } from "@/lib/listing-filters";
+import {
+  getAccommodationTypes,
+  getSelectedOccupancies,
+  type ListingFilters,
+} from "@/lib/listing-filters";
 import {
   getDemoPropertyBySlug,
   searchDemoProperties,
@@ -44,6 +48,7 @@ function escapeLike(value: string) {
 
 function roomFilterConditions(filters: ListingFilters): SQL[] {
   const conditions: SQL[] = [eq(roomCategories.published, true)];
+  const occupancies = getSelectedOccupancies(filters);
 
   if (filters.minRent !== undefined) {
     conditions.push(gte(roomCategories.monthlyRentPaise, filters.minRent * 100));
@@ -53,8 +58,8 @@ function roomFilterConditions(filters: ListingFilters): SQL[] {
     conditions.push(lte(roomCategories.monthlyRentPaise, filters.maxRent * 100));
   }
 
-  if (filters.occupancy) {
-    conditions.push(eq(roomCategories.occupancy, filters.occupancy));
+  if (occupancies.length > 0) {
+    conditions.push(inArray(roomCategories.occupancy, occupancies));
   }
 
   if (filters.airConditioned !== undefined) {
@@ -77,6 +82,16 @@ function roomFilterConditions(filters: ListingFilters): SQL[] {
       eq(roomCategories.availability, "verified_available"),
       gte(roomCategories.availabilityVerifiedAt, verifiedAfter),
       lte(roomCategories.availableFrom, filters.moveInDate),
+    );
+  }
+
+  if (filters.availableNow) {
+    const today = new Date().toISOString().slice(0, 10);
+    const verifiedAfter = new Date(Date.now() - availabilityFreshnessMs);
+    conditions.push(
+      eq(roomCategories.availability, "verified_available"),
+      gte(roomCategories.availabilityVerifiedAt, verifiedAfter),
+      lte(roomCategories.availableFrom, today),
     );
   }
 
@@ -115,6 +130,13 @@ function propertyFilterConditions(filters: ListingFilters): SQL[] {
   if (filters.locality) {
     conditions.push(
       ilike(localities.name, `%${escapeLike(filters.locality)}%`),
+    );
+  }
+
+  const accommodationTypes = getAccommodationTypes(filters);
+  if (accommodationTypes.length > 0) {
+    conditions.push(
+      inArray(properties.accommodationType, accommodationTypes),
     );
   }
 

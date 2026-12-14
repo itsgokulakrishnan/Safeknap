@@ -6,13 +6,18 @@ import { ArrowLeft, ArrowRight, Search } from "lucide-react";
 import { PropertyCard } from "@/components/property-card";
 import { ExploreViewSwitcher } from "@/components/explore-view-switcher";
 import { PgSearchForm } from "@/components/pg-search-form";
+import { FilterAutoSubmitForm } from "@/components/filter-auto-submit-form";
+import { BudgetRangeFilter } from "@/components/budget-range-filter";
 import { ResponsiveFilterPanel } from "@/components/responsive-filter-panel";
 import { getFavouriteState } from "@/lib/favourites";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import {
+  getAccommodationTypes,
+  getSelectedOccupancies,
   parseListingFilters,
   type ListingFilters,
+  type ParsedListingFilters,
   type ListingSearchParams,
 } from "@/lib/listing-filters";
 import { searchPublishedProperties } from "@/lib/properties";
@@ -24,13 +29,37 @@ export const metadata: Metadata = {
 };
 
 const amenityOptions = [
-  { slug: "wifi", label: "High-speed Wi-Fi" },
-  { slug: "laundry", label: "Laundry & housekeeping" },
-  { slug: "parking", label: "Parking" },
-  { slug: "security", label: "Entry security" },
-  { slug: "study_area", label: "Study area" },
-  { slug: "power_backup", label: "Power backup" },
+  { slug: "wifi", label: "High-Speed Wi-Fi" },
+  { slug: "laundry", label: "Laundry & Housekeeping" },
 ];
+
+const accommodationTypeOptions = [
+  {
+    value: "co_living",
+    label: "Co-living Space",
+    mobileLabel: "Co-living",
+    mobileOrder: 2,
+  },
+  {
+    value: "pg_accommodation",
+    label: "PG Accommodation",
+    mobileLabel: "PG",
+    mobileOrder: 1,
+  },
+  { value: "hostel", label: "Hostel", mobileLabel: "Hostel", mobileOrder: 3 },
+  {
+    value: "serviced_apartment",
+    label: "Serviced Apartment",
+    mobileLabel: "Serviced Apt",
+    mobileOrder: 4,
+  },
+] as const;
+
+const occupancyOptions = [
+  { value: "single", label: "Single / Private Room" },
+  { value: "double", label: "Twin Sharing" },
+  { value: "triple", label: "Triple Sharing / Dorm" },
+] as const;
 
 export default function ExplorePage(props: PageProps<"/pgs">) {
   return (
@@ -83,7 +112,11 @@ async function SearchExperience({
   );
 }
 
-async function PropertyResults({ filters }: { filters: ListingFilters }) {
+async function PropertyResults({
+  filters,
+}: {
+  filters: ParsedListingFilters;
+}) {
   const results = await searchPublishedProperties(filters);
   const favouriteState = await getFavouriteState(
     results.items
@@ -97,14 +130,14 @@ async function PropertyResults({ filters }: { filters: ListingFilters }) {
       ? `${filters.city} Stays — No Matching Listings`
       : `${filters.city} Stays — ${results.total} ${listingType} ${results.total === 1 ? "Listing" : "Listings"} Shown`;
   const sidebar = (
-    <ResponsiveFilterPanel activeFilterCount={activeFilters.length}>
+    <ResponsiveFilterPanel>
       <div className="filter-panel-heading">
         <h2>Filters</h2>
         <Link href={`/pgs?city=${encodeURIComponent(filters.city)}`}>
           Reset all
         </Link>
       </div>
-      <form id="listing-filter-form" action="/pgs" method="get" className="filter-form">
+      <FilterAutoSubmitForm id="listing-filter-form" action="/pgs" className="filter-form">
         <input type="hidden" name="city" value={filters.city} />
         <input type="hidden" name="locality" value={filters.locality ?? ""} />
         <input type="hidden" name="stayMode" value={filters.stayMode ?? ""} />
@@ -114,80 +147,173 @@ async function PropertyResults({ filters }: { filters: ListingFilters }) {
           name="expectedMoveOutDate"
           value={filters.expectedMoveOutDate ?? ""}
         />
-        <BudgetFilter filters={filters} />
-        <fieldset className="stitch-filter-section">
-          <legend>Room occupancy</legend>
-          <RadioOption
-            name="occupancy"
-            value=""
-            label="Any room setup"
-            checked={!filters.occupancy}
+        <input type="hidden" name="accommodationTypesFilter" value="1" />
+        {filters.audience && (
+          <input type="hidden" name="audience" value={filters.audience} />
+        )}
+        {filters.furnishing && (
+          <input type="hidden" name="furnishing" value={filters.furnishing} />
+        )}
+        {filters.attachedBathroom !== undefined && (
+          <input
+            type="hidden"
+            name="attachedBathroom"
+            value={String(filters.attachedBathroom)}
           />
-          <RadioOption name="occupancy" value="single" label="Single / Private room" checked={filters.occupancy === "single"} />
-          <RadioOption name="occupancy" value="double" label="Twin sharing" checked={filters.occupancy === "double"} />
-          <RadioOption name="occupancy" value="triple" label="Triple sharing / Dorm" checked={filters.occupancy === "triple"} />
-          <RadioOption name="occupancy" value="four_sharing" label="Four sharing" checked={filters.occupancy === "four_sharing"} />
-        </fieldset>
-        <fieldset className="stitch-filter-section">
-          <legend>Gender preference</legend>
-          <RadioOption name="gender" value="" label="Any preference" checked={!filters.gender} />
-          <RadioOption name="gender" value="men_only" label="Boys only" checked={filters.gender === "men_only"} />
-          <RadioOption name="gender" value="women_only" label="Girls only" checked={filters.gender === "women_only"} />
-          <RadioOption name="gender" value="co_living" label="Co-living" checked={filters.gender === "co_living"} />
-        </fieldset>
-        <fieldset className="stitch-filter-section">
-          <legend>Food &amp; amenities</legend>
-          <RadioOption name="food" value="" label="Any food plan" checked={!filters.food} />
-          <RadioOption name="food" value="included" label="Meals included" checked={filters.food === "included"} />
-          <RadioOption name="food" value="excluded" label="Food not included" checked={filters.food === "excluded"} />
-          <fieldset className="stitch-filter-nested">
-            <legend>Room &amp; property features</legend>
-            <RadioOption name="airConditioned" value="" label="Any AC setup" checked={filters.airConditioned === undefined} />
-            <RadioOption name="airConditioned" value="true" label="Air conditioning" checked={filters.airConditioned === true} />
-            <RadioOption name="airConditioned" value="false" label="Non-AC" checked={filters.airConditioned === false} />
-            <RadioOption name="furnishing" value="" label="Any furnishing" checked={!filters.furnishing} />
-            <RadioOption name="furnishing" value="furnished" label="Furnished" checked={filters.furnishing === "furnished"} />
-            <RadioOption name="furnishing" value="semi_furnished" label="Semi-furnished" checked={filters.furnishing === "semi_furnished"} />
-            {amenityOptions.map((amenity) => (
-              <label className="check-option" key={amenity.slug}>
-                <input
-                  type="checkbox"
-                  name="amenities"
-                  value={amenity.slug}
-                  defaultChecked={filters.amenities.includes(amenity.slug)}
-                />
-                <span>{amenity.label}</span>
-              </label>
-            ))}
-            <label className="check-option">
-              <input
-                type="checkbox"
-                name="attachedBathroom"
-                value="true"
-                defaultChecked={filters.attachedBathroom === true}
+        )}
+        {filters.airConditioned === false && (
+          <input
+            type="hidden"
+            name="preservedAirConditioned"
+            value="false"
+          />
+        )}
+        {filters.food === "excluded" && (
+          <input type="hidden" name="preservedFood" value="excluded" />
+        )}
+        {filters.amenities
+          .filter(
+            (slug) => !amenityOptions.some((amenity) => amenity.slug === slug),
+          )
+          .map((slug) => (
+            <input key={slug} type="hidden" name="amenities" value={slug} />
+          ))}
+        <BudgetFilter filters={filters} />
+        <section
+          aria-labelledby="stitch-accommodation-heading"
+          className="stitch-filter-section stitch-accommodation-filter"
+          role="group"
+        >
+          <h3 className="stitch-filter-heading" id="stitch-accommodation-heading">
+            <span className="stitch-desktop-label">Accommodation type</span>
+            <span className="stitch-mobile-label">Accommodation Type</span>
+          </h3>
+          <div className="stitch-filter-options">
+            {accommodationTypeOptions.map((option) => (
+              <CheckboxOption
+                key={option.value}
+                name="accommodationTypes"
+                value={option.value}
+                label={option.label}
+                mobileLabel={option.mobileLabel}
+                mobileOrder={option.mobileOrder}
+                checked={getAccommodationTypes(filters).includes(option.value)}
               />
-              <span>Attached bathroom</span>
-            </label>
-          </fieldset>
-          <label className="stitch-audience-filter">
-            <span>Who is this home for?</span>
-            <select name="audience" defaultValue={filters.audience ?? ""}>
-              <option value="">Anyone</option>
-              <option value="student">Students</option>
-              <option value="working_professional">Working professionals</option>
-            </select>
-          </label>
-        </fieldset>
-        <fieldset className="stitch-filter-section">
-          <legend>Availability</legend>
-          <p className="availability-disclosure">
-            Choose a move-in date above to see recently verified availability.
-          </p>
-        </fieldset>
-        <div className="filter-actions">
-          <button type="submit" className="primary-button">Apply filters</button>
-        </div>
-      </form>
+            ))}
+          </div>
+        </section>
+        <section
+          aria-labelledby="stitch-occupancy-heading"
+          className="stitch-filter-section"
+          role="group"
+        >
+          <h3 className="stitch-filter-heading" id="stitch-occupancy-heading">
+            Room occupancy
+          </h3>
+          <div className="stitch-filter-options">
+            {occupancyOptions.map((option) => (
+              <CheckboxOption
+                key={option.value}
+                name="occupancies"
+                value={option.value}
+                label={option.label}
+                checked={getSelectedOccupancies(filters).includes(option.value)}
+              />
+            ))}
+          </div>
+        </section>
+        <section
+          aria-labelledby="stitch-gender-heading"
+          className="stitch-filter-section stitch-gender-filter"
+          role="group"
+        >
+          <h3 className="stitch-filter-heading" id="stitch-gender-heading">
+            <span className="stitch-desktop-label">Gender preference</span>
+            <span className="stitch-mobile-label">Gender Preference</span>
+          </h3>
+          <div className="stitch-filter-options">
+            <RadioOption
+              name="gender"
+              value={filters.gender === "co_living" ? "co_living" : ""}
+              label="All / Co-ed"
+              mobileLabel="Co-ed"
+              checked={!filters.gender || filters.gender === "co_living"}
+            />
+            <RadioOption
+              name="gender"
+              value="men_only"
+              label="Boys Only"
+              mobileLabel="Boys Only"
+              checked={filters.gender === "men_only"}
+            />
+            <RadioOption
+              name="gender"
+              value="women_only"
+              label="Girls Only"
+              mobileLabel="Girls Only"
+              checked={filters.gender === "women_only"}
+            />
+          </div>
+        </section>
+        <section
+          aria-labelledby="stitch-food-heading"
+          className="stitch-filter-section"
+          role="group"
+        >
+          <h3 className="stitch-filter-heading" id="stitch-food-heading">
+            Food &amp; amenities
+          </h3>
+          <div className="stitch-filter-options">
+            <CheckboxOption
+              name="food"
+              value="included"
+              label="Meals Included"
+              checked={filters.food === "included"}
+            />
+            {amenityOptions.slice(0, 1).map((amenity) => (
+              <CheckboxOption
+                key={amenity.slug}
+                name="amenities"
+                value={amenity.slug}
+                label={amenity.label}
+                checked={filters.amenities.includes(amenity.slug)}
+              />
+            ))}
+            <CheckboxOption
+              name="airConditioned"
+              value="true"
+              label="Air Conditioning"
+              checked={filters.airConditioned === true}
+            />
+            {amenityOptions.slice(1).map((amenity) => (
+              <CheckboxOption
+                key={amenity.slug}
+                name="amenities"
+                value={amenity.slug}
+                label={amenity.label}
+                checked={filters.amenities.includes(amenity.slug)}
+              />
+            ))}
+          </div>
+        </section>
+        <section
+          aria-labelledby="stitch-availability-heading"
+          className="stitch-filter-section"
+          role="group"
+        >
+          <h3 className="stitch-filter-heading" id="stitch-availability-heading">
+            Availability
+          </h3>
+          <div className="stitch-filter-options">
+            <CheckboxOption
+              name="availableNow"
+              value="true"
+              label="Ready to move in (enquiry)"
+              checked={filters.availableNow === true}
+            />
+          </div>
+        </section>
+      </FilterAutoSubmitForm>
     </ResponsiveFilterPanel>
   );
 
@@ -257,36 +383,49 @@ async function PropertyResults({ filters }: { filters: ListingFilters }) {
 
 function BudgetFilter({ filters }: { filters: ListingFilters }) {
   return (
-    <fieldset className="stitch-filter-section stitch-budget-filter">
-      <legend>Monthly budget (₹)</legend>
-      <div className="stitch-budget-labels">
-        <label>
-          <span className="sr-only">Minimum monthly rent</span>
-          <input
-            name="minRent"
-            type="number"
-            min={0}
-            max={10_000_000}
-            step={500}
-            placeholder="No min"
-            defaultValue={filters.minRent ?? ""}
-          />
-        </label>
-        <span aria-hidden="true">—</span>
-        <label>
-          <span className="sr-only">Maximum monthly rent</span>
-          <input
-            name="maxRent"
-            type="number"
-            min={0}
-            max={10_000_000}
-            step={500}
-            placeholder="No max"
-            defaultValue={filters.maxRent ?? ""}
-          />
-        </label>
+    <section
+      aria-labelledby="stitch-budget-heading"
+      className="stitch-filter-section stitch-budget-filter"
+      role="group"
+    >
+      <h3 className="stitch-filter-heading" id="stitch-budget-heading">
+        Monthly budget (₹)
+      </h3>
+      <div className="stitch-budget-scale">
+        <span>₹6,000</span>
+        <span>₹35,000+</span>
       </div>
-    </fieldset>
+      <BudgetRangeFilter maxRent={filters.maxRent} />
+      {filters.minRent !== undefined && (
+        <input type="hidden" name="minRent" value={filters.minRent} />
+      )}
+    </section>
+  );
+}
+
+function CheckboxOption({
+  name,
+  value,
+  label,
+  mobileLabel,
+  mobileOrder,
+  checked,
+}: {
+  name: string;
+  value: string;
+  label: string;
+  mobileLabel?: string;
+  mobileOrder?: number;
+  checked: boolean;
+}) {
+  return (
+    <label className="check-option" data-mobile-order={mobileOrder}>
+      <input type="checkbox" name={name} value={value} defaultChecked={checked} />
+      <span className="stitch-desktop-label">{label}</span>
+      {mobileLabel && (
+        <span className="stitch-mobile-label">{mobileLabel}</span>
+      )}
+    </label>
   );
 }
 
@@ -294,17 +433,22 @@ function RadioOption({
   name,
   value,
   label,
+  mobileLabel,
   checked,
 }: {
   name: string;
   value: string;
   label: string;
+  mobileLabel?: string;
   checked: boolean;
 }) {
   return (
     <label className="check-option">
       <input type="radio" name={name} value={value} defaultChecked={checked} />
-      <span>{label}</span>
+      <span className="stitch-desktop-label">{label}</span>
+      {mobileLabel && (
+        <span className="stitch-mobile-label">{mobileLabel}</span>
+      )}
     </label>
   );
 }
@@ -314,7 +458,14 @@ function paginationHref(filters: ListingFilters, page: number) {
     city: filters.city,
     sort: filters.sort,
     page: String(page),
+    accommodationTypesFilter: "1",
   });
+  for (const type of getAccommodationTypes(filters)) {
+    params.append("accommodationTypes", type);
+  }
+  for (const occupancy of filters.occupancies ?? []) {
+    params.append("occupancies", occupancy);
+  }
   if (filters.stayMode) params.set("stayMode", filters.stayMode);
   if (filters.locality) params.set("locality", filters.locality);
   if (filters.minRent !== undefined) params.set("minRent", String(filters.minRent));
@@ -330,6 +481,7 @@ function paginationHref(filters: ListingFilters, page: number) {
   }
   if (filters.food) params.set("food", filters.food);
   if (filters.furnishing) params.set("furnishing", filters.furnishing);
+  if (filters.availableNow) params.set("availableNow", "true");
   if (filters.moveInDate) params.set("moveInDate", filters.moveInDate);
   if (filters.expectedMoveOutDate) {
     params.set("expectedMoveOutDate", filters.expectedMoveOutDate);
@@ -353,6 +505,7 @@ type FilterRemoval =
   | "furnishing"
   | "food"
   | "dates"
+  | "availability"
   | "attachedBathroom"
   | "amenity";
 
@@ -398,17 +551,14 @@ function getActiveFilterChips(filters: ListingFilters) {
       "audience",
     );
   }
-  if (filters.occupancy) {
-    add(
-      filters.occupancy === "single"
-        ? "Private room"
-        : filters.occupancy === "double"
-          ? "2 sharing"
-          : filters.occupancy === "triple"
-            ? "3 sharing"
-            : "4 sharing",
-      "occupancy",
-    );
+  const occupancyLabels = {
+    single: "Single / Private Room",
+    double: "Twin Sharing",
+    triple: "Triple Sharing / Dorm",
+    four_sharing: "Four sharing",
+  } satisfies Record<NonNullable<ListingFilters["occupancy"]>, string>;
+  for (const occupancy of getSelectedOccupancies(filters)) {
+    add(occupancyLabels[occupancy], "occupancy");
   }
   if (filters.airConditioned !== undefined) {
     add(filters.airConditioned ? "Air Conditioning" : "Non-AC", "airConditioned");
@@ -432,6 +582,9 @@ function getActiveFilterChips(filters: ListingFilters) {
     add(dateLabel, "dates");
   } else if (filters.stayMode) {
     add(durationLabels[filters.stayMode], "stayMode");
+  }
+  if (filters.availableNow) {
+    add("Ready to move in (enquiry)", "availability");
   }
   if (filters.attachedBathroom) add("Attached Bathroom", "attachedBathroom");
   for (const slug of filters.amenities) {
@@ -470,6 +623,7 @@ function removeFilterHref(
       break;
     case "occupancy":
       delete nextFilters.occupancy;
+      nextFilters.occupancies = [];
       break;
     case "airConditioned":
       delete nextFilters.airConditioned;
@@ -484,6 +638,9 @@ function removeFilterHref(
       delete nextFilters.moveInDate;
       delete nextFilters.expectedMoveOutDate;
       delete nextFilters.stayMode;
+      break;
+    case "availability":
+      delete nextFilters.availableNow;
       break;
     case "attachedBathroom":
       delete nextFilters.attachedBathroom;
