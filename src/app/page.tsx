@@ -249,7 +249,7 @@ function localitySearchHref(locality: string) {
 export default function Home() {
   return (
     <div className="stitch-home stitch-theme">
-      <SiteHeader variant="stitch" />
+      <SiteHeader />
       <main className="stitch-home-main">
         <section className="stitch-hero" id="top">
           <div className="stitch-container stitch-hero-grid">

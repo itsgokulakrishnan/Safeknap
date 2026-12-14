@@ -57,7 +57,7 @@ export default function PropertyPage(
 ) {
   return (
     <div className="stitch-theme stitch-property-page">
-      <SiteHeader variant="stitch-property" />
+      <SiteHeader />
       <main className="property-page stitch-property-main">
         <Suspense fallback={<PropertyLoading />}>
           <PropertyContent params={props.params} searchParams={props.searchParams} />

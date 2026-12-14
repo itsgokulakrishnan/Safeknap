@@ -48,7 +48,7 @@ const neighbourhoods = [
 export default function AboutPage() {
   return (
     <div className="stitch-theme stitch-editorial-page stitch-about-page">
-      <SiteHeader variant="stitch-editorial" />
+      <SiteHeader />
       <main>
         <section className="stitch-editorial-hero stitch-about-hero">
           <div className="stitch-editorial-container stitch-about-hero-grid">

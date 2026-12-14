@@ -40,7 +40,7 @@ export default function ContactPage() {
 
   return (
     <div className="stitch-theme stitch-editorial-page stitch-contact-page">
-      <SiteHeader variant="stitch-editorial" />
+      <SiteHeader />
       <main>
         <section className="stitch-contact-hero">
           <div className="stitch-editorial-container stitch-contact-hero-inner">

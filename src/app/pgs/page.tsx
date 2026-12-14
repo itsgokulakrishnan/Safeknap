@@ -64,7 +64,7 @@ const occupancyOptions = [
 export default function ExplorePage(props: PageProps<"/pgs">) {
   return (
     <div className="stitch-theme stitch-explore-page">
-      <SiteHeader variant="stitch-explore" />
+      <SiteHeader />
       <main className="listing-page stitch-explore-main">
         <Suspense fallback={<SearchLoading />}>
           <SearchExperience searchParams={props.searchParams} />

@@ -1,9 +1,7 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  ArrowUpRight,
   ChevronDown,
-  ClipboardList,
   Heart,
   House,
   MapPin,
@@ -13,40 +11,20 @@ import {
 } from "lucide-react";
 import { lifestylePages, neighbourhoods } from "@/lib/discovery-content";
 
-export function SiteHeader({
-  variant = "default",
-}: {
-  variant?:
-    | "default"
-    | "stitch"
-    | "stitch-editorial"
-    | "stitch-property"
-    | "stitch-explore";
-}) {
-  const isStitchHomepage = variant === "stitch";
-  const isStitchExplore = variant === "stitch-explore";
-  const isStitchVariant = variant !== "default";
-
+export function SiteHeader() {
   return (
-    <header className={`site-header${isStitchVariant ? " stitch-site-header" : ""}`}>
+    <header className="site-header stitch-site-header">
       <Link className="wordmark" href="/" aria-label="Safeknap home">
         <span className="wordmark-mark" aria-hidden="true">
           <House size={19} strokeWidth={1.8} />
           <span className="wordmark-mark-accent" />
         </span>
-        {isStitchExplore ? (
-          <span className="stitch-wordmark-copy">
-            <span>SAFekNAP</span>
-            <small>Flexible Stays</small>
-          </span>
-        ) : (
-          <span>{isStitchVariant ? "SAFekNAP" : "Safeknap"}</span>
-        )}
+        <span>SAFekNAP</span>
         <span className="wordmark-period">.</span>
       </Link>
       <Link
         className="header-city-link"
-        href={isStitchHomepage ? "#localities" : "/locations"}
+        href="/locations"
         aria-label="Browse Bengaluru locations"
       >
         <MapPin size={15} aria-hidden="true" />
@@ -54,49 +32,23 @@ export function SiteHeader({
         <ChevronDown size={14} aria-hidden="true" />
       </Link>
       <nav className="main-nav" aria-label="Main navigation">
-        {isStitchVariant ? (
-          <StitchNavigationLinks isHomepage={isStitchHomepage} />
-        ) : (
-          <NavigationLinks />
-        )}
+        <NavigationLinks />
       </nav>
-      {isStitchVariant ? (
-        <div className="stitch-explore-header-actions">
-          <span className="stitch-currency-label">₹ INR</span>
-          <Link className="stitch-saved-link" href="/account">
-            <Heart size={17} aria-hidden="true" />
-            <span>Saved</span>
-          </Link>
-          <Link className="stitch-signin-link" href="/login">
-            <UserRound size={17} aria-hidden="true" />
-            <span>Sign In</span>
-          </Link>
-        </div>
-      ) : (
-        <>
-          <Link className="mobile-find-link" href="/pgs" aria-label="Find a PG">
-            <Search size={16} aria-hidden="true" />
-            <span>Find a PG</span>
-          </Link>
-          <div className="header-actions">
-            <Link className="account-link" href="/account" aria-label="My enquiries">
-              <ClipboardList size={16} aria-hidden="true" />
-              <span>My enquiries</span>
-            </Link>
-            <Link className="header-link" href="/owners">
-              <span className="owner-link-full">List your property</span>
-              <span className="owner-link-short">For owners</span>
-              <ArrowUpRight size={15} strokeWidth={1.8} />
-            </Link>
-          </div>
-        </>
-      )}
-      {isStitchVariant && (
-        <Link className="stitch-mobile-signin" href="/login">
-          <UserRound size={16} aria-hidden="true" />
-          Sign In
+      <div className="stitch-explore-header-actions">
+        <span className="stitch-currency-label">₹ INR</span>
+        <Link className="stitch-saved-link" href="/account">
+          <Heart size={17} aria-hidden="true" />
+          <span>Saved</span>
         </Link>
-      )}
+        <Link className="stitch-signin-link" href="/login">
+          <UserRound size={17} aria-hidden="true" />
+          <span>Sign In</span>
+        </Link>
+      </div>
+      <Link className="stitch-mobile-signin" href="/login">
+        <UserRound size={16} aria-hidden="true" />
+        Sign In
+      </Link>
       <details className="site-mobile-menu">
         <summary aria-label="Open navigation menu">
           <Menu size={19} aria-hidden="true" />
@@ -107,55 +59,11 @@ export function SiteHeader({
             className="main-nav mobile-main-nav"
             aria-label="Mobile navigation"
           >
-            {isStitchVariant ? (
-              <StitchNavigationLinks
-                includeSignIn
-                includeSaved
-                isHomepage={isStitchHomepage}
-              />
-            ) : (
-              <NavigationLinks includeSecondaryPages />
-            )}
+            <NavigationLinks includeSecondaryPages />
           </nav>
-          {!isStitchHomepage && !isStitchExplore && (
-            <Link className="mobile-owner-link" href="/owners">
-              For property owners <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          )}
         </div>
       </details>
     </header>
-  );
-}
-
-function StitchNavigationLinks({
-  includeSignIn = false,
-  includeSaved = false,
-  isHomepage,
-}: {
-  includeSignIn?: boolean;
-  includeSaved?: boolean;
-  isHomepage: boolean;
-}) {
-  return (
-    <>
-      <Link className="nav-explore-link" href="/pgs">
-        <Search size={15} aria-hidden="true" />
-        <span>Explore Stays</span>
-      </Link>
-      <Link href={isHomepage ? "#localities" : "/locations"}>Localities</Link>
-      <Link href={isHomepage ? "#how-it-works" : "/how-it-works"}>
-        How it Works
-      </Link>
-      <Link
-        className="stitch-owner-nav-link"
-        href={isHomepage ? "#list-property" : "/owners"}
-      >
-        List Your Property
-      </Link>
-      {includeSaved && <Link href="/account">Saved</Link>}
-      {includeSignIn && <Link href="/login">Sign In</Link>}
-    </>
   );
 }
 
@@ -208,6 +116,9 @@ function NavigationLinks({
       </details>
       <Link href="/how-it-works">How it works</Link>
       <Link href="/guides">Guides</Link>
+      <Link className="stitch-owner-nav-link" href="/owners">
+        List your property
+      </Link>
       {includeSecondaryPages && (
         <>
           <Link href="/account">My enquiries</Link>

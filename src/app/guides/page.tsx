@@ -96,7 +96,7 @@ const categories = [
 export default function GuidesPage(props: PageProps<"/guides">) {
   return (
     <div className="stitch-theme stitch-editorial-page stitch-guides-page">
-      <SiteHeader variant="stitch-editorial" />
+      <SiteHeader />
       <main>
         <Suspense fallback={<GuidesLoading />}>
           <GuidesContent searchParams={props.searchParams} />
