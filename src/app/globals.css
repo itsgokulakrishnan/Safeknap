@@ -14799,17 +14799,39 @@ a.stitch-type-card:hover {
   .stitch-explore-page .listing-page .property-card-side {
     grid-column: 1;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 5px 12px;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 8px;
     padding: 14px 16px;
     border-top: 1px solid var(--stitch-outline-soft);
     border-left: 0;
   }
 
+  .stitch-explore-page .listing-page .property-card-price-label,
+  .stitch-explore-page .listing-page .property-card-price,
+  .stitch-explore-page .listing-page .availability-note {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .stitch-explore-page .listing-page .property-card-price {
+    white-space: nowrap;
+  }
+
+  .stitch-explore-page .listing-page .availability-note {
+    margin: 0;
+  }
+
   .stitch-explore-page .listing-page .property-card-cta {
-    grid-column: 2;
-    grid-row: 1 / 4;
+    width: 100%;
+    min-width: 0;
+    grid-column: 1;
+    grid-row: auto;
+    margin: 0;
+  }
+
+  .stitch-explore-page .listing-page .favourite-action-form {
+    grid-column: 1;
   }
 
   .stitch-explore-page .explore-view-controls {
