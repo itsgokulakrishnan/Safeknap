@@ -10,6 +10,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { lifestylePages, neighbourhoods } from "@/lib/discovery-content";
+import { SiteHeaderMenuBehavior } from "@/components/site-header-menu-behavior";
 
 export function SiteHeader() {
   return (
@@ -63,6 +64,7 @@ export function SiteHeader() {
           </nav>
         </div>
       </details>
+      <SiteHeaderMenuBehavior />
     </header>
   );
 }
@@ -78,7 +80,7 @@ function NavigationLinks({
         <Search size={15} aria-hidden="true" />
         <span>Explore Stays</span>
       </Link>
-      <details className="nav-dropdown">
+      <details className="nav-dropdown" name="site-header-dropdown">
         <summary>
           <span>Localities</span>
           <ChevronDown size={14} aria-hidden="true" />
@@ -99,7 +101,7 @@ function NavigationLinks({
           </Link>
         </div>
       </details>
-      <details className="nav-dropdown">
+      <details className="nav-dropdown" name="site-header-dropdown">
         <summary>
           <span>Find your fit</span>
           <ChevronDown size={14} aria-hidden="true" />
