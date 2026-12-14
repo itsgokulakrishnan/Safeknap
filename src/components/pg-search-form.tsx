@@ -10,6 +10,7 @@ import {
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { localitySuggestions } from "@/lib/discovery-content";
 import type { ListingFilters, StayMode } from "@/lib/listing-filters";
 
 type PgSearchFormProps = {
@@ -241,7 +242,8 @@ export function PgSearchForm({
           <Input
             id={`${id}-locality`}
             name="locality"
-            type="search"
+            type="text"
+            list={`${id}-localities`}
             maxLength={80}
             defaultValue={locality}
             placeholder={
@@ -253,6 +255,11 @@ export function PgSearchForm({
             }
             className="h-auto border-0 bg-transparent px-0 py-0 text-[13px] shadow-none ring-0"
           />
+          <datalist id={`${id}-localities`}>
+            {localitySuggestions.map((area) => (
+              <option value={area} key={area} />
+            ))}
+          </datalist>
         </span>
       </label>
 

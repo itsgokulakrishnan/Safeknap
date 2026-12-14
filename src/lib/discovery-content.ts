@@ -37,6 +37,13 @@ export const neighbourhoods = [
   },
 ] as const;
 
+export const localitySuggestions = [
+  ...neighbourhoods.map((area) => area.name),
+  "Bellandur",
+  "Marathahalli",
+  "Electronic City",
+];
+
 export const lifestylePages = {
   students: {
     navLabel: "Students",
