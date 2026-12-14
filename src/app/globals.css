@@ -14560,9 +14560,13 @@ a.stitch-type-card:hover {
 
 .stitch-explore-page .listing-page .property-card-cta {
   min-height: 42px;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding-inline: 16px;
   border-radius: 7px;
   background: var(--stitch-primary);
   font-size: 14px;
+  white-space: nowrap;
 }
 
 .stitch-explore-page .listing-page .property-card-cta:hover {
@@ -14867,12 +14871,14 @@ a.stitch-type-card:hover {
   color: var(--stitch-primary);
 }
 
-.stitch-explore-search .pg-search-form-compact {
-  grid-template-columns:
-    minmax(0, 4fr)
-    minmax(0, 3fr)
-    minmax(0, 3fr)
-    minmax(150px, 2fr);
+@media (min-width: 1101px) {
+  .stitch-explore-search .pg-search-form-compact {
+    grid-template-columns:
+      minmax(0, 4fr)
+      minmax(0, 3fr)
+      minmax(0, 3fr)
+      minmax(150px, 2fr);
+  }
 }
 
 .stitch-explore-page .stitch-explore-workspace {
@@ -21020,5 +21026,11 @@ a.stitch-type-card:hover {
   .stitch-explore-page .stitch-sort-control select {
     width: 100%;
     max-width: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .stitch-explore-page .stitch-explore-search .pg-search-form-compact {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
