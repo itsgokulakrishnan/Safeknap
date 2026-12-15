@@ -87,6 +87,17 @@ export function PgSearchForm({
       ? getStayMode(moveInDate, expectedMoveOutDate)
       : initialStayMode ?? "custom",
   );
+  const [localityValue, setLocalityValue] = useState(locality);
+  const [isLocalitySuggestionsOpen, setIsLocalitySuggestionsOpen] =
+    useState(false);
+  const [activeLocalityIndex, setActiveLocalityIndex] = useState(-1);
+  const localityListId = `${id}-localities`;
+  const localityQuery = localityValue.trim().toLowerCase();
+  const matchingLocalities = localityQuery
+    ? localitySuggestions.filter((area) =>
+        area.toLowerCase().startsWith(localityQuery),
+      )
+    : [];
 
   function selectStayMode(mode: "daily" | "weekly" | "monthly" | "long_term") {
     setStayMode(mode);
@@ -110,6 +121,12 @@ export function PgSearchForm({
         ? addMonths(selectedMoveInDate, mode === "monthly" ? 1 : 12)
         : "",
     );
+  }
+
+  function selectLocality(area: string) {
+    setLocalityValue(area);
+    setIsLocalitySuggestionsOpen(false);
+    setActiveLocalityIndex(-1);
   }
 
   return (
@@ -239,27 +256,114 @@ export function PgSearchForm({
                 ? `Edit ${city} locality`
                 : "Neighbourhood"}
           </span>
-          <Input
-            id={`${id}-locality`}
-            name="locality"
-            type="text"
-            list={`${id}-localities`}
-            maxLength={80}
-            defaultValue={locality}
-            placeholder={
-              isHomepageSearch
-                ? "Indiranagar, Koramangala, HSR..."
-                : isCompactSearch
-                  ? "Locality"
-                  : "Area or landmark"
-            }
-            className="h-auto border-0 bg-transparent px-0 py-0 text-[13px] shadow-none ring-0"
-          />
-          <datalist id={`${id}-localities`}>
-            {localitySuggestions.map((area) => (
-              <option value={area} key={area} />
-            ))}
-          </datalist>
+          <div className="pg-locality-autocomplete">
+            <Input
+              id={`${id}-locality`}
+              name="locality"
+              type="text"
+              autoComplete="off"
+              maxLength={80}
+              value={localityValue}
+              placeholder={
+                isHomepageSearch
+                  ? "Indiranagar, Koramangala, HSR..."
+                  : isCompactSearch
+                    ? "Locality"
+                    : "Area or landmark"
+              }
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={
+                isLocalitySuggestionsOpen && matchingLocalities.length > 0
+              }
+              aria-controls={
+                isLocalitySuggestionsOpen && matchingLocalities.length > 0
+                  ? localityListId
+                  : undefined
+              }
+              aria-activedescendant={
+                isLocalitySuggestionsOpen && activeLocalityIndex >= 0
+                  ? `${localityListId}-option-${activeLocalityIndex}`
+                  : undefined
+              }
+              onChange={(event) => {
+                setLocalityValue(event.currentTarget.value);
+                setIsLocalitySuggestionsOpen(true);
+                setActiveLocalityIndex(-1);
+              }}
+              onFocus={() => {
+                if (matchingLocalities.length > 0) {
+                  setIsLocalitySuggestionsOpen(true);
+                }
+              }}
+              onBlur={() => {
+                setIsLocalitySuggestionsOpen(false);
+                setActiveLocalityIndex(-1);
+              }}
+              onKeyDown={(event) => {
+                if (
+                  event.key === "ArrowDown" &&
+                  matchingLocalities.length > 0
+                ) {
+                  event.preventDefault();
+                  setIsLocalitySuggestionsOpen(true);
+                  setActiveLocalityIndex((current) =>
+                    current >= matchingLocalities.length - 1
+                      ? 0
+                      : current + 1,
+                  );
+                } else if (
+                  event.key === "ArrowUp" &&
+                  matchingLocalities.length > 0
+                ) {
+                  event.preventDefault();
+                  setIsLocalitySuggestionsOpen(true);
+                  setActiveLocalityIndex((current) =>
+                    current <= 0
+                      ? matchingLocalities.length - 1
+                      : current - 1,
+                  );
+                } else if (
+                  event.key === "Enter" &&
+                  isLocalitySuggestionsOpen &&
+                  activeLocalityIndex >= 0
+                ) {
+                  event.preventDefault();
+                  selectLocality(matchingLocalities[activeLocalityIndex]);
+                } else if (event.key === "Escape") {
+                  setIsLocalitySuggestionsOpen(false);
+                  setActiveLocalityIndex(-1);
+                }
+              }}
+              className="h-auto border-0 bg-transparent px-0 py-0 text-[13px] shadow-none ring-0"
+            />
+            {isLocalitySuggestionsOpen && matchingLocalities.length > 0 && (
+              <ul
+                id={localityListId}
+                className="pg-locality-suggestions"
+                role="listbox"
+                aria-label="Area suggestions"
+              >
+                {matchingLocalities.map((area, index) => (
+                  <li
+                    id={`${localityListId}-option-${index}`}
+                    className={
+                      index === activeLocalityIndex
+                        ? "pg-locality-suggestion is-active"
+                        : "pg-locality-suggestion"
+                    }
+                    role="option"
+                    aria-selected={index === activeLocalityIndex}
+                    key={area}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => selectLocality(area)}
+                  >
+                    {area}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </span>
       </label>
 

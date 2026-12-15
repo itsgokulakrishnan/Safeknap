@@ -5341,6 +5341,43 @@ textarea {
   font-weight: 450;
 }
 
+.pg-locality-autocomplete {
+  position: relative;
+  min-width: 0;
+}
+
+.pg-locality-suggestions {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  max-height: min(260px, 40vh);
+  margin: 0;
+  padding: 5px;
+  overflow-y: auto;
+  border: 1px solid #e3e7ef;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgb(16 24 40 / 16%);
+  list-style: none;
+}
+
+.pg-locality-suggestion {
+  padding: 10px 12px;
+  border-radius: 7px;
+  color: #172033;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.pg-locality-suggestion:hover,
+.pg-locality-suggestion.is-active {
+  background: #f0f4ff;
+  color: #153eaa;
+}
+
 .pg-search-field input:focus,
 .pg-search-field select:focus {
   outline: 0;
