@@ -2,7 +2,10 @@ import { cache, Suspense } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
+  BadgeIndianRupee,
+  BedDouble,
   Briefcase,
+  BriefcaseBusiness,
   CalendarCheck2,
   CalendarDays,
   CalendarRange,
@@ -10,8 +13,12 @@ import {
   ChevronRight,
   CircleDollarSign,
   GraduationCap,
+  KeyRound,
   MapPin,
+  Mars,
   Sun,
+  UsersRound,
+  Venus,
 } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -97,28 +104,47 @@ const quickSearches = [
 const discoveryCategories = [
   {
     label: "Co-living",
-    icon: CircleDollarSign,
+    icon: UsersRound,
+    tone: "community",
     href: getLifestyleSearchHref(lifestylePages["co-living"].searchFilters),
   },
-  { label: "Boys PG", icon: MapPin, href: "/pgs?city=Bengaluru&gender=men_only" },
-  { label: "Girls PG", icon: MapPin, href: "/pgs?city=Bengaluru&gender=women_only" },
+  {
+    label: "Boys PG",
+    icon: Mars,
+    tone: "men",
+    href: "/pgs?city=Bengaluru&gender=men_only",
+  },
+  {
+    label: "Girls PG",
+    icon: Venus,
+    tone: "women",
+    href: "/pgs?city=Bengaluru&gender=women_only",
+  },
   {
     label: "Professionals",
-    icon: CalendarRange,
+    icon: BriefcaseBusiness,
+    tone: "career",
     href: "/pgs-for/working-professionals",
   },
-  { label: "Students", icon: CalendarDays, href: "/pgs-for/students" },
+  {
+    label: "Students",
+    icon: GraduationCap,
+    tone: "student",
+    href: "/pgs-for/students",
+  },
   {
     label: "Budget Stays",
-    icon: CircleDollarSign,
+    icon: BadgeIndianRupee,
+    tone: "budget",
     href: "/pgs?city=Bengaluru&maxRent=15000",
   },
   {
     label: "Ready to Move",
-    icon: CalendarCheck2,
+    icon: KeyRound,
+    tone: "move",
     href: `/pgs?city=Bengaluru&moveInDate=${new Date().toISOString().slice(0, 10)}`,
   },
-  { label: "Hostels", icon: Sun, href: null },
+  { label: "Hostels", icon: BedDouble, tone: "hostel", href: null },
 ] as const;
 
 const stayDurations: Array<{
@@ -308,7 +334,9 @@ export default function Home() {
               const Icon = category.icon;
               const content = (
                 <>
-                  <Icon size={20} aria-hidden="true" />
+                  <span className="stitch-category-icon" aria-hidden="true">
+                    <Icon size={18} />
+                  </span>
                   <span>{category.label}</span>
                   {category.href === null && (
                     <small>Not searchable yet</small>
@@ -318,7 +346,7 @@ export default function Home() {
 
               return category.href ? (
                 <Link
-                  className="stitch-category-link"
+                  className={`stitch-category-link is-${category.tone}`}
                   href={category.href}
                   key={category.label}
                 >
@@ -327,7 +355,7 @@ export default function Home() {
               ) : (
                 <span
                   aria-label="Hostels, not currently searchable"
-                  className="stitch-category-link is-unavailable"
+                  className={`stitch-category-link is-${category.tone} is-unavailable`}
                   key={category.label}
                 >
                   {content}
