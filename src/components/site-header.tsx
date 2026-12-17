@@ -1,13 +1,18 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  BriefcaseBusiness,
   ChevronDown,
+  GraduationCap,
   Heart,
   House,
+  Mars,
   MapPin,
   Menu,
   Search,
+  UsersRound,
   UserRound,
+  Venus,
 } from "lucide-react";
 import { lifestylePages, neighbourhoods } from "@/lib/discovery-content";
 import { SiteHeaderMenuBehavior } from "@/components/site-header-menu-behavior";
@@ -108,9 +113,26 @@ function NavigationLinks({
         </summary>
         <div className="nav-dropdown-panel">
           <p>PGs BY LIFESTYLE</p>
-          {Object.entries(lifestylePages).map(([slug, page]) => (
-            <Link href={`/pgs-for/${slug}`} key={slug}>
-              {page.navLabel}
+          {(
+            [
+              ["students", GraduationCap],
+              ["working-professionals", BriefcaseBusiness],
+              ["women", Venus],
+              ["men", Mars],
+              ["co-living", UsersRound],
+            ] as const
+          ).map(([slug, Icon]) => (
+            <Link
+              className={`lifestyle-nav-link lifestyle-nav-link-${slug}`}
+              href={`/pgs-for/${slug}`}
+              key={slug}
+            >
+              <span className="lifestyle-nav-link-content">
+                <span className="lifestyle-nav-icon" aria-hidden="true">
+                  <Icon size={18} strokeWidth={2} />
+                </span>
+                <span>{lifestylePages[slug].navLabel}</span>
+              </span>
               <ArrowRight size={14} aria-hidden="true" />
             </Link>
           ))}

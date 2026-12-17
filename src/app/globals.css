@@ -11663,6 +11663,47 @@ a.home-type-card:hover {
   color: #003441;
 }
 
+.site-header .nav-dropdown-panel .lifestyle-nav-link-content {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.site-header .nav-dropdown-panel .lifestyle-nav-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: 11px;
+}
+
+.site-header .nav-dropdown-panel .lifestyle-nav-link-students .lifestyle-nav-icon {
+  background: #eef0ff;
+  color: #5558b8;
+}
+
+.site-header .nav-dropdown-panel .lifestyle-nav-link-working-professionals .lifestyle-nav-icon {
+  background: #eaf3ff;
+  color: #3572ad;
+}
+
+.site-header .nav-dropdown-panel .lifestyle-nav-link-women .lifestyle-nav-icon {
+  background: #fff0f3;
+  color: #bd5574;
+}
+
+.site-header .nav-dropdown-panel .lifestyle-nav-link-men .lifestyle-nav-icon {
+  background: #e9f4f4;
+  color: #006070;
+}
+
+.site-header .nav-dropdown-panel .lifestyle-nav-link-co-living .lifestyle-nav-icon {
+  background: #edf6ec;
+  color: #4a8051;
+}
+
 .site-header .header-actions {
   flex: 0 0 auto;
   gap: 8px;
