@@ -2529,6 +2529,18 @@ h2 em {
   font-weight: 650;
 }
 
+.property-gender.property-gender-men {
+  border-color: #c3d5ff;
+  background: #e8efff;
+  color: #234894;
+}
+
+.property-gender.property-gender-women {
+  border-color: #f2c3d7;
+  background: #fff0f5;
+  color: #8a3154;
+}
+
 .property-card-arrow {
   position: absolute;
   right: 12px;

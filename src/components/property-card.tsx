@@ -16,6 +16,12 @@ const genderLabels = {
   co_living: "Co-living",
 } as const;
 
+const genderLabelClasses = {
+  men_only: "property-gender-men",
+  women_only: "property-gender-women",
+  co_living: "property-gender-coliving",
+} as const;
+
 const occupancyLabels: Record<
   NonNullable<ListingFilters["occupancy"]>,
   string
@@ -69,7 +75,10 @@ export function PropertyCard({
           {!property.coverImage && (
             <span className="property-image-placeholder">Photographs coming soon</span>
           )}
-          <Badge className="property-gender" variant="secondary">
+          <Badge
+            className={`property-gender ${genderLabelClasses[property.genderPreference]}`}
+            variant="secondary"
+          >
             {genderLabels[property.genderPreference]}
           </Badge>
           <span className="property-card-arrow" aria-hidden="true">
