@@ -151,6 +151,10 @@ export const propertyLocations = pgTable(
     uniqueIndex("property_locations_property_unique").on(table.propertyId),
     index("property_locations_locality_idx").on(table.localityId),
     index("property_locations_postal_code_idx").on(table.postalCode),
+    index("property_locations_coordinates_idx").on(
+      table.latitude,
+      table.longitude,
+    ),
   ],
 );
 

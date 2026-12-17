@@ -10,6 +10,11 @@ import { FilterAutoSubmitForm } from "@/components/filter-auto-submit-form";
 import { BudgetRangeFilter } from "@/components/budget-range-filter";
 import { ResponsiveFilterPanel } from "@/components/responsive-filter-panel";
 import { getFavouriteState } from "@/lib/favourites";
+import {
+  getPlaceDetails,
+  PlacesProviderError,
+} from "@/lib/places-provider";
+import type { ResolvedDestination } from "@/lib/place-types";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import {
@@ -117,7 +122,26 @@ async function PropertyResults({
 }: {
   filters: ParsedListingFilters;
 }) {
-  const results = await searchPublishedProperties(filters);
+  let destination: ResolvedDestination | undefined;
+  let destinationError = "";
+  if (filters.destinationPlaceId) {
+    try {
+      destination = await getPlaceDetails(
+        filters.destinationPlaceId,
+        filters.destinationSessionToken,
+      );
+    } catch (error) {
+      destinationError =
+        error instanceof PlacesProviderError
+          ? error.message
+          : "Destination details are temporarily unavailable. Please try again.";
+      if (!(error instanceof PlacesProviderError)) {
+        console.error("Could not resolve the selected search destination.", error);
+      }
+    }
+  }
+
+  const results = await searchPublishedProperties(filters, destination);
   const favouriteState = await getFavouriteState(
     results.items
       .filter((property) => !property.isDemo)
@@ -126,9 +150,15 @@ async function PropertyResults({
   const activeFilters = getActiveFilterChips(filters);
   const listingType = results.isDemo ? "Sample" : "Published";
   const title =
-    results.total === 0
-      ? `${filters.city} Stays — No Matching Listings`
-      : `${filters.city} Stays — ${results.total} ${listingType} ${results.total === 1 ? "Listing" : "Listings"} Shown`;
+    destination || filters.destinationPlaceId
+      ? `Stays near ${destination?.name ?? filters.locality ?? "your destination"} — ${
+          results.total === 0
+            ? "No Matching Listings"
+            : `${results.total} ${listingType} ${results.total === 1 ? "Listing" : "Listings"}`
+        }`
+      : results.total === 0
+        ? `${filters.city} Stays — No Matching Listings`
+        : `${filters.city} Stays — ${results.total} ${listingType} ${results.total === 1 ? "Listing" : "Listings"} Shown`;
   const sidebar = (
     <ResponsiveFilterPanel>
       <div className="filter-panel-heading">
@@ -140,6 +170,13 @@ async function PropertyResults({
       <FilterAutoSubmitForm id="listing-filter-form" action="/pgs" className="filter-form">
         <input type="hidden" name="city" value={filters.city} />
         <input type="hidden" name="locality" value={filters.locality ?? ""} />
+        {filters.destinationPlaceId && (
+          <input
+            type="hidden"
+            name="destinationPlaceId"
+            value={filters.destinationPlaceId}
+          />
+        )}
         <input type="hidden" name="stayMode" value={filters.stayMode ?? ""} />
         <input type="hidden" name="moveInDate" value={filters.moveInDate ?? ""} />
         <input
@@ -179,6 +216,30 @@ async function PropertyResults({
             <input key={slug} type="hidden" name="amenities" value={slug} />
           ))}
         <BudgetFilter filters={filters} />
+        {filters.destinationPlaceId && (
+          <section
+            aria-labelledby="stitch-distance-heading"
+            className="stitch-filter-section"
+            role="group"
+          >
+            <h3 className="stitch-filter-heading" id="stitch-distance-heading">
+              Distance from destination
+            </h3>
+            <label className="stitch-distance-select">
+              <span className="sr-only">Maximum distance</span>
+              <select
+                name="distanceKm"
+                defaultValue={String(filters.distanceKm ?? 5)}
+              >
+                {[1, 3, 5, 10, 15].map((distance) => (
+                  <option value={distance} key={distance}>
+                    Within {distance} km
+                  </option>
+                ))}
+              </select>
+            </label>
+          </section>
+        )}
         <section
           aria-labelledby="stitch-accommodation-heading"
           className="stitch-filter-section stitch-accommodation-filter"
@@ -322,10 +383,28 @@ async function PropertyResults({
       title={title}
       activeFilters={activeFilters}
       selectedSort={filters.sort}
-      locationQuery={`${filters.locality ? `${filters.locality}, ` : ""}${filters.city}`}
+      locationQuery={
+        destination
+          ? `${destination.name}, ${destination.address}`
+          : `${filters.locality ? `${filters.locality}, ` : ""}${filters.city}`
+      }
+      destination={destination}
+      hasDestination={Boolean(filters.destinationPlaceId)}
+      radiusKm={filters.distanceKm ?? 5}
+      properties={results.items.map((property) => ({
+        ...property,
+        latitude: "latitude" in property ? property.latitude : null,
+        longitude: "longitude" in property ? property.longitude : null,
+        distanceKm: "distanceKm" in property ? property.distanceKm : null,
+      }))}
       sidebar={sidebar}
     >
-      {results.items.length > 0 ? (
+      {destinationError ? (
+        <div className="service-state empty-state" role="alert">
+          <h2>Could not load this destination</h2>
+          <p>{destinationError}</p>
+        </div>
+      ) : results.items.length > 0 ? (
         <>
           <div className="stitch-results-list">
             {results.items.map((property) => (
@@ -468,6 +547,12 @@ function paginationHref(filters: ListingFilters, page: number) {
   }
   if (filters.stayMode) params.set("stayMode", filters.stayMode);
   if (filters.locality) params.set("locality", filters.locality);
+  if (filters.destinationPlaceId) {
+    params.set("destinationPlaceId", filters.destinationPlaceId);
+  }
+  if (filters.destinationPlaceId) {
+    params.set("distanceKm", String(filters.distanceKm ?? 5));
+  }
   if (filters.minRent !== undefined) params.set("minRent", String(filters.minRent));
   if (filters.maxRent !== undefined) params.set("maxRent", String(filters.maxRent));
   if (filters.gender) params.set("gender", filters.gender);
@@ -496,6 +581,7 @@ function firstParam(value: string | string[] | undefined) {
 
 type FilterRemoval =
   | "locality"
+  | "destination"
   | "stayMode"
   | "budget"
   | "gender"
@@ -521,7 +607,11 @@ function getActiveFilterChips(filters: ListingFilters) {
     chips.push({ label, removeHref: removeFilterHref(filters, removal, amenity) });
   };
 
-  if (filters.locality) add(filters.locality, "locality");
+  if (filters.destinationPlaceId) {
+    add(filters.locality ?? "Selected destination", "destination");
+  } else if (filters.locality) {
+    add(filters.locality, "locality");
+  }
   const durationLabels = {
     daily: "Daily Stay (1–6 nights)",
     weekly: "Weekly Stay (7–29 nights)",
@@ -607,6 +697,15 @@ function removeFilterHref(
   switch (removal) {
     case "locality":
       delete nextFilters.locality;
+      break;
+    case "destination":
+      delete nextFilters.destinationPlaceId;
+      delete nextFilters.destinationSessionToken;
+      delete nextFilters.locality;
+      delete nextFilters.distanceKm;
+      if (nextFilters.sort === "distance_asc") {
+        nextFilters.sort = "relevance";
+      }
       break;
     case "stayMode":
       delete nextFilters.stayMode;

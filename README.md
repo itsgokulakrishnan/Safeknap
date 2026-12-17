@@ -31,6 +31,20 @@ The application does not seed demo properties. Publish real property and room
 records only after they have been reviewed; no sample listing or availability
 is presented as real.
 
+## Destination search
+
+To enable search near companies, campuses, stations, landmarks and other
+destinations, enable Google Places API (New) for a Google Cloud project and set
+`GOOGLE_MAPS_API_KEY` in the server environment (or `.env.local` for local
+development). Restrict the key to the Places API. Do not prefix it with
+`NEXT_PUBLIC_` or expose it in browser code.
+
+Destination results use the selected place's coordinates and the existing
+property-location coordinates. Listings without coordinates are excluded from
+radius searches and are not assigned an estimated distance. Existing locality
+search works without a Places key. Add verified property coordinates to enable
+nearby results; no provider place details are written to the database.
+
 ## Optional authentication providers
 
 - Google: `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.

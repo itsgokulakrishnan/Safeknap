@@ -5390,6 +5390,29 @@ textarea {
   color: #153eaa;
 }
 
+.pg-locality-suggestion-meta {
+  display: block;
+  margin-top: 3px;
+  color: #667085;
+  font-size: 12px;
+}
+
+.pg-place-search-message {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #e3e7ef;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgb(16 24 40 / 16%);
+  color: #667085;
+  font-size: 13px;
+}
+
 .pg-search-field input:focus,
 .pg-search-field select:focus {
   outline: 0;
@@ -15513,6 +15536,91 @@ a.stitch-type-card:hover {
   min-height: 440px;
   margin-top: -12px;
   border-radius: 0 0 7px 7px;
+}
+
+.stitch-explore-page .stitch-destination-summary {
+  margin: 6px 0 0;
+  color: var(--stitch-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.stitch-explore-page .property-distance {
+  color: var(--stitch-primary);
+  font-weight: 600;
+}
+
+.stitch-explore-page .destination-map-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  margin-top: -12px;
+  overflow: hidden;
+  border: 1px solid var(--stitch-outline);
+  border-radius: 0 0 7px 7px;
+  background: #e8edf2;
+}
+
+.stitch-explore-page .destination-map-property-pin {
+  fill: #fff;
+  stroke: var(--stitch-primary);
+  stroke-width: 3;
+}
+
+.stitch-explore-page .destination-map-property-pin-center {
+  fill: var(--stitch-primary);
+}
+
+.stitch-explore-page .destination-map-place-halo {
+  fill: rgb(210 65 65 / 22%);
+  stroke: rgb(210 65 65 / 35%);
+  stroke-width: 1;
+}
+
+.stitch-explore-page .destination-map-place-pin {
+  fill: #d24141;
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.stitch-explore-page .destination-map-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  color: var(--stitch-muted);
+  font-size: 12px;
+}
+
+.stitch-explore-page .destination-map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stitch-explore-page .destination-map-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.stitch-explore-page .destination-map-legend-place {
+  background: #d24141;
+}
+
+.stitch-explore-page .destination-map-legend-property {
+  border: 2px solid var(--stitch-primary);
+  background: #fff;
+}
+
+.stitch-explore-page .destination-map-legend a {
+  color: var(--stitch-primary);
+  text-decoration: underline;
+}
+
+.stitch-explore-page .destination-map-legend small {
+  margin-left: auto;
+  font-size: 11px;
 }
 
 .stitch-search-footer {

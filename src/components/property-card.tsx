@@ -51,6 +51,8 @@ export function PropertyCard({
   };
 }) {
   const propertyHref = getPropertyHref(property.slug, stayDates);
+  const distanceKm =
+    "distanceKm" in property ? property.distanceKm : null;
 
   return (
     <article className={`property-card safeknap-property-card${compact ? " property-card-compact" : ""}`}>
@@ -89,6 +91,13 @@ export function PropertyCard({
           <div className="property-card-location">
             <MapPin size={13} />
             <span>{property.locality}, {property.city}</span>
+            {distanceKm !== null && (
+              <span className="property-distance">
+                · {distanceKm < 1
+                  ? `${Math.round(distanceKm * 1000)} m away`
+                  : `${distanceKm.toFixed(2)} km away`}
+              </span>
+            )}
           </div>
           <div className="property-card-title-row">
             <h2>{property.name}</h2>

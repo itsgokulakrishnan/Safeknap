@@ -1,0 +1,1 @@
+CREATE INDEX "property_locations_coordinates_idx" ON "property_locations" USING btree ("latitude","longitude");

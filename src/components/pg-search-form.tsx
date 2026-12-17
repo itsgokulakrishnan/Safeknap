@@ -7,11 +7,12 @@ import {
   Search,
   Users,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { localitySuggestions } from "@/lib/discovery-content";
 import type { ListingFilters, StayMode } from "@/lib/listing-filters";
+import type { PlaceSuggestion } from "@/lib/place-types";
 
 type PgSearchFormProps = {
   variant?: "home" | "hero" | "compact";
@@ -88,6 +89,13 @@ export function PgSearchForm({
       : initialStayMode ?? "custom",
   );
   const [localityValue, setLocalityValue] = useState(locality);
+  const [selectedPlaceId, setSelectedPlaceId] = useState(
+    preservedFilters?.destinationPlaceId ?? "",
+  );
+  const [placeSessionToken, setPlaceSessionToken] = useState("");
+  const placeSessionTokenRef = useRef("");
+  const [placeSuggestions, setPlaceSuggestions] = useState<PlaceSuggestion[]>([]);
+  const [placeSearchError, setPlaceSearchError] = useState("");
   const [isLocalitySuggestionsOpen, setIsLocalitySuggestionsOpen] =
     useState(false);
   const [activeLocalityIndex, setActiveLocalityIndex] = useState(-1);
@@ -98,6 +106,81 @@ export function PgSearchForm({
         area.toLowerCase().startsWith(localityQuery),
       )
     : [];
+  const suggestions = [
+    ...placeSuggestions.map((place) => ({ kind: "place" as const, place })),
+    ...matchingLocalities
+      .filter(
+        (area) =>
+          !placeSuggestions.some(
+            (place) => place.name.toLowerCase() === area.toLowerCase(),
+          ),
+      )
+      .map((area) => ({ kind: "locality" as const, area })),
+  ];
+
+  useEffect(() => {
+    if (selectedPlaceId || localityValue.trim().length < 2 || !placeSessionToken) {
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({
+          input: localityValue.trim(),
+          sessionToken: placeSessionToken,
+        });
+        const response = await fetch(`/api/places/autocomplete?${params}`, {
+          signal: controller.signal,
+        });
+        const payload: unknown = await response.json();
+        if (!payload || typeof payload !== "object") {
+          throw new Error("Destination search returned an invalid response.");
+        }
+
+        if (!response.ok) {
+          setPlaceSuggestions([]);
+          setPlaceSearchError(
+            "error" in payload && typeof payload.error === "string"
+              ? payload.error
+              : "Destination search is temporarily unavailable.",
+          );
+          return;
+        }
+
+        if (!("suggestions" in payload) || !Array.isArray(payload.suggestions)) {
+          throw new Error("Destination search returned an invalid response.");
+        }
+
+        const suggestions = payload.suggestions.filter(isPlaceSuggestion);
+        setPlaceSuggestions(suggestions);
+        setPlaceSearchError(
+          suggestions.length === 0
+            ? "No matching destinations found. Try a specific branch or nearby landmark."
+            : "",
+        );
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        setPlaceSuggestions([]);
+        setPlaceSearchError(
+          error instanceof Error
+            ? error.message
+            : "Destination search is temporarily unavailable.",
+        );
+      }
+    }, 250);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [localityValue, placeSessionToken, selectedPlaceId]);
+
+  function startPlaceSession() {
+    const token = crypto.randomUUID();
+    placeSessionTokenRef.current = token;
+    setPlaceSessionToken(token);
+  }
 
   function selectStayMode(mode: "daily" | "weekly" | "monthly" | "long_term") {
     setStayMode(mode);
@@ -125,17 +208,53 @@ export function PgSearchForm({
 
   function selectLocality(area: string) {
     setLocalityValue(area);
+    setSelectedPlaceId("");
+    setPlaceSuggestions([]);
+    setPlaceSearchError("");
     setIsLocalitySuggestionsOpen(false);
     setActiveLocalityIndex(-1);
   }
 
+  function selectPlace(place: PlaceSuggestion) {
+    setLocalityValue(place.name);
+    setSelectedPlaceId(place.placeId);
+    setPlaceSuggestions([]);
+    setPlaceSearchError("");
+    setIsLocalitySuggestionsOpen(false);
+    setActiveLocalityIndex(-1);
+  }
+
+  function selectSuggestion(index: number) {
+    const suggestion = suggestions[index];
+    if (!suggestion) return;
+    if (suggestion.kind === "place") {
+      selectPlace(suggestion.place);
+    } else {
+      selectLocality(suggestion.area);
+    }
+  }
+
   return (
     <form
-      key={`${variant}-${city}-${locality}-${moveInDate}-${expectedMoveOutDate}-${occupancy}-${gender}-${initialStayMode ?? ""}`}
+      key={`${variant}-${city}-${locality}-${preservedFilters?.destinationPlaceId ?? ""}-${moveInDate}-${expectedMoveOutDate}-${occupancy}-${gender}-${initialStayMode ?? ""}`}
       action="/pgs"
       method="get"
       className={`pg-search-form pg-search-form-${variant}`}
     >
+      {selectedPlaceId && (
+        <input
+          type="hidden"
+          name="destinationPlaceId"
+          value={selectedPlaceId}
+        />
+      )}
+      {selectedPlaceId && placeSessionToken && (
+        <input
+          type="hidden"
+          name="destinationSessionToken"
+          value={placeSessionToken}
+        />
+      )}
       {stayMode !== "custom" && (
         <input type="hidden" name="stayMode" value={stayMode} />
       )}
@@ -201,6 +320,13 @@ export function PgSearchForm({
             name="sort"
             value={preservedFilters?.sort ?? "relevance"}
           />
+          {preservedFilters?.destinationPlaceId && (
+            <input
+              type="hidden"
+              name="distanceKm"
+              value={preservedFilters.distanceKm ?? 5}
+            />
+          )}
         </>
       )}
       {isHomepageSearch && (
@@ -251,10 +377,10 @@ export function PgSearchForm({
         <span>
           <span className="pg-search-label">
             {isHomepageSearch
-              ? "Locality, IT park, or metro"
+              ? "Destination or locality"
               : isCompactSearch
-                ? `Edit ${city} locality`
-                : "Neighbourhood"}
+                ? "Edit destination or locality"
+                : "Destination, locality, or landmark"}
           </span>
           <div className="pg-locality-autocomplete">
             <Input
@@ -266,18 +392,18 @@ export function PgSearchForm({
               value={localityValue}
               placeholder={
                 isHomepageSearch
-                  ? "Indiranagar, Koramangala, HSR..."
+                  ? "Company, college, hospital, station, locality..."
                   : isCompactSearch
-                    ? "Locality"
-                    : "Area or landmark"
+                    ? "Search any destination or locality"
+                    : "Company, college, station, area..."
               }
               role="combobox"
               aria-autocomplete="list"
               aria-expanded={
-                isLocalitySuggestionsOpen && matchingLocalities.length > 0
+                isLocalitySuggestionsOpen && suggestions.length > 0
               }
               aria-controls={
-                isLocalitySuggestionsOpen && matchingLocalities.length > 0
+                isLocalitySuggestionsOpen && suggestions.length > 0
                   ? localityListId
                   : undefined
               }
@@ -288,11 +414,19 @@ export function PgSearchForm({
               }
               onChange={(event) => {
                 setLocalityValue(event.currentTarget.value);
+                setPlaceSuggestions([]);
+                setPlaceSearchError("");
+                if (selectedPlaceId) {
+                  setSelectedPlaceId("");
+                  startPlaceSession();
+                } else if (!placeSessionTokenRef.current) {
+                  startPlaceSession();
+                }
                 setIsLocalitySuggestionsOpen(true);
                 setActiveLocalityIndex(-1);
               }}
               onFocus={() => {
-                if (matchingLocalities.length > 0) {
+                if (suggestions.length > 0 || placeSearchError) {
                   setIsLocalitySuggestionsOpen(true);
                 }
               }}
@@ -303,24 +437,24 @@ export function PgSearchForm({
               onKeyDown={(event) => {
                 if (
                   event.key === "ArrowDown" &&
-                  matchingLocalities.length > 0
+                  suggestions.length > 0
                 ) {
                   event.preventDefault();
                   setIsLocalitySuggestionsOpen(true);
                   setActiveLocalityIndex((current) =>
-                    current >= matchingLocalities.length - 1
+                    current >= suggestions.length - 1
                       ? 0
                       : current + 1,
                   );
                 } else if (
                   event.key === "ArrowUp" &&
-                  matchingLocalities.length > 0
+                  suggestions.length > 0
                 ) {
                   event.preventDefault();
                   setIsLocalitySuggestionsOpen(true);
                   setActiveLocalityIndex((current) =>
                     current <= 0
-                      ? matchingLocalities.length - 1
+                      ? suggestions.length - 1
                       : current - 1,
                   );
                 } else if (
@@ -329,7 +463,7 @@ export function PgSearchForm({
                   activeLocalityIndex >= 0
                 ) {
                   event.preventDefault();
-                  selectLocality(matchingLocalities[activeLocalityIndex]);
+                  selectSuggestion(activeLocalityIndex);
                 } else if (event.key === "Escape") {
                   setIsLocalitySuggestionsOpen(false);
                   setActiveLocalityIndex(-1);
@@ -337,14 +471,14 @@ export function PgSearchForm({
               }}
               className="h-auto border-0 bg-transparent px-0 py-0 text-[13px] shadow-none ring-0"
             />
-            {isLocalitySuggestionsOpen && matchingLocalities.length > 0 && (
+            {isLocalitySuggestionsOpen && suggestions.length > 0 && (
               <ul
                 id={localityListId}
                 className="pg-locality-suggestions"
                 role="listbox"
-                aria-label="Area suggestions"
+                aria-label="Destination and locality suggestions"
               >
-                {matchingLocalities.map((area, index) => (
+                {suggestions.map((suggestion, index) => (
                   <li
                     id={`${localityListId}-option-${index}`}
                     className={
@@ -354,14 +488,41 @@ export function PgSearchForm({
                     }
                     role="option"
                     aria-selected={index === activeLocalityIndex}
-                    key={area}
+                    key={
+                      suggestion.kind === "place"
+                        ? suggestion.place.placeId
+                        : suggestion.area
+                    }
                     onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => selectLocality(area)}
                   >
-                    {area}
+                    <div onClick={() => selectSuggestion(index)}>
+                      {suggestion.kind === "place" ? (
+                        <>
+                          <strong>{suggestion.place.name}</strong>
+                          <span className="pg-locality-suggestion-meta">
+                            {suggestion.place.category}
+                            {suggestion.place.address
+                              ? ` · ${suggestion.place.address}`
+                              : ""}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <strong>{suggestion.area}</strong>
+                          <span className="pg-locality-suggestion-meta">
+                            Locality
+                          </span>
+                        </>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>
+            )}
+            {isLocalitySuggestionsOpen && placeSearchError && (
+              <p className="pg-place-search-message" role="status">
+                {placeSearchError}
+              </p>
             )}
           </div>
         </span>
@@ -592,4 +753,18 @@ function addMonths(dateString: string, months: number) {
   ).getUTCDate();
   target.setUTCDate(Math.min(day, lastDay));
   return target.toISOString().slice(0, 10);
+}
+
+function isPlaceSuggestion(value: unknown): value is PlaceSuggestion {
+  if (!value || typeof value !== "object") return false;
+  return (
+    "placeId" in value &&
+    typeof value.placeId === "string" &&
+    "name" in value &&
+    typeof value.name === "string" &&
+    "category" in value &&
+    typeof value.category === "string" &&
+    "address" in value &&
+    typeof value.address === "string"
+  );
 }

@@ -9,6 +9,7 @@ import {
   gte,
   ilike,
   inArray,
+  isNotNull,
   isNull,
   lte,
   ne,
@@ -38,6 +39,8 @@ import {
   getDemoPropertyBySlug,
   searchDemoProperties,
 } from "@/lib/demo-properties";
+import { EARTH_RADIUS_KM, getCoordinateBounds } from "@/lib/distance";
+import type { ResolvedDestination } from "@/lib/place-types";
 
 const pageSize = 12;
 const availabilityFreshnessMs = 7 * 24 * 60 * 60 * 1000;
@@ -121,13 +124,77 @@ function roomFilterConditions(filters: ListingFilters): SQL[] {
   return conditions;
 }
 
-function propertyFilterConditions(filters: ListingFilters): SQL[] {
+function distanceExpression(destination: ResolvedDestination) {
+  const { latitude, longitude } = destination;
+  return sql<number>`
+    ${EARTH_RADIUS_KM} * 2 * asin(sqrt(least(1.0, greatest(0.0,
+      power(sin(radians(${propertyLocations.latitude} - ${latitude}) / 2), 2)
+      + cos(radians(${latitude}))
+      * cos(radians(${propertyLocations.latitude}))
+      * power(sin(radians(${propertyLocations.longitude} - ${longitude}) / 2), 2)
+    ))))
+  `;
+}
+
+function destinationFilterConditions(
+  destination: ResolvedDestination,
+  radiusKm: number,
+): SQL[] {
+  const bounds = getCoordinateBounds(destination, radiusKm);
   const conditions: SQL[] = [
-    eq(properties.status, "published"),
-    ilike(cities.name, escapeLike(filters.city)),
+    isNotNull(propertyLocations.latitude),
+    isNotNull(propertyLocations.longitude),
+    gte(propertyLocations.latitude, -90),
+    lte(propertyLocations.latitude, 90),
+    gte(propertyLocations.longitude, -180),
+    lte(propertyLocations.longitude, 180),
+    gte(propertyLocations.latitude, bounds.minLatitude),
+    lte(propertyLocations.latitude, bounds.maxLatitude),
+    lte(distanceExpression(destination), radiusKm),
   ];
 
-  if (filters.locality) {
+  if (bounds.minLongitude <= -180) {
+    conditions.push(
+      or(
+        lte(propertyLocations.longitude, bounds.maxLongitude),
+        gte(propertyLocations.longitude, bounds.minLongitude + 360),
+      )!,
+    );
+  } else if (bounds.maxLongitude >= 180) {
+    conditions.push(
+      or(
+        gte(propertyLocations.longitude, bounds.minLongitude),
+        lte(propertyLocations.longitude, bounds.maxLongitude - 360),
+      )!,
+    );
+  } else {
+    conditions.push(
+      gte(propertyLocations.longitude, bounds.minLongitude),
+      lte(propertyLocations.longitude, bounds.maxLongitude),
+    );
+  }
+
+  return conditions;
+}
+
+function propertyFilterConditions(
+  filters: ListingFilters,
+  destination?: ResolvedDestination,
+): SQL[] {
+  const conditions: SQL[] = [eq(properties.status, "published")];
+
+  if (destination) {
+    conditions.push(
+      ...destinationFilterConditions(
+        destination,
+        filters.distanceKm ?? 5,
+      ),
+    );
+  } else if (!filters.destinationPlaceId) {
+    conditions.push(ilike(cities.name, escapeLike(filters.city)));
+  }
+
+  if (filters.locality && !filters.destinationPlaceId) {
     conditions.push(
       ilike(localities.name, `%${escapeLike(filters.locality)}%`),
     );
@@ -186,8 +253,34 @@ function propertyFilterConditions(filters: ListingFilters): SQL[] {
   return conditions;
 }
 
-export async function searchPublishedProperties(filters: ListingFilters) {
-  if (!isDatabaseConfigured()) return searchDemoProperties(filters);
+export async function searchPublishedProperties(
+  filters: ListingFilters,
+  destination?: ResolvedDestination,
+) {
+  if (filters.destinationPlaceId && !destination) {
+    return {
+      items: [],
+      total: 0,
+      page: filters.page,
+      pageSize,
+      pageCount: 0,
+      isDemo: false as const,
+    };
+  }
+
+  if (!isDatabaseConfigured()) {
+    if (destination) {
+      return {
+        items: [],
+        total: 0,
+        page: filters.page,
+        pageSize,
+        pageCount: 0,
+        isDemo: false as const,
+      };
+    }
+    return searchDemoProperties(filters);
+  }
 
   const db = getDatabase();
   const matchedCategories = db
@@ -209,7 +302,10 @@ export async function searchPublishedProperties(filters: ListingFilters) {
     .groupBy(roomCategories.propertyId)
     .as("matched_categories");
 
-  const propertyConditions = propertyFilterConditions(filters);
+  const propertyConditions = propertyFilterConditions(filters, destination);
+  const distanceKm = destination
+    ? distanceExpression(destination)
+    : sql<number | null>`null`;
   const offset = (filters.page - 1) * pageSize;
 
   const [totalRow, items] = await Promise.all([
@@ -232,6 +328,9 @@ export async function searchPublishedProperties(filters: ListingFilters) {
         featuredRank: properties.featuredRank,
         city: cities.name,
         locality: localities.name,
+        latitude: propertyLocations.latitude,
+        longitude: propertyLocations.longitude,
+        distanceKm,
         minRentPaise: matchedCategories.minRentPaise,
         occupancies: matchedCategories.occupancies,
         hasFreshVerifiedAvailability:
@@ -253,7 +352,9 @@ export async function searchPublishedProperties(filters: ListingFilters) {
       )
       .where(and(...propertyConditions))
       .orderBy(
-        ...(filters.sort === "price_asc"
+        ...(filters.sort === "distance_asc" && destination
+          ? [asc(distanceKm)]
+          : filters.sort === "price_asc"
           ? [asc(matchedCategories.minRentPaise)]
           : filters.sort === "price_desc"
             ? [desc(matchedCategories.minRentPaise)]
@@ -269,7 +370,19 @@ export async function searchPublishedProperties(filters: ListingFilters) {
   ]);
 
   const total = totalRow[0]?.total ?? 0;
-  if (total === 0) return searchDemoProperties(filters);
+  if (total === 0) {
+    if (destination) {
+      return {
+        items: [],
+        total,
+        page: filters.page,
+        pageSize,
+        pageCount: 0,
+        isDemo: false as const,
+      };
+    }
+    return searchDemoProperties(filters);
+  }
 
   const amenityRows =
     items.length > 0

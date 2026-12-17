@@ -27,6 +27,12 @@ const listingFilterSchema = z
   .object({
     city: z.string().trim().min(1).max(80).default("Bengaluru"),
     locality: z.string().trim().max(80).optional(),
+    destinationPlaceId: z.string().trim().min(1).max(300).optional(),
+    destinationSessionToken: z.string().uuid().optional(),
+    distanceKm: z
+      .enum(["1", "3", "5", "10", "15"])
+      .transform(Number)
+      .optional(),
     stayMode: stayModeParameter.optional(),
     accommodationTypes: z
       .array(accommodationTypeParameter)
@@ -46,7 +52,9 @@ const listingFilterSchema = z
     moveInDate: z.iso.date().optional(),
     expectedMoveOutDate: z.iso.date().optional(),
     amenities: z.array(z.string().trim().min(1).max(40)).max(12).default([]),
-    sort: z.enum(["relevance", "price_asc", "price_desc", "newest"]).default("relevance"),
+    sort: z
+      .enum(["relevance", "price_asc", "price_desc", "newest", "distance_asc"])
+      .default("relevance"),
     page: z.coerce.number().int().min(1).max(1000).default(1),
   })
   .refine(
@@ -76,6 +84,15 @@ const listingFilterSchema = z
     {
       message: "Move-in date must be today or later.",
       path: ["moveInDate"],
+    },
+  )
+  .refine(
+    (filters) =>
+      filters.destinationPlaceId !== undefined ||
+      (filters.distanceKm === undefined && filters.sort !== "distance_asc"),
+    {
+      message: "Distance filters require a selected destination.",
+      path: ["destinationPlaceId"],
     },
   );
 
