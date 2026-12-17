@@ -1,18 +1,26 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  BookOpen,
   BriefcaseBusiness,
+  Building2,
+  ClipboardList,
   ChevronDown,
   GraduationCap,
   Heart,
   House,
+  Info,
   Mars,
   MapPin,
   Menu,
+  MessageCircle,
   Search,
+  Sparkles,
   UsersRound,
   UserRound,
   Venus,
+  Workflow,
+  X,
 } from "lucide-react";
 import { lifestylePages, neighbourhoods } from "@/lib/discovery-content";
 import { SiteHeaderMenuBehavior } from "@/components/site-header-menu-behavior";
@@ -56,11 +64,30 @@ export function SiteHeader() {
         Sign In
       </Link>
       <details className="site-mobile-menu">
-        <summary aria-label="Open navigation menu">
-          <Menu size={19} aria-hidden="true" />
+        <summary aria-label="Toggle navigation menu">
+          <Menu
+            className="mobile-menu-open-icon"
+            size={19}
+            aria-hidden="true"
+          />
+          <X
+            className="mobile-menu-close-icon"
+            size={19}
+            aria-hidden="true"
+          />
           <span>Menu</span>
+          <span className="mobile-menu-close-label">Close</span>
         </summary>
         <div className="mobile-menu-panel">
+          <div className="mobile-menu-heading">
+            <span className="mobile-menu-heading-icon" aria-hidden="true">
+              <MapPin size={19} />
+            </span>
+            <span>
+              <span>SAFEKNAP MENU</span>
+              <strong>Find your next stay</strong>
+            </span>
+          </div>
           <nav
             className="main-nav mobile-main-nav"
             aria-label="Mobile navigation"
@@ -87,6 +114,9 @@ function NavigationLinks({
       </Link>
       <details className="nav-dropdown" name="site-header-dropdown">
         <summary>
+          <span className="mobile-nav-icon" aria-hidden="true">
+            <MapPin size={17} />
+          </span>
           <span>Localities</span>
           <ChevronDown size={14} aria-hidden="true" />
         </summary>
@@ -97,7 +127,12 @@ function NavigationLinks({
               href={`/pgs?city=Bengaluru&locality=${encodeURIComponent(area.name)}`}
               key={area.name}
             >
-              {area.name}
+              <span className="mobile-nav-link-content">
+                <span className="mobile-nav-icon" aria-hidden="true">
+                  <MapPin size={16} />
+                </span>
+                <span>{area.name}</span>
+              </span>
               <ArrowRight size={14} aria-hidden="true" />
             </Link>
           ))}
@@ -108,6 +143,9 @@ function NavigationLinks({
       </details>
       <details className="nav-dropdown" name="site-header-dropdown">
         <summary>
+          <span className="mobile-nav-icon" aria-hidden="true">
+            <Sparkles size={17} />
+          </span>
           <span>Find your fit</span>
           <ChevronDown size={14} aria-hidden="true" />
         </summary>
@@ -138,16 +176,57 @@ function NavigationLinks({
           ))}
         </div>
       </details>
-      <Link href="/how-it-works">How it works</Link>
-      <Link href="/guides">Guides</Link>
+      <Link href="/how-it-works">
+        <span className="mobile-nav-link-content">
+          <span className="mobile-nav-icon" aria-hidden="true">
+            <Workflow size={17} />
+          </span>
+          <span>How it works</span>
+        </span>
+      </Link>
+      <Link href="/guides">
+        <span className="mobile-nav-link-content">
+          <span className="mobile-nav-icon" aria-hidden="true">
+            <BookOpen size={17} />
+          </span>
+          <span>Guides</span>
+        </span>
+      </Link>
       <Link className="stitch-owner-nav-link" href="/owners">
-        List your property
+        <span className="mobile-nav-link-content">
+          <span className="mobile-nav-icon" aria-hidden="true">
+            <Building2 size={17} />
+          </span>
+          <span>List your property</span>
+        </span>
       </Link>
       {includeSecondaryPages && (
         <>
-          <Link href="/account">My enquiries</Link>
-          <Link href="/about">About Safeknap</Link>
-          <Link href="/contact">Contact</Link>
+          <p className="mobile-menu-section-label">MORE FROM SAFEKNAP</p>
+          <Link href="/account">
+            <span className="mobile-nav-link-content">
+              <span className="mobile-nav-icon" aria-hidden="true">
+                <ClipboardList size={17} />
+              </span>
+              <span>My enquiries</span>
+            </span>
+          </Link>
+          <Link href="/about">
+            <span className="mobile-nav-link-content">
+              <span className="mobile-nav-icon" aria-hidden="true">
+                <Info size={17} />
+              </span>
+              <span>About Safeknap</span>
+            </span>
+          </Link>
+          <Link href="/contact">
+            <span className="mobile-nav-link-content">
+              <span className="mobile-nav-icon" aria-hidden="true">
+                <MessageCircle size={17} />
+              </span>
+              <span>Contact</span>
+            </span>
+          </Link>
         </>
       )}
     </>
