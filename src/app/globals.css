@@ -21623,11 +21623,21 @@ a.stitch-type-card:hover {
 .mobile-menu-heading,
 .mobile-menu-section-label,
 .mobile-menu-close-icon,
-.mobile-menu-close-label {
+.mobile-menu-close-label,
+.mobile-menu-dismiss-button {
   display: none;
 }
 
 @media (max-width: 1100px) {
+  body:has(.site-header.stitch-site-header .site-mobile-menu[open]) {
+    overflow: hidden;
+  }
+
+  .site-header.stitch-site-header:has(.site-mobile-menu[open]) {
+    z-index: 1000;
+    backdrop-filter: none;
+  }
+
   .site-header.stitch-site-header .site-mobile-menu > summary {
     transition:
       background-color 160ms ease,
@@ -21659,22 +21669,62 @@ a.stitch-type-card:hover {
     display: inline-flex;
   }
 
+  .site-header.stitch-site-header .mobile-menu-backdrop {
+    display: none;
+  }
+
+  .site-header.stitch-site-header .site-mobile-menu[open] > .mobile-menu-backdrop {
+    position: fixed;
+    z-index: 90;
+    display: block;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: rgb(13 27 32 / 48%);
+    cursor: pointer;
+    animation: mobile-menu-backdrop-in 200ms ease-out both;
+  }
+
   .site-header.stitch-site-header .mobile-menu-panel {
-    width: min(390px, calc(100vw - 48px));
-    max-height: calc(100dvh - 84px);
-    padding: 14px;
+    position: fixed;
+    z-index: 91;
+    inset: 0 0 0 auto;
+    display: none;
+    width: min(420px, 92vw);
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 16px calc(16px + env(safe-area-inset-bottom));
     border-color: #dce5e7;
-    border-radius: 20px;
-    box-shadow: 0 22px 60px rgb(15 39 48 / 20%);
+    border-radius: 24px 0 0 24px;
+    background: #fff;
+    box-shadow: -18px 0 55px rgb(15 39 48 / 16%);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .site-header.stitch-site-header .site-mobile-menu[open] > .mobile-menu-panel {
+    display: flex;
+    animation: mobile-menu-slide-in 240ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
   }
 
   .site-header.stitch-site-header .mobile-menu-heading {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 12px;
     margin-bottom: 10px;
-    padding: 4px 5px 15px;
+    padding: calc(18px + env(safe-area-inset-top)) 5px 15px;
     border-bottom: 1px solid #edf1f2;
+    background: #fff;
+  }
+
+  .site-header.stitch-site-header .mobile-menu-heading > span:nth-child(2) {
+    flex: 1 1 auto;
   }
 
   .site-header.stitch-site-header .mobile-menu-heading-icon {
@@ -21688,12 +21738,35 @@ a.stitch-type-card:hover {
     color: #006070;
   }
 
-  .site-header.stitch-site-header .mobile-menu-heading > span:last-child {
+  .site-header.stitch-site-header .mobile-menu-dismiss-button {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    place-items: center;
+    border: 1px solid #e1e9ea;
+    border-radius: 12px;
+    background: #fff;
+    color: #41565b;
+    cursor: pointer;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      color 140ms ease;
+  }
+
+  .site-header.stitch-site-header .mobile-menu-dismiss-button:hover {
+    border-color: #c6d9db;
+    background: #edf4f4;
+    color: #003441;
+  }
+
+  .site-header.stitch-site-header .mobile-menu-heading > span:nth-child(2) {
     display: grid;
     gap: 3px;
   }
 
-  .site-header.stitch-site-header .mobile-menu-heading > span:last-child > span {
+  .site-header.stitch-site-header .mobile-menu-heading > span:nth-child(2) > span {
     color: #78878a;
     font-size: 10px;
     font-weight: 750;
@@ -21830,9 +21903,39 @@ a.stitch-type-card:hover {
 
 @media (max-width: 520px) {
   .site-header.stitch-site-header .mobile-menu-panel {
-    width: min(390px, calc(100vw - 48px));
-    max-height: calc(100dvh - 76px);
-    padding: 12px;
-    border-radius: 18px;
+    width: min(420px, 96vw);
+    padding-inline: 12px;
+    border-radius: 20px 0 0 20px;
+  }
+
+  .site-header.stitch-site-header .mobile-menu-heading {
+    padding-inline: 2px;
+  }
+}
+
+@keyframes mobile-menu-backdrop-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mobile-menu-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header.stitch-site-header .site-mobile-menu[open] > .mobile-menu-backdrop,
+  .site-header.stitch-site-header .site-mobile-menu[open] > .mobile-menu-panel {
+    animation-duration: 1ms;
   }
 }

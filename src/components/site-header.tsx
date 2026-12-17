@@ -78,6 +78,12 @@ export function SiteHeader() {
           <span>Menu</span>
           <span className="mobile-menu-close-label">Close</span>
         </summary>
+          <button
+            className="mobile-menu-backdrop"
+            type="button"
+            aria-label="Close navigation menu"
+            tabIndex={-1}
+          />
         <div className="mobile-menu-panel">
           <div className="mobile-menu-heading">
             <span className="mobile-menu-heading-icon" aria-hidden="true">
@@ -87,6 +93,13 @@ export function SiteHeader() {
               <span>SAFEKNAP MENU</span>
               <strong>Find your next stay</strong>
             </span>
+            <button
+              className="mobile-menu-dismiss-button"
+              type="button"
+              aria-label="Close navigation menu"
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
           </div>
           <nav
             className="main-nav mobile-main-nav"
