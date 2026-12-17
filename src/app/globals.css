@@ -15197,7 +15197,7 @@ a.stitch-type-card:hover {
 
 .stitch-explore-page .stitch-explore-workspace {
   width: min(1280px, calc(100% - 48px));
-  margin: 0 auto;
+  margin: 24px auto 0;
 }
 
 .stitch-explore-page .stitch-explore-toolbar {
@@ -15516,6 +15516,7 @@ a.stitch-type-card:hover {
 @media (max-width: 760px) {
   .stitch-explore-page .stitch-explore-workspace {
     width: calc(100% - 32px);
+    margin-top: 18px;
   }
 
   .stitch-explore-page .stitch-explore-toolbar {
