@@ -605,6 +605,10 @@ export default function Home() {
                     <span className="stitch-budget-index">{budget.tier}</span>
                     <h3>{budget.title}</h3>
                     <p>{budget.note}</p>
+                    <span className="stitch-card-link">
+                      Browse stays
+                      <ArrowRight size={15} aria-hidden="true" />
+                    </span>
                   </Link>
                 );
               })}

@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  ChevronDown,
   Clock3,
   MapPin,
   Utensils,
@@ -216,6 +217,10 @@ async function PropertyContent({
           <section className="property-section" id="rooms">
             <p className="eyebrow">ROOM OPTIONS</p>
             <h2>Room types &amp; flexible stay rates</h2>
+            <p className="stitch-room-section-note">
+              Compare sharing options and monthly rent. Confirm current
+              availability and stay terms with the property.
+            </p>
             {property.rooms.length > 0 ? (
               <div className="room-option-list">
                 {property.rooms.map((room) => (
@@ -231,7 +236,10 @@ async function PropertyContent({
                       </p>
                     </div>
                     <details className="stitch-room-details">
-                      <summary>Room details and stay rates</summary>
+                      <summary>
+                        <span>Room details and stay rates</span>
+                        <ChevronDown size={15} aria-hidden="true" />
+                      </summary>
                       <p className="stitch-room-duration-note">
                         Daily and weekly rates: confirm with the property
                       </p>
@@ -255,13 +263,14 @@ async function PropertyContent({
                           )}
                     </p>
                     <Link
-                      className="text-link"
+                      className="room-option-cta text-link"
                       href={buildStayHref(
                         `/booking/${property.slug}?roomCategory=${room.id}`,
                         stayDates,
                       )}
                     >
-                      {property.isDemo ? "Preview enquiry steps" : "Send an enquiry"} <ArrowRight size={15} />
+                      {property.isDemo ? "Preview enquiry steps" : "Send an enquiry"}
+                      <ArrowRight size={15} aria-hidden="true" />
                     </Link>
                   </article>
                 ))}
@@ -296,11 +305,32 @@ async function PropertyContent({
               <h2>House rules</h2>
               {property.houseRules.length > 0 ? (
                 <ul className="property-rules">
-                  {property.houseRules.map((rule) => <li key={rule}>{rule}</li>)}
+                  {property.houseRules.map((rule) => {
+                    const displayRule =
+                      property.isDemo && rule.startsWith("Sample rule:")
+                        ? rule.slice("Sample rule:".length).trim()
+                        : rule;
+                    const formattedRule = property.isDemo
+                      ? `${displayRule.charAt(0).toUpperCase()}${displayRule.slice(1)}`
+                      : displayRule;
+
+                    return (
+                      <li key={rule}>
+                        <Check size={15} aria-hidden="true" />
+                        <span>{formattedRule}</span>
+                      </li>
+                    );
+                  })}
                 </ul>
               ) : (
                 <p className="property-empty-note">
                   Ask the property representative for current house rules.
+                </p>
+              )}
+              {property.isDemo && (
+                <p className="stitch-property-demo-note">
+                  Illustrative guidelines — verify current rules with the
+                  property.
                 </p>
               )}
             </div>
@@ -336,16 +366,23 @@ async function PropertyContent({
 
           <section className="property-section stitch-property-location">
             <div>
-              <h2>Map &amp; nearby places</h2>
-              <p>{fullAddress}</p>
+              <h2>Location &amp; neighbourhood</h2>
+              <p className="stitch-property-location-address">
+                <MapPin size={17} aria-hidden="true" />
+                <span>
+                  {property.isDemo
+                    ? `${property.locality}, ${property.city}`
+                    : fullAddress}
+                </span>
+              </p>
               {property.isDemo && (
                 <p className="demo-map-disclosure">
-                  Fictional sample address. The map opens the neighbourhood only,
-                  not a property location.
+                  Sample listing — the map opens the neighbourhood only, not a
+                  verified property location.
                 </p>
               )}
               <a
-                className="text-link"
+                className="text-link stitch-property-map-link"
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`}
                 target="_blank"
                 rel="noreferrer"

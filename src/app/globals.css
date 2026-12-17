@@ -14051,8 +14051,33 @@ a.stitch-type-card:hover {
 }
 
 .stitch-property-page .property-rules li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid var(--stitch-outline-soft);
+  border-radius: 8px;
+  background: #fff;
   color: var(--stitch-muted);
   line-height: 1.55;
+}
+
+.stitch-property-page .property-rules {
+  padding: 0;
+  list-style: none;
+}
+
+.stitch-property-page .property-rules li svg {
+  flex: 0 0 15px;
+  margin-top: 3px;
+  color: var(--stitch-primary);
+}
+
+.stitch-property-page .stitch-property-demo-note {
+  margin: 10px 0 0;
+  color: var(--stitch-muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .stitch-property-page .property-subheading {
@@ -14069,6 +14094,49 @@ a.stitch-type-card:hover {
   color: var(--stitch-muted);
   font-size: 14px;
   line-height: 1.6;
+}
+
+.stitch-property-page .stitch-property-location-address {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 0 10px;
+  padding: 12px;
+  border: 1px solid var(--stitch-outline-soft);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.stitch-property-page .stitch-property-location-address svg {
+  flex: 0 0 17px;
+  margin-top: 2px;
+  color: var(--stitch-primary);
+}
+
+.stitch-property-page .stitch-property-location .demo-map-disclosure {
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.stitch-property-page .stitch-property-location .stitch-property-map-link {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--stitch-outline);
+  border-radius: 7px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.stitch-property-page .stitch-property-location .stitch-property-map-link:hover {
+  border-color: var(--stitch-primary);
+  background: var(--stitch-surface-low);
 }
 
 .stitch-property-availability {
@@ -18438,6 +18506,11 @@ a.stitch-type-card:hover {
   background: var(--stitch-surface);
 }
 
+.stitch-home .stitch-budget-planner-fields {
+  display: grid;
+  align-content: center;
+}
+
 .stitch-budget-planner-fields > p:not(.stitch-eyebrow) {
   max-width: 560px;
   margin: 0 0 16px;
@@ -18478,8 +18551,11 @@ a.stitch-type-card:hover {
   min-height: 39px;
   align-self: end;
   justify-content: center;
+  padding-inline: 12px;
   border: 0;
   cursor: pointer;
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 .stitch-budget-transparency {
@@ -18505,6 +18581,7 @@ a.stitch-type-card:hover {
 .stitch-budget-transparency ul {
   display: grid;
   gap: 9px;
+  width: 100%;
   margin: auto 0 0;
   padding: 12px 0 0;
   border-top: 1px solid var(--stitch-outline-soft);
@@ -18940,6 +19017,19 @@ a.stitch-type-card:hover {
   .stitch-hub-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .stitch-home .stitch-budget-planner {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 0.8fr);
+    gap: 16px;
+  }
+
+  .stitch-home .stitch-budget-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stitch-home .stitch-budget-form .stitch-primary-button {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 760px) {
@@ -19031,7 +19121,17 @@ a.stitch-type-card:hover {
   }
 
   .stitch-home .stitch-budget-planner {
-    display: none;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .stitch-home .stitch-budget-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stitch-home .stitch-budget-form .stitch-primary-button {
+    grid-column: 1 / -1;
   }
 
   .stitch-home .stitch-budget-grid {
@@ -19395,11 +19495,28 @@ a.stitch-type-card:hover {
 }
 
 .stitch-budget-form {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(170px, 0.9fr);
 }
 
 .stitch-home .stitch-budget-card {
-  min-height: 144px;
+  min-height: 160px;
+  padding: 18px;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+.stitch-home .stitch-budget-card:hover {
+  border-color: var(--stitch-primary);
+  box-shadow: 0 10px 24px rgb(26 39 87 / 8%);
+  transform: translateY(-2px);
+}
+
+.stitch-home .stitch-budget-card:focus-visible {
+  outline: 3px solid rgb(38 70 191 / 32%);
+  outline-offset: 3px;
 }
 
 .stitch-home .stitch-budget-index {
@@ -19422,7 +19539,14 @@ a.stitch-type-card:hover {
 }
 
 .stitch-home .stitch-budget-card p {
-  margin: 6px 0 0;
+  margin: 6px 0 14px;
+}
+
+.stitch-home .stitch-budget-card .stitch-card-link {
+  width: 100%;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--stitch-outline-soft);
 }
 
 .stitch-home .stitch-budget-transparency > svg {
@@ -20463,6 +20587,29 @@ a.stitch-type-card:hover {
   gap: 12px;
 }
 
+.stitch-property-page .stitch-room-section-note {
+  max-width: 620px;
+  margin: -4px 0 18px;
+  color: var(--stitch-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.stitch-property-page .room-option {
+  border-color: var(--stitch-outline);
+  box-shadow: 0 5px 16px rgb(26 39 87 / 5%);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+.stitch-property-page .room-option:hover {
+  border-color: #c5cff4;
+  box-shadow: 0 10px 24px rgb(26 39 87 / 9%);
+  transform: translateY(-2px);
+}
+
 .stitch-property-page .stitch-room-details {
   margin: 10px 0 12px;
   color: var(--stitch-primary);
@@ -20470,8 +20617,25 @@ a.stitch-type-card:hover {
 }
 
 .stitch-property-page .stitch-room-details summary {
+  display: inline-flex;
   width: fit-content;
+  align-items: center;
+  gap: 5px;
   cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.stitch-property-page .stitch-room-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.stitch-property-page .stitch-room-details summary svg {
+  transition: transform 150ms ease;
+}
+
+.stitch-property-page .stitch-room-details[open] summary svg {
+  transform: rotate(180deg);
 }
 
 .stitch-property-page .stitch-room-details .stitch-room-duration-note {
@@ -20484,6 +20648,38 @@ a.stitch-type-card:hover {
 
 .stitch-property-page .room-availability {
   margin-bottom: 10px;
+  padding: 9px 10px;
+  border-radius: 7px;
+  background: var(--stitch-surface-low);
+}
+
+.stitch-property-page .room-option > .room-option-cta {
+  display: flex;
+  width: 100%;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding: 0 12px;
+  border: 1px solid var(--stitch-primary);
+  border-radius: 7px;
+  background: var(--stitch-primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.stitch-property-page .room-option > .room-option-cta:hover {
+  border-color: var(--stitch-primary-container);
+  background: var(--stitch-primary-container);
+}
+
+.stitch-property-page .room-option > .room-option-cta:focus-visible {
+  outline: 3px solid rgb(38 70 191 / 32%);
+  outline-offset: 3px;
 }
 
 @media (min-width: 1101px) {
