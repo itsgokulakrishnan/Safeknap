@@ -6854,12 +6854,29 @@ textarea {
   padding: clamp(68px, 9vw, 116px) 28px 80px;
 }
 
+.discovery-page-students .discovery-hero {
+  display: grid;
+  grid-template-areas:
+    "eyebrow visual"
+    "title visual"
+    "description visual"
+    "actions visual";
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  column-gap: clamp(32px, 5vw, 68px);
+  align-items: center;
+  padding: clamp(54px, 7vw, 88px) 28px 68px;
+}
+
 .discovery-hero > .eyebrow {
   margin: 0 0 20px;
   color: var(--forest);
   font-size: var(--type-meta);
   font-weight: 750;
   letter-spacing: 0.13em;
+}
+
+.discovery-page-students .discovery-hero > .eyebrow {
+  grid-area: eyebrow;
 }
 
 .discovery-hero h1 {
@@ -6873,8 +6890,18 @@ textarea {
   text-wrap: balance;
 }
 
+.discovery-page-students .discovery-hero h1 {
+  grid-area: title;
+  max-width: 620px;
+  font-size: clamp(42px, 5vw, 64px) !important;
+}
+
 .discovery-hero h1 em {
   color: var(--forest);
+}
+
+.discovery-page-students .discovery-hero > p:not(.eyebrow) {
+  grid-area: description;
 }
 
 .discovery-hero > p:not(.eyebrow) {
@@ -6885,12 +6912,67 @@ textarea {
   line-height: var(--line-body);
 }
 
+.discovery-page-students .discovery-button-row {
+  grid-area: actions;
+}
+
 .discovery-button-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   margin-top: 28px;
+}
+
+.student-discovery-visual {
+  position: relative;
+  display: flex;
+  min-height: 370px;
+  grid-area: visual;
+  align-self: stretch;
+  overflow: hidden;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-direction: column;
+  padding: 22px;
+  border-radius: 22px;
+  background-color: #e8ebec;
+  background-image:
+    linear-gradient(180deg, rgb(14 25 35 / 18%), transparent 36%, rgb(10 20 29 / 72%)),
+    url("/images/stitch-current/students.jpg");
+  background-position: center;
+  background-size: cover;
+  box-shadow: 0 18px 40px rgb(22 35 46 / 14%);
+  color: #fff;
+}
+
+.student-discovery-label {
+  padding: 9px 11px;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 999px;
+  background: rgb(18 28 35 / 28%);
+  font-size: var(--type-meta);
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  backdrop-filter: blur(8px);
+}
+
+.student-discovery-caption {
+  max-width: 360px;
+}
+
+.student-discovery-caption p {
+  margin: 0 0 8px;
+  color: rgb(255 255 255 / 82%);
+  font-size: var(--type-meta);
+  font-weight: 650;
+}
+
+.student-discovery-caption strong {
+  display: block;
+  font-size: clamp(22px, 2.4vw, 30px);
+  letter-spacing: -0.035em;
+  line-height: 1.15;
 }
 
 .discovery-button {
@@ -7618,6 +7700,41 @@ textarea {
     min-height: 44px;
     padding: 0 13px;
     font-size: var(--type-meta);
+  }
+}
+
+@media (max-width: 840px) {
+  .discovery-page-students .discovery-hero {
+    grid-template-areas:
+      "eyebrow"
+      "title"
+      "description"
+      "actions"
+      "visual";
+    grid-template-columns: minmax(0, 1fr);
+    padding: 64px 28px 56px;
+  }
+
+  .student-discovery-visual {
+    min-height: 290px;
+    margin-top: 26px;
+  }
+}
+
+@media (max-width: 600px) {
+  .discovery-page-students .discovery-hero {
+    padding: 64px 21px 56px;
+  }
+
+  .discovery-page-students .discovery-hero h1 {
+    font-size: clamp(40px, 11vw, 54px) !important;
+    letter-spacing: -2.7px;
+  }
+
+  .student-discovery-visual {
+    min-height: 250px;
+    padding: 17px;
+    border-radius: 17px;
   }
 }
 

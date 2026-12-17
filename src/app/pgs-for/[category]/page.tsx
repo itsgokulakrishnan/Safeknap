@@ -42,7 +42,9 @@ export default async function LifestylePage({ params }: LifestylePageProps) {
   return (
     <>
       <SiteHeader />
-      <main className="discovery-page">
+      <main
+        className={`discovery-page${category === "students" ? " discovery-page-students" : ""}`}
+      >
         <section className="discovery-hero">
           <p className="eyebrow">BENGALURU PG SEARCH / {page.audience}</p>
           <h1>{page.title}</h1>
@@ -58,6 +60,19 @@ export default async function LifestylePage({ params }: LifestylePageProps) {
               Browse locations
             </Link>
           </div>
+          {category === "students" && (
+            <div
+              className="student-discovery-visual"
+              role="img"
+              aria-label="Illustrative student accommodation in Bengaluru"
+            >
+              <span className="student-discovery-label">STUDENT LIVING · BENGALURU</span>
+              <div className="student-discovery-caption">
+                <p>A clearer place to start</p>
+                <strong>Room, rent and neighbourhood — all in view.</strong>
+              </div>
+            </div>
+          )}
         </section>
 
         <section className="discovery-section lifestyle-details">
