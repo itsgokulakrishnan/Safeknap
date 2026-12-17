@@ -10823,12 +10823,12 @@ main .filter-panel-heading h2 {
   align-self: center;
   margin: 0 8px;
   border-radius: 7px;
-  background: #b75b38;
-  color: #fff;
+  background: var(--clay);
+  color: var(--ink);
 }
 
 .booking-home-search .pg-search-submit:hover {
-  background: #99472c;
+  background: #d99b24;
 }
 
 .home-search-categories {
@@ -11601,11 +11601,11 @@ a.home-type-card:hover {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #b75b38;
+  background: var(--clay);
 }
 
 .site-header .wordmark-period {
-  color: #b75b38;
+  color: var(--clay);
 }
 
 .header-city-link {
@@ -11625,7 +11625,7 @@ a.home-type-card:hover {
 }
 
 .header-city-link > svg:first-child {
-  color: #b75b38;
+  color: var(--clay);
 }
 
 .header-city-link:hover {
@@ -11665,13 +11665,13 @@ a.home-type-card:hover {
 .site-header .main-nav .nav-explore-link:hover {
   gap: 7px;
   padding: 0 14px;
-  background: #b75b38;
-  color: #fff;
+  background: var(--clay);
+  color: var(--ink);
   box-shadow: none;
 }
 
 .site-header .main-nav .nav-explore-link:hover {
-  background: #99472c;
+  background: #d99b24;
 }
 
 .site-header .nav-dropdown-panel {
@@ -11825,8 +11825,8 @@ a.home-type-card:hover {
     margin-left: auto;
     padding: 0 14px;
     border-radius: 999px;
-    background: #b75b38;
-    color: #fff;
+    background: var(--clay);
+    color: var(--ink);
     font-size: var(--type-navigation);
     font-weight: 650;
     text-decoration: none;
@@ -11834,7 +11834,7 @@ a.home-type-card:hover {
   }
 
   .site-header .mobile-find-link:hover {
-    background: #99472c;
+    background: #d99b24;
   }
 
   .site-header .header-actions {
@@ -11921,8 +11921,8 @@ a.home-type-card:hover {
 
   .site-header .site-mobile-menu .main-nav > .nav-explore-link,
   .site-header .site-mobile-menu .main-nav > .nav-explore-link:hover {
-    background: #b75b38;
-    color: #fff;
+    background: var(--clay);
+    color: var(--ink);
   }
 
   .site-header .site-mobile-menu .nav-dropdown-panel {
@@ -12018,7 +12018,7 @@ a.home-type-card:hover {
 .stitch-theme {
   --stitch-primary: #0037b0;
   --stitch-primary-container: #1d4ed8;
-  --stitch-accent: #b75b38;
+  --stitch-accent: var(--clay);
   --stitch-surface: #faf8ff;
   --stitch-surface-low: #f3f2fe;
   --stitch-surface-mid: #edecf8;
@@ -12060,7 +12060,7 @@ a.home-type-card:hover {
 .site-header.stitch-site-header {
   --stitch-primary: #0037b0;
   --stitch-primary-container: #1d4ed8;
-  --stitch-accent: #b75b38;
+  --stitch-accent: var(--clay);
   --stitch-surface-low: #f3f2fe;
   --stitch-outline: #c4c5d7;
   --stitch-outline-soft: #e0e1f4;
@@ -12174,12 +12174,12 @@ a.home-type-card:hover {
   gap: 7px;
   padding-inline: 15px;
   background: var(--stitch-accent);
-  color: #fff;
+  color: var(--stitch-ink);
 }
 
 .site-header.stitch-site-header .main-nav > .nav-explore-link:hover {
-  background: #9e4b2d;
-  color: #fff;
+  background: #d99b24;
+  color: var(--stitch-ink);
 }
 
 .site-header.stitch-site-header .main-nav > .stitch-owner-nav-link {
@@ -12430,14 +12430,14 @@ a.home-type-card:hover {
   border: 0;
   border-radius: 8px;
   background: var(--stitch-accent);
-  color: white;
+  color: var(--stitch-ink);
   font-size: 15px;
   font-weight: 650;
   white-space: nowrap;
 }
 
 .stitch-home .pg-search-form-home .pg-search-submit:hover {
-  background: #9e4b2d;
+  background: #d99b24;
 }
 
 .stitch-quick-search-section {
@@ -13286,7 +13286,7 @@ a.stitch-type-card:hover {
 
 .stitch-home .stitch-owner-copy .stitch-primary-button {
   background: var(--stitch-accent);
-  color: white;
+  color: var(--stitch-ink);
 }
 
 .stitch-owner-note {
@@ -13624,7 +13624,7 @@ a.stitch-type-card:hover {
 
   .site-header.stitch-site-header .site-mobile-menu .main-nav > .nav-explore-link {
     background: var(--stitch-accent);
-    color: white;
+    color: var(--stitch-ink);
   }
 
   .site-header.stitch-site-header .site-mobile-menu .main-nav > .stitch-owner-nav-link {
@@ -18566,11 +18566,16 @@ a.stitch-type-card:hover {
 
 .stitch-home .stitch-lifestyle-card:nth-child(4) .stitch-lifestyle-category {
   background: var(--stitch-accent);
+  color: var(--stitch-ink);
 }
 
 .stitch-home .stitch-lifestyle-card-copy .stitch-lifestyle-category svg {
   flex: 0 0 auto;
   color: #fff;
+}
+
+.stitch-home .stitch-lifestyle-card:nth-child(4) .stitch-lifestyle-category svg {
+  color: var(--stitch-ink);
 }
 
 .stitch-home .stitch-lifestyle-card-copy h3 {
@@ -20591,6 +20596,7 @@ a.stitch-type-card:hover {
 
 .stitch-footer-actions a:first-child {
   background: var(--stitch-accent);
+  color: var(--stitch-ink);
   box-shadow: 0 2px 6px rgb(0 0 0 / 16%);
 }
 
@@ -20862,12 +20868,12 @@ a.stitch-type-card:hover {
 }
 
 .stitch-about-page .stitch-about-hero .stitch-primary-button {
-  background: #b75b38;
-  color: #fff;
+  background: var(--stitch-accent);
+  color: var(--stitch-ink);
 }
 
 .stitch-about-page .stitch-about-hero .stitch-primary-button:hover {
-  background: #a64e2e;
+  background: #d99b24;
 }
 
 .stitch-about-page .stitch-about-hero .stitch-light-button {
@@ -21306,7 +21312,7 @@ a.stitch-type-card:hover {
   padding: 0 20px;
   border-radius: 7px;
   background: var(--stitch-accent);
-  color: #fff;
+  color: var(--stitch-ink);
   font-size: 14px;
   font-weight: 650;
   text-decoration: none;
