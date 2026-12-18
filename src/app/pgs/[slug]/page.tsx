@@ -494,21 +494,6 @@ async function PropertyContent({
         </aside>
       </div>
 
-      {property.rooms.length > 0 && (
-        <div className="mobile-property-cta">
-          <div className="mobile-property-price">
-            <span>Room rates from</span>
-            <strong>
-              {cheapestRoom ? formatRupees(cheapestRoom.monthlyRentPaise) : ""}
-            </strong>
-            <small>Availability needs confirmation</small>
-          </div>
-          <Link className="primary-button" href={bookingHref}>
-            {property.isDemo ? "Preview" : "Enquire"} <ArrowRight size={16} />
-          </Link>
-        </div>
-      )}
-
       {similarProperties.length > 0 && (
         <section className="similar-properties">
           <div className="section-heading">
