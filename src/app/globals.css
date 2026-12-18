@@ -14386,6 +14386,62 @@ a.stitch-type-card:hover {
     padding-bottom: 24px;
   }
 
+  .stitch-property-page .stitch-property-intro .stitch-property-address {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--stitch-outline-soft);
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  .stitch-property-page .stitch-property-intro .stitch-property-address svg {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+  }
+
+  .stitch-property-page .stitch-property-intro .stitch-property-summary {
+    margin-top: 12px;
+  }
+
+  .stitch-property-page .stitch-property-intro .stitch-property-description summary {
+    display: inline-flex;
+    max-width: 100%;
+    min-height: 40px;
+    align-items: center;
+    padding: 8px 11px;
+    border: 1px solid var(--stitch-outline-soft);
+    border-radius: 10px;
+    background: var(--stitch-surface-low);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .stitch-property-page .stitch-property-intro .stitch-property-starting-price {
+    display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin-top: 16px;
+    padding: 10px 12px;
+    border: 1px solid var(--stitch-outline-soft);
+    border-radius: 12px;
+    background: var(--stitch-surface-low);
+    line-height: 1.35;
+  }
+
+  .stitch-property-page .stitch-property-intro .stitch-property-starting-price strong {
+    font-size: 22px;
+    white-space: nowrap;
+  }
+
   .stitch-property-page .property-gallery {
     height: auto;
     min-height: 0;
