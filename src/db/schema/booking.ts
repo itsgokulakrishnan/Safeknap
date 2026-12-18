@@ -13,7 +13,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { user } from "./identity";
-import { properties, roomCategories } from "./properties";
+import { beds, properties, roomCategories, rooms } from "./properties";
 
 export const enquiryStatus = pgEnum("enquiry_status", [
   "submitted",
@@ -28,6 +28,13 @@ export const bookingStatus = pgEnum("booking_status", [
   "confirmed",
   "cancelled",
   "completed",
+]);
+
+export const bedReservationStatus = pgEnum("bed_reservation_status", [
+  "reserved",
+  "checked_in",
+  "cancelled",
+  "checked_out",
 ]);
 
 export const paymentStatus = pgEnum("payment_status", [
@@ -157,6 +164,53 @@ export const bookings = pgTable(
   ],
 );
 
+export const bedReservations = pgTable(
+  "bed_reservations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    propertyId: uuid("property_id").notNull(),
+    roomId: uuid("room_id").notNull(),
+    bedId: uuid("bed_id").notNull(),
+    bookingId: uuid("booking_id").notNull(),
+    moveInDate: date("move_in_date").notNull(),
+    expectedMoveOutDate: date("expected_move_out_date").notNull(),
+    status: bedReservationStatus("status").notNull().default("reserved"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("bed_reservations_booking_unique").on(table.bookingId),
+    foreignKey({
+      name: "bed_reservations_booking_property_fk",
+      columns: [table.propertyId, table.bookingId],
+      foreignColumns: [bookings.propertyId, bookings.id],
+    }),
+    foreignKey({
+      name: "bed_reservations_room_property_fk",
+      columns: [table.propertyId, table.roomId],
+      foreignColumns: [rooms.propertyId, rooms.id],
+    }),
+    foreignKey({
+      name: "bed_reservations_bed_room_fk",
+      columns: [table.roomId, table.bedId],
+      foreignColumns: [beds.roomId, beds.id],
+    }),
+    check(
+      "bed_reservations_date_range_check",
+      sql`${table.expectedMoveOutDate} > ${table.moveInDate}`,
+    ),
+    index("bed_reservations_bed_dates_idx").on(
+      table.bedId,
+      table.moveInDate,
+      table.expectedMoveOutDate,
+    ),
+    index("bed_reservations_property_status_idx").on(
+      table.propertyId,
+      table.status,
+    ),
+  ],
+);
+
 export const tenants = pgTable(
   "tenants",
   {
@@ -174,7 +228,7 @@ export const tenants = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    index("tenants_booking_idx").on(table.bookingId),
+    uniqueIndex("tenants_booking_unique").on(table.bookingId),
     index("tenants_user_idx").on(table.userId),
   ],
 );

@@ -43,6 +43,13 @@
       "when": 1797537075704,
       "tag": "0005_dazzling_stepford_cuckoos",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797613140564,
+      "tag": "0006_owner-management-foundation",
+      "breakpoints": true
     }
   ]
 }

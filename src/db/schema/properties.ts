@@ -16,7 +16,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { localities } from "./locations";
-import { ownerOrganizations } from "./organizations";
+import { organizationMemberships, ownerOrganizations } from "./organizations";
 
 export const propertyStatus = pgEnum("property_status", [
   "draft",
@@ -113,14 +113,57 @@ export const properties = pgTable(
     status: propertyStatus("status").notNull().default("draft"),
     featuredRank: integer("featured_rank"),
     publishedAt: timestamp("published_at", { withTimezone: true }),
+    minimumStayMonths: integer("minimum_stay_months").notNull().default(1),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex("properties_slug_unique").on(table.slug),
+    uniqueIndex("properties_organization_id_unique").on(
+      table.organizationId,
+      table.id,
+    ),
     index("properties_organization_status_idx").on(table.organizationId, table.status),
     index("properties_status_published_idx").on(table.status, table.publishedAt),
     index("properties_status_featured_idx").on(table.status, table.featuredRank),
+    check(
+      "properties_minimum_stay_months_check",
+      sql`${table.minimumStayMonths} between 1 and 36`,
+    ),
+  ],
+);
+
+export const organizationPropertyAccess = pgTable(
+  "organization_property_access",
+  {
+    organizationId: uuid("organization_id").notNull(),
+    membershipId: uuid("membership_id").notNull(),
+    propertyId: uuid("property_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("organization_property_access_unique").on(
+      table.organizationId,
+      table.membershipId,
+      table.propertyId,
+    ),
+    foreignKey({
+      name: "organization_property_access_membership_fk",
+      columns: [table.organizationId, table.membershipId],
+      foreignColumns: [
+        organizationMemberships.organizationId,
+        organizationMemberships.id,
+      ],
+    }),
+    foreignKey({
+      name: "organization_property_access_property_fk",
+      columns: [table.organizationId, table.propertyId],
+      foreignColumns: [properties.organizationId, properties.id],
+    }),
+    index("organization_property_access_property_idx").on(
+      table.organizationId,
+      table.propertyId,
+    ),
   ],
 );
 
@@ -219,6 +262,7 @@ export const rooms = pgTable(
       columns: [table.propertyId, table.roomCategoryId],
       foreignColumns: [roomCategories.propertyId, roomCategories.id],
     }),
+    uniqueIndex("rooms_property_id_unique").on(table.propertyId, table.id),
     index("rooms_property_status_idx").on(table.propertyId, table.status),
     index("rooms_category_idx").on(table.roomCategoryId),
   ],
@@ -236,7 +280,10 @@ export const beds = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("beds_room_status_idx").on(table.roomId, table.status)],
+  (table) => [
+    uniqueIndex("beds_room_id_unique").on(table.roomId, table.id),
+    index("beds_room_status_idx").on(table.roomId, table.status),
+  ],
 );
 
 export const pricingPlans = pgTable(

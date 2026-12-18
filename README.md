@@ -3,7 +3,8 @@
 Safeknap is a Bengaluru-first PG discovery and booking-enquiry experience built
 with Next.js App Router, React, TypeScript, Tailwind CSS, Neon PostgreSQL and
 Drizzle ORM. The data model is designed for multiple owner organisations and
-future Indian cities; an owner dashboard is not part of this release.
+future Indian cities. The separate Safeknap Management frontend is not yet
+connected to property-management APIs.
 
 ## Run locally
 
@@ -17,15 +18,22 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Database setup
 
-Create a Neon PostgreSQL database and set `DATABASE_URL` in `.env.local`.
+Use the existing Safeknap Neon project and set its non-production branch
+`DATABASE_URL` in `.env.local`; do not provision another database.
 Generate a strong auth secret with `openssl rand -base64 32` and set
 `BETTER_AUTH_SECRET`. Generate a separate secret the same way for
 `ENQUIRY_RATE_LIMIT_SECRET`; set `BETTER_AUTH_URL` to the canonical app origin.
+Set `MANAGEMENT_APP_ORIGIN` to the exact management frontend origin. Owner
+applications are approved only for user IDs configured in
+`SAFEKNAP_OWNER_APPROVER_IDS`.
 
 ```bash
 npm run db:generate
 npm run db:migrate
 ```
+
+Review generated migrations and apply them only to a non-production branch
+first. Do not run them against production as part of local development.
 
 The application does not seed demo properties. Publish real property and room
 records only after they have been reviewed; no sample listing or availability
@@ -71,11 +79,14 @@ secrets in environment configuration; never commit `.env.local`.
 
 ## Still required before commercial launch
 
-- Configure Neon, auth providers, owner contact/notification delivery and
+- Configure the existing Neon project, auth providers, owner
+  contact/notification delivery and
   Cloudflare R2.
 - Connect owner enquiry notifications; requests are stored, but owners are not
-  notified automatically in this release.
-- Add verified property inventory and an owner-side publishing workflow.
+  notified automatically.
+- Build and connect owner property publishing and booking-management APIs.
+- Apply and verify the owner-application/property-scope/bed-reservation
+  migration on a non-production branch before enabling owner access.
 - Implement profile editing and booking lifecycle actions.
 - Have privacy and terms reviewed by qualified Indian counsel and complete
   the operating entity, retention and grievance details.

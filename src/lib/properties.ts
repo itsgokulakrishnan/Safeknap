@@ -371,17 +371,14 @@ export async function searchPublishedProperties(
 
   const total = totalRow[0]?.total ?? 0;
   if (total === 0) {
-    if (destination) {
-      return {
-        items: [],
-        total,
-        page: filters.page,
-        pageSize,
-        pageCount: 0,
-        isDemo: false as const,
-      };
-    }
-    return searchDemoProperties(filters);
+    return {
+      items: [],
+      total,
+      page: filters.page,
+      pageSize,
+      pageCount: 0,
+      isDemo: false as const,
+    };
   }
 
   const amenityRows =
@@ -454,7 +451,7 @@ export async function getPublishedPropertyBySlug(slug: string) {
     .where(and(eq(properties.slug, slug), eq(properties.status, "published")))
     .limit(1);
 
-  if (!property) return getDemoPropertyBySlug(slug);
+  if (!property) return null;
 
   const [rooms, images, propertyAmenityRows] = await Promise.all([
     db

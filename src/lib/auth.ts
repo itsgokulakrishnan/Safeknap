@@ -105,11 +105,13 @@ export function getAuth() {
 
   const emailEnabled = isEmailConfigured();
   const googleEnabled = isGoogleConfigured();
+  const managementOrigin = process.env.MANAGEMENT_APP_ORIGIN;
 
   return betterAuth({
     appName: "Safeknap",
     baseURL,
     secret,
+    trustedOrigins: [baseURL, ...(managementOrigin ? [managementOrigin] : [])],
     database: drizzleAdapter(getDatabase(), {
       provider: "pg",
       schema,
