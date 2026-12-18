@@ -2,16 +2,19 @@
 
 import { createHmac, randomUUID } from "node:crypto";
 import { headers } from "next/headers";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, exists, gte, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDatabase } from "@/db";
 import {
   bookingEnquiries,
+  beds,
   enquiryRateLimits,
   properties,
   roomCategories,
+  rooms,
 } from "@/db/schema";
 import { getAuth, getAuthCapabilities } from "@/lib/auth";
+import { bedAvailableForStayConditions } from "@/lib/properties";
 
 const enquirySchema = z
   .object({
@@ -46,17 +49,26 @@ const enquirySchema = z
   .transform((data) => ({
     ...data,
     stayMonths: calculateStayMonths(data.moveInDate, data.expectedMoveOutDate),
+    stayNights: calculateStayNights(data.moveInDate, data.expectedMoveOutDate),
   }))
   .refine((data) => data.stayMonths <= 36, {
     message: "Choose a stay of 36 months or less.",
     path: ["expectedMoveOutDate"],
   });
 
+const availabilityFreshnessMs = 7 * 24 * 60 * 60 * 1000;
+
 function calculateStayMonths(moveInDate: string, moveOutDate: string) {
   const [startYear, startMonth, startDay] = moveInDate.split("-").map(Number);
   const [endYear, endMonth, endDay] = moveOutDate.split("-").map(Number);
   const months = (endYear - startYear) * 12 + endMonth - startMonth;
   return Math.max(1, months + (endDay > startDay ? 1 : 0));
+}
+
+function calculateStayNights(moveInDate: string, moveOutDate: string) {
+  const start = Date.parse(`${moveInDate}T00:00:00.000Z`);
+  const end = Date.parse(`${moveOutDate}T00:00:00.000Z`);
+  return Math.round((end - start) / (24 * 60 * 60 * 1000));
 }
 
 export type EnquiryFormState = {
@@ -158,6 +170,8 @@ export async function submitBookingEnquiry(
       id: properties.id,
       publicPhone: properties.publicPhone,
       publicEmail: properties.publicEmail,
+      minimumStayValue: properties.minimumStayValue,
+      minimumStayUnit: properties.minimumStayUnit,
     })
     .from(properties)
     .where(and(eq(properties.slug, parsed.data.propertySlug), eq(properties.status, "published")))
@@ -167,6 +181,16 @@ export async function submitBookingEnquiry(
     return {
       status: "error",
       message: "This property is no longer accepting enquiries. Please return to search.",
+    };
+  }
+  const requestedStay = property.minimumStayUnit === "nights"
+    ? parsed.data.stayNights
+    : parsed.data.stayMonths;
+  if (requestedStay < property.minimumStayValue) {
+    const unit = property.minimumStayUnit === "nights" ? "night" : "month";
+    return {
+      status: "error",
+      message: `This property requires a minimum stay of ${property.minimumStayValue} ${unit}${property.minimumStayValue === 1 ? "" : "s"}.`,
     };
   }
 
@@ -182,6 +206,27 @@ export async function submitBookingEnquiry(
         eq(roomCategories.id, parsed.data.roomCategoryId),
         eq(roomCategories.propertyId, property.id),
         eq(roomCategories.published, true),
+        gte(
+          roomCategories.availabilityVerifiedAt,
+          new Date(Date.now() - availabilityFreshnessMs),
+        ),
+        exists(
+          db
+            .select({ id: beds.id })
+            .from(beds)
+            .innerJoin(rooms, eq(rooms.id, beds.roomId))
+            .where(
+              and(
+                eq(rooms.roomCategoryId, roomCategories.id),
+                eq(rooms.status, "active"),
+                ...bedAvailableForStayConditions(
+                  db,
+                  parsed.data.moveInDate,
+                  parsed.data.expectedMoveOutDate,
+                ),
+              ),
+            ),
+        ),
       ),
     )
     .limit(1);

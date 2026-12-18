@@ -58,6 +58,12 @@ const accommodationTypeOptions = [
     mobileLabel: "Serviced Apt",
     mobileOrder: 4,
   },
+  {
+    value: "guest_house",
+    label: "Guest House",
+    mobileLabel: "Guest House",
+    mobileOrder: 5,
+  },
 ] as const;
 
 const occupancyOptions = [
@@ -411,6 +417,7 @@ async function PropertyResults({
               <PropertyCard
                 key={property.id}
                 property={property}
+                stayMode={filters.stayMode}
                 stayDates={{
                   moveInDate: filters.moveInDate,
                   expectedMoveOutDate: filters.expectedMoveOutDate,
@@ -461,6 +468,13 @@ async function PropertyResults({
 }
 
 function BudgetFilter({ filters }: { filters: ListingFilters }) {
+  const budgetLabels = {
+    daily: { title: "Nightly budget (₹)", minimum: "₹200", maximum: "₹5,000+" },
+    weekly: { title: "Weekly budget (₹)", minimum: "₹1,000", maximum: "₹25,000+" },
+    monthly: { title: "Monthly budget (₹)", minimum: "₹6,000", maximum: "₹35,000+" },
+    long_term: { title: "Long-term monthly budget (₹)", minimum: "₹6,000", maximum: "₹35,000+" },
+  };
+  const labels = budgetLabels[filters.stayMode ?? "monthly"];
   return (
     <section
       aria-labelledby="stitch-budget-heading"
@@ -468,13 +482,13 @@ function BudgetFilter({ filters }: { filters: ListingFilters }) {
       role="group"
     >
       <h3 className="stitch-filter-heading" id="stitch-budget-heading">
-        Monthly budget (₹)
+        {labels.title}
       </h3>
       <div className="stitch-budget-scale">
-        <span>₹6,000</span>
-        <span>₹35,000+</span>
+        <span>{labels.minimum}</span>
+        <span>{labels.maximum}</span>
       </div>
-      <BudgetRangeFilter maxRent={filters.maxRent} />
+      <BudgetRangeFilter maxRent={filters.maxRent} stayMode={filters.stayMode} />
       {filters.minRent !== undefined && (
         <input type="hidden" name="minRent" value={filters.minRent} />
       )}

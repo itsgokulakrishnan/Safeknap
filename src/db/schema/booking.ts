@@ -5,6 +5,7 @@ import {
   foreignKey,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   text,
@@ -70,6 +71,7 @@ export const bookingEnquiries = pgTable(
       onDelete: "set null",
     }),
     userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    source: text("source").notNull().default("website"),
     customerName: text("customer_name").notNull(),
     customerEmail: text("customer_email").notNull(),
     customerPhone: text("customer_phone").notNull(),
@@ -99,6 +101,10 @@ export const bookingEnquiries = pgTable(
     check(
       "booking_enquiries_stay_months_check",
       sql`${table.stayMonths} between 1 and 36`,
+    ),
+    check(
+      "booking_enquiries_source_check",
+      sql`${table.source} in ('website', 'walk_in', 'phone', 'referral', 'other')`,
     ),
   ],
 );
@@ -224,12 +230,21 @@ export const tenants = pgTable(
     phone: text("phone").notNull(),
     moveInDate: date("move_in_date").notNull(),
     moveOutDate: date("move_out_date"),
+    managementStatus: text("management_status").notNull().default("Upcoming"),
+    managementProfile: jsonb("management_profile")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex("tenants_booking_unique").on(table.bookingId),
     index("tenants_user_idx").on(table.userId),
+    check(
+      "tenants_management_status_check",
+      sql`${table.managementStatus} in ('Active', 'Upcoming', 'Notice period', 'Checked out', 'Suspended')`,
+    ),
   ],
 );
 
@@ -246,6 +261,7 @@ export const payments = pgTable(
     amountPaise: integer("amount_paise").notNull(),
     currency: text("currency").notNull().default("INR"),
     status: paymentStatus("status").notNull().default("pending"),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

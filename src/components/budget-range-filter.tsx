@@ -1,16 +1,27 @@
 "use client";
 
 import { useRef, useState } from "react";
+import type { StayMode } from "@/lib/listing-filters";
 
-const minimumRent = 6_000;
-const maximumRent = 35_000;
-const defaultRent = 22_000;
+const rentRanges: Record<StayMode, { minimum: number; maximum: number; initial: number; step: number; unit: string }> = {
+  daily: { minimum: 200, maximum: 5_000, initial: 2_500, step: 100, unit: "night" },
+  weekly: { minimum: 1_000, maximum: 25_000, initial: 12_000, step: 500, unit: "week" },
+  monthly: { minimum: 6_000, maximum: 35_000, initial: 22_000, step: 500, unit: "month" },
+  long_term: { minimum: 6_000, maximum: 35_000, initial: 22_000, step: 500, unit: "month" },
+};
 
-export function BudgetRangeFilter({ maxRent }: { maxRent?: number }) {
+export function BudgetRangeFilter({
+  maxRent,
+  stayMode = "monthly",
+}: {
+  maxRent?: number;
+  stayMode?: StayMode;
+}) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const range = rentRanges[stayMode];
   const initialValue = Math.max(
-    minimumRent,
-    Math.min(maxRent ?? defaultRent, maximumRent),
+    range.minimum,
+    Math.min(maxRent ?? range.initial, range.maximum),
   );
   const [value, setValue] = useState(initialValue);
   const [hasChanged, setHasChanged] = useState(false);
@@ -23,11 +34,11 @@ export function BudgetRangeFilter({ maxRent }: { maxRent?: number }) {
   return (
     <>
       <input
-        aria-label="Maximum monthly rent"
+        aria-label={`Maximum rent per ${range.unit}`}
         aria-valuetext={`Up to ₹${value.toLocaleString("en-IN")}`}
         className="stitch-budget-range"
-        max={maximumRent}
-        min={minimumRent}
+        max={range.maximum}
+        min={range.minimum}
         onChange={(event) => {
           setValue(Number(event.currentTarget.value));
           setHasChanged(true);
@@ -49,14 +60,14 @@ export function BudgetRangeFilter({ maxRent }: { maxRent?: number }) {
         }}
         onPointerUp={submitRange}
         ref={inputRef}
-        step={500}
+        step={range.step}
         type="range"
         value={value}
       />
       {maxRent !== undefined && !hasChanged && (
         <input type="hidden" name="maxRent" value={maxRent} />
       )}
-      {hasChanged && value < maximumRent && (
+      {hasChanged && value < range.maximum && (
         <input type="hidden" name="maxRent" value={value} />
       )}
     </>

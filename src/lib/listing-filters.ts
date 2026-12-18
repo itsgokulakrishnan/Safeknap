@@ -10,6 +10,7 @@ const accommodationTypeParameter = z.enum([
   "pg_accommodation",
   "hostel",
   "serviced_apartment",
+  "guest_house",
 ]);
 const occupancyParameter = z.enum([
   "single",
@@ -36,7 +37,7 @@ const listingFilterSchema = z
     stayMode: stayModeParameter.optional(),
     accommodationTypes: z
       .array(accommodationTypeParameter)
-      .max(4)
+      .max(5)
       .default(["co_living", "pg_accommodation"]),
     occupancies: z.array(occupancyParameter).max(4).default([]),
     minRent: z.coerce.number().int().min(0).max(10_000_000).optional(),

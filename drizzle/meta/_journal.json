@@ -50,6 +50,41 @@
       "when": 1797613140564,
       "tag": "0006_owner-management-foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797614624908,
+      "tag": "0007_owner-property-workflow",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797615489768,
+      "tag": "0008_room-inventory-management",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797619759459,
+      "tag": "0009_outstanding_giant_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797627418541,
+      "tag": "0010_management-booking-tenant-records",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797627583539,
+      "tag": "0011_management-payment-metadata",
+      "breakpoints": true
     }
   ]
 }

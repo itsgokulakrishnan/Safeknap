@@ -7,6 +7,7 @@ import {
   isOwnerApplicationApprover,
   managementJson,
   managementOptions,
+  requireManagementOrigin,
 } from "@/lib/management-api";
 
 const reviewSchema = z.object({
@@ -16,6 +17,9 @@ const reviewSchema = z.object({
 });
 
 export async function GET(request: Request) {
+  const originResponse = requireManagementOrigin(request);
+  if (originResponse) return originResponse;
+
   const auth = await getRequestUser(request);
   if ("response" in auth) return auth.response;
   if (!isOwnerApplicationApprover(auth.user.id)) {
@@ -46,6 +50,9 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const originResponse = requireManagementOrigin(request);
+  if (originResponse) return originResponse;
+
   const auth = await getRequestUser(request);
   if ("response" in auth) return auth.response;
   if (!isOwnerApplicationApprover(auth.user.id)) {

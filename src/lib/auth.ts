@@ -105,7 +105,7 @@ export function getAuth() {
 
   const emailEnabled = isEmailConfigured();
   const googleEnabled = isGoogleConfigured();
-  const managementOrigin = process.env.MANAGEMENT_APP_ORIGIN;
+  const managementOrigin = process.env.MANAGEMENT_APP_ORIGIN?.trim().replace(/\/+$/, "");
 
   return betterAuth({
     appName: "Safeknap",

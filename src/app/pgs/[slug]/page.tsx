@@ -37,6 +37,8 @@ const occupancyLabels = {
   double: "Double sharing",
   triple: "Triple sharing",
   four_sharing: "Four sharing",
+  five_sharing: "Five sharing",
+  custom: "Custom occupancy",
 } as const;
 
 const genderLabels = {
@@ -78,7 +80,11 @@ async function PropertyContent({
 }) {
   await connection();
   const [{ slug }, rawSearchParams] = await Promise.all([params, searchParams]);
-  const property = await getPublishedPropertyBySlug(slug);
+  const parsedAvailability = parseListingFilters(rawSearchParams);
+  const property = await getPublishedPropertyBySlug(
+    slug,
+    parsedAvailability.success ? parsedAvailability.data : undefined,
+  );
   if (!property) notFound();
 
   const parsedStaySearch = parseListingFilters({
@@ -89,11 +95,19 @@ async function PropertyContent({
     ? {
         moveInDate: parsedStaySearch.data.moveInDate,
         expectedMoveOutDate: parsedStaySearch.data.expectedMoveOutDate,
+        stayMode: parsedStaySearch.data.stayMode,
+        occupancy: parsedStaySearch.data.occupancy,
+        occupancies: parsedStaySearch.data.occupancies,
       }
     : undefined;
-  const cheapestRoom = [...property.rooms].sort(
-    (first, second) => first.monthlyRentPaise - second.monthlyRentPaise,
-  )[0];
+  const pricingMode = stayDates?.stayMode ?? "monthly";
+  const cheapestRoom = property.rooms
+    .filter((room) => priceForStayMode(room, pricingMode) !== null)
+    .sort(
+      (first, second) =>
+        (priceForStayMode(first, pricingMode) ?? Number.MAX_SAFE_INTEGER) -
+        (priceForStayMode(second, pricingMode) ?? Number.MAX_SAFE_INTEGER),
+    )[0];
   const bookingPath = cheapestRoom
     ? `/booking/${property.slug}?roomCategory=${encodeURIComponent(cheapestRoom.id)}`
     : `/booking/${property.slug}`;
@@ -208,18 +222,24 @@ async function PropertyContent({
             )}
             {cheapestRoom && (
               <p className="stitch-property-starting-price">
-                Monthly rent from{" "}
-                <strong>{formatRupees(cheapestRoom.monthlyRentPaise)}</strong>
+                {priceLabel(pricingMode)} from{" "}
+                <strong>{formatRupees(priceForStayMode(cheapestRoom, pricingMode)!)}</strong>
               </p>
             )}
+            <p className="stitch-property-starting-price">
+              Minimum stay: {property.minimumStayValue}{" "}
+              {property.minimumStayUnit === "nights"
+                ? property.minimumStayValue === 1 ? "night" : "nights"
+                : property.minimumStayValue === 1 ? "month" : "months"}
+            </p>
           </section>
 
           <section className="property-section" id="rooms">
             <p className="eyebrow">ROOM OPTIONS</p>
             <h2>Room types &amp; flexible stay rates</h2>
             <p className="stitch-room-section-note">
-              Compare sharing options and monthly rent. Confirm current
-              availability and stay terms with the property.
+              Compare published rates by unit. Confirm availability and final
+              terms with the property before booking.
             </p>
             {property.rooms.length > 0 ? (
               <div className="room-option-list">
@@ -228,11 +248,19 @@ async function PropertyContent({
                     <div className="room-option-heading">
                       <div>
                         <h3>{room.name}</h3>
-                        <p>{occupancyLabels[room.occupancy]}</p>
+                        <p>{room.occupancy === "custom"
+                          ? `${room.occupancyCapacity} person capacity`
+                          : occupancyLabels[room.occupancy]}</p>
                       </div>
                       <p className="room-price">
-                        <strong>{formatRupees(room.monthlyRentPaise)}</strong>
-                        <span> / month</span>
+                        {priceForStayMode(room, pricingMode) === null ? (
+                          <span>No {pricingMode.replace("_", " ")} rate published</span>
+                        ) : (
+                          <>
+                            <strong>{formatRupees(priceForStayMode(room, pricingMode)!)}</strong>
+                            <span> {priceUnit(pricingMode)}</span>
+                          </>
+                        )}
                       </p>
                     </div>
                     <details className="stitch-room-details">
@@ -240,9 +268,12 @@ async function PropertyContent({
                         <span>Room details and stay rates</span>
                         <ChevronDown size={15} aria-hidden="true" />
                       </summary>
-                      <p className="stitch-room-duration-note">
-                        Daily and weekly rates: confirm with the property
-                      </p>
+                      <ul className="stitch-room-duration-note">
+                        <li>Per night: {room.dailyRatePaise === null ? "Not published" : formatRupees(room.dailyRatePaise)}</li>
+                        <li>Per week: {room.weeklyRatePaise === null ? "Not published" : formatRupees(room.weeklyRatePaise)}</li>
+                        <li>Per month: {formatRupees(room.monthlyRentPaise)}</li>
+                        <li>Long-term monthly: {room.longTermRatePaise === null ? "Not published" : formatRupees(room.longTermRatePaise)}</li>
+                      </ul>
                       <div className="room-option-details">
                         <span>{room.furnishing.replaceAll("_", " ")}</span>
                         <span>{room.airConditioned ? "Air conditioned" : "Non-AC"}</span>
@@ -441,10 +472,10 @@ async function PropertyContent({
           {cheapestRoom && (
             <div className="booking-price-breakdown" aria-label="Price breakdown">
               <div>
-                <span>Monthly rent · {cheapestRoom.name}</span>
+                <span>{priceLabel(pricingMode)} · {cheapestRoom.name}</span>
                 <strong>
-                  {formatRupees(cheapestRoom.monthlyRentPaise)}
-                  <small> / month</small>
+                  {formatRupees(priceForStayMode(cheapestRoom, pricingMode)!)}
+                  <small> {priceUnit(pricingMode)}</small>
                 </strong>
               </div>
               <div>
@@ -455,10 +486,7 @@ async function PropertyContent({
                     : "Confirm with property"}
                 </strong>
               </div>
-              <p>
-                Daily and weekly rates must be confirmed. No payment is
-                collected with this request.
-              </p>
+              <p>No payment is collected with this request. The property will confirm the final rate and terms.</p>
             </div>
           )}
           <Link className="primary-button" href={bookingHref}>
@@ -508,6 +536,7 @@ async function PropertyContent({
                 key={similar.id}
                 property={similar}
                 stayDates={stayDates}
+                stayMode={pricingMode}
                 compact
                 favouriteState={{
                   authReady: favouriteState.authReady,
@@ -528,6 +557,9 @@ function buildStayHref(
   stayDates?: {
     moveInDate?: string;
     expectedMoveOutDate?: string;
+    stayMode?: "daily" | "weekly" | "monthly" | "long_term";
+    occupancy?: string;
+    occupancies?: string[];
   },
 ) {
   const [basePath, currentQuery] = path.split("?");
@@ -536,8 +568,47 @@ function buildStayHref(
   if (stayDates?.expectedMoveOutDate) {
     params.set("expectedMoveOutDate", stayDates.expectedMoveOutDate);
   }
+  if (stayDates?.stayMode) params.set("stayMode", stayDates.stayMode);
+  if (stayDates?.occupancy) params.set("occupancy", stayDates.occupancy);
+  for (const occupancy of stayDates?.occupancies ?? []) {
+    params.append("occupancies", occupancy);
+  }
   const query = params.toString();
   return `${basePath}${query ? `?${query}` : ""}`;
+}
+
+function priceForStayMode(
+  room: {
+    monthlyRentPaise: number;
+    dailyRatePaise: number | null;
+    weeklyRatePaise: number | null;
+    longTermRatePaise: number | null;
+  },
+  mode: "daily" | "weekly" | "monthly" | "long_term",
+) {
+  switch (mode) {
+    case "daily": return room.dailyRatePaise;
+    case "weekly": return room.weeklyRatePaise;
+    case "long_term": return room.longTermRatePaise;
+    default: return room.monthlyRentPaise;
+  }
+}
+
+function priceLabel(mode: "daily" | "weekly" | "monthly" | "long_term") {
+  switch (mode) {
+    case "daily": return "Nightly rate";
+    case "weekly": return "Weekly rate";
+    case "long_term": return "Long-term monthly rate";
+    default: return "Monthly rent";
+  }
+}
+
+function priceUnit(mode: "daily" | "weekly" | "monthly" | "long_term") {
+  switch (mode) {
+    case "daily": return "/ night";
+    case "weekly": return "/ week";
+    default: return "/ month";
+  }
 }
 
 function isAvailabilityFresh(

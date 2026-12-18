@@ -20,7 +20,11 @@ import { organizationMemberships, ownerOrganizations } from "./organizations";
 
 export const propertyStatus = pgEnum("property_status", [
   "draft",
+  "pending_review",
+  "approved",
+  "rejected",
   "published",
+  "unpublished",
   "suspended",
   "archived",
 ]);
@@ -36,6 +40,7 @@ export const accommodationType = pgEnum("accommodation_type", [
   "pg_accommodation",
   "hostel",
   "serviced_apartment",
+  "guest_house",
 ]);
 
 export const foodPlan = pgEnum("food_plan", [
@@ -49,6 +54,8 @@ export const occupancyType = pgEnum("occupancy_type", [
   "double",
   "triple",
   "four_sharing",
+  "five_sharing",
+  "custom",
 ]);
 
 export const furnishingType = pgEnum("furnishing_type", [
@@ -80,6 +87,12 @@ export const pricingCadence = pgEnum("pricing_cadence", [
   "monthly",
   "weekly",
   "daily",
+  "long_term",
+]);
+
+export const minimumStayUnit = pgEnum("minimum_stay_unit", [
+  "nights",
+  "months",
 ]);
 
 export const propertyAudienceType = pgEnum("property_audience_type", [
@@ -103,9 +116,12 @@ export const properties = pgTable(
       .default("pg_accommodation"),
     genderPreference: genderPreference("gender_preference").notNull(),
     foodPlan: foodPlan("food_plan").notNull(),
+    foodDetails: text("food_details").notNull().default(""),
     checkInFrom: time("check_in_from"),
     checkInUntil: time("check_in_until"),
+    checkOutTime: time("check_out_time"),
     cancellationPolicy: text("cancellation_policy").notNull(),
+    additionalFacilities: text("additional_facilities").notNull().default(""),
     houseRules: text("house_rules").array().notNull().default([]),
     representativeName: text("representative_name"),
     publicEmail: text("public_email"),
@@ -114,6 +130,9 @@ export const properties = pgTable(
     featuredRank: integer("featured_rank"),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     minimumStayMonths: integer("minimum_stay_months").notNull().default(1),
+    minimumStayValue: integer("minimum_stay_value").notNull().default(1),
+    minimumStayUnit: minimumStayUnit("minimum_stay_unit").notNull().default("months"),
+    rejectionReason: text("rejection_reason"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -129,6 +148,11 @@ export const properties = pgTable(
     check(
       "properties_minimum_stay_months_check",
       sql`${table.minimumStayMonths} between 1 and 36`,
+    ),
+    check(
+      "properties_minimum_stay_value_check",
+      sql`(${table.minimumStayUnit} = 'nights' and ${table.minimumStayValue} between 1 and 365)
+        or (${table.minimumStayUnit} = 'months' and ${table.minimumStayValue} between 1 and 36)`,
     ),
   ],
 );
@@ -210,6 +234,9 @@ export const roomCategories = pgTable(
       .references(() => properties.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     occupancy: occupancyType("occupancy").notNull(),
+    occupancyCapacity: integer("occupancy_capacity").notNull().default(1),
+    managementKey: text("management_key"),
+    description: text("description").notNull().default(""),
     furnishing: furnishingType("furnishing").notNull(),
     airConditioned: boolean("air_conditioned").notNull().default(false),
     attachedBathroom: boolean("attached_bathroom").notNull().default(false),
@@ -229,7 +256,15 @@ export const roomCategories = pgTable(
       table.propertyId,
       table.id,
     ),
+    uniqueIndex("room_categories_management_key_unique").on(
+      table.propertyId,
+      table.managementKey,
+    ),
     check("room_categories_monthly_rent_check", sql`${table.monthlyRentPaise} > 0`),
+    check(
+      "room_categories_occupancy_capacity_check",
+      sql`${table.occupancyCapacity} between 1 and 50`,
+    ),
     check(
       "room_categories_deposit_check",
       sql`${table.securityDepositPaise} is null or ${table.securityDepositPaise} >= 0`,
@@ -252,6 +287,8 @@ export const rooms = pgTable(
       .notNull()
       .references(() => roomCategories.id, { onDelete: "restrict" }),
     name: text("name").notNull(),
+    floor: text("floor").notNull().default("Ground"),
+    description: text("description").notNull().default(""),
     status: roomStatus("status").notNull().default("active"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -276,12 +313,19 @@ export const beds = pgTable(
       .notNull()
       .references(() => rooms.id, { onDelete: "cascade" }),
     label: text("label").notNull(),
+    monthlyRentPaise: integer("monthly_rent_paise").notNull(),
+    securityDepositPaise: integer("security_deposit_paise").notNull().default(0),
     status: bedStatus("status").notNull().default("available"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex("beds_room_id_unique").on(table.roomId, table.id),
+    check("beds_monthly_rent_check", sql`${table.monthlyRentPaise} > 0`),
+    check(
+      "beds_security_deposit_check",
+      sql`${table.securityDepositPaise} >= 0`,
+    ),
     index("beds_room_status_idx").on(table.roomId, table.status),
   ],
 );
@@ -313,6 +357,11 @@ export const pricingPlans = pgTable(
     }),
     index("pricing_plans_property_active_idx").on(table.propertyId, table.isActive),
     index("pricing_plans_category_active_idx").on(table.roomCategoryId, table.isActive),
+    check("pricing_plans_amount_check", sql`${table.amountPaise} > 0`),
+    check(
+      "pricing_plans_deposit_check",
+      sql`${table.securityDepositPaise} is null or ${table.securityDepositPaise} >= 0`,
+    ),
   ],
 );
 
@@ -341,6 +390,9 @@ export const propertyImages = pgTable(
     }),
     index("property_images_property_order_idx").on(table.propertyId, table.sortOrder),
     index("property_images_cover_idx").on(table.propertyId, table.isCover),
+    uniqueIndex("property_images_single_cover_unique")
+      .on(table.propertyId)
+      .where(sql`${table.isCover}`),
   ],
 );
 

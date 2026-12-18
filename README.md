@@ -3,8 +3,9 @@
 Safeknap is a Bengaluru-first PG discovery and booking-enquiry experience built
 with Next.js App Router, React, TypeScript, Tailwind CSS, Neon PostgreSQL and
 Drizzle ORM. The data model is designed for multiple owner organisations and
-future Indian cities. The separate Safeknap Management frontend is not yet
-connected to property-management APIs.
+future Indian cities. Owner application, property-management, and room-inventory
+API foundations are present for the separate Management frontend, but are not
+yet enabled against a verified staging database.
 
 ## Run locally
 
@@ -25,7 +26,15 @@ Generate a strong auth secret with `openssl rand -base64 32` and set
 `ENQUIRY_RATE_LIMIT_SECRET`; set `BETTER_AUTH_URL` to the canonical app origin.
 Set `MANAGEMENT_APP_ORIGIN` to the exact management frontend origin. Owner
 applications are approved only for user IDs configured in
-`SAFEKNAP_OWNER_APPROVER_IDS`.
+`SAFEKNAP_OWNER_APPROVER_IDS`. Property review decisions are restricted to
+user IDs configured in `SAFEKNAP_PROPERTY_REVIEWER_IDS`.
+
+Property image uploads require a configured Cloudflare R2 bucket:
+`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`,
+and `R2_PUBLIC_BASE_URL`. Credentials are used only by the server; uploads are
+disabled with an explicit error until all values are configured. Owners can
+save drafts and submit listings for approval, but only approved listings can
+be published to customer search.
 
 ```bash
 npm run db:generate
@@ -84,9 +93,9 @@ secrets in environment configuration; never commit `.env.local`.
   Cloudflare R2.
 - Connect owner enquiry notifications; requests are stored, but owners are not
   notified automatically.
-- Build and connect owner property publishing and booking-management APIs.
-- Apply and verify the owner-application/property-scope/bed-reservation
-  migration on a non-production branch before enabling owner access.
+- Verify the owner-application/property-scope/bed-reservation APIs and apply
+  their unapplied migrations on a non-production branch before enabling owner
+  access.
 - Implement profile editing and booking lifecycle actions.
 - Have privacy and terms reviewed by qualified Indian counsel and complete
   the operating entity, retention and grievance details.

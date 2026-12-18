@@ -51,7 +51,11 @@ async function BookingContent({
 }) {
   await connection();
   const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const property = await getPublishedPropertyBySlug(slug);
+  const parsedAvailability = parseListingFilters(query);
+  const property = await getPublishedPropertyBySlug(
+    slug,
+    parsedAvailability.success ? parsedAvailability.data : undefined,
+  );
   if (!property) notFound();
   const parsedStaySearch = parseListingFilters({
     ...query,

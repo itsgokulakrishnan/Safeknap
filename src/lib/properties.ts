@@ -7,12 +7,14 @@ import {
   eq,
   exists,
   gte,
+  gt,
   ilike,
   inArray,
   isNotNull,
-  isNull,
+  lt,
   lte,
   ne,
+  not,
   or,
   sql,
   type SQL,
@@ -20,6 +22,8 @@ import {
 import { getDatabase, isDatabaseConfigured } from "@/db";
 import {
   amenities,
+  bedReservations,
+  beds,
   cities,
   localities,
   propertyAmenities,
@@ -29,16 +33,13 @@ import {
   properties,
   pricingPlans,
   roomCategories,
+  rooms as inventoryRooms,
 } from "@/db/schema";
 import {
   getAccommodationTypes,
   getSelectedOccupancies,
   type ListingFilters,
 } from "@/lib/listing-filters";
-import {
-  getDemoPropertyBySlug,
-  searchDemoProperties,
-} from "@/lib/demo-properties";
 import { EARTH_RADIUS_KM, getCoordinateBounds } from "@/lib/distance";
 import type { ResolvedDestination } from "@/lib/place-types";
 
@@ -49,16 +50,131 @@ function escapeLike(value: string) {
   return value.replace(/[\\%_]/g, "\\$&");
 }
 
+export function bedAvailableForStayConditions(
+  db: ReturnType<typeof getDatabase>,
+  stayStart: string,
+  stayEnd: string,
+): SQL[] {
+  return [
+    or(
+      eq(beds.status, "available"),
+      and(
+        inArray(beds.status, ["reserved", "occupied"]),
+        exists(
+          db
+            .select({ id: bedReservations.id })
+            .from(bedReservations)
+            .where(
+              and(
+                eq(bedReservations.bedId, beds.id),
+                inArray(bedReservations.status, ["reserved", "checked_in"]),
+                or(
+                  lte(bedReservations.expectedMoveOutDate, stayStart),
+                  gte(bedReservations.moveInDate, stayEnd),
+                ),
+              ),
+            ),
+        ),
+      ),
+    )!,
+    not(
+      exists(
+        db
+          .select({ id: bedReservations.id })
+          .from(bedReservations)
+          .where(
+            and(
+              eq(bedReservations.bedId, beds.id),
+              inArray(bedReservations.status, ["reserved", "checked_in"]),
+              lt(bedReservations.moveInDate, stayEnd),
+              gt(bedReservations.expectedMoveOutDate, stayStart),
+            ),
+          ),
+      ),
+    ),
+  ];
+}
+
+function roomRateExpression(filters: ListingFilters): SQL {
+  const cadence = filters.stayMode ?? "monthly";
+  if (cadence === "monthly") {
+    const today = new Date().toISOString().slice(0, 10);
+    const stayStart = filters.moveInDate ?? today;
+    const defaultEnd = new Date(`${stayStart}T00:00:00.000Z`);
+    defaultEnd.setUTCDate(defaultEnd.getUTCDate() + 1);
+    const stayEnd = filters.expectedMoveOutDate ?? defaultEnd.toISOString().slice(0, 10);
+    return sql<number>`coalesce(
+      (
+        select min(${beds.monthlyRentPaise})
+        from ${beds}
+        inner join ${inventoryRooms} on ${inventoryRooms.id} = ${beds.roomId}
+        where ${inventoryRooms.roomCategoryId} = ${roomCategories.id}
+          and ${inventoryRooms.status} = 'active'
+          and ${beds.status} = 'available'
+          and not exists (
+            select 1
+            from ${bedReservations}
+            where ${bedReservations.bedId} = ${beds.id}
+              and ${bedReservations.status} in ('reserved', 'checked_in')
+              and ${bedReservations.moveInDate} < ${stayEnd}
+              and ${bedReservations.expectedMoveOutDate} > ${stayStart}
+          )
+      ),
+      ${roomCategories.monthlyRentPaise}
+    )`;
+  }
+
+  return sql<number>`(
+    select min(${pricingPlans.amountPaise})
+    from ${pricingPlans}
+    where ${pricingPlans.propertyId} = ${roomCategories.propertyId}
+      and (
+        ${pricingPlans.roomCategoryId} = ${roomCategories.id}
+        or ${pricingPlans.roomCategoryId} is null
+      )
+      and ${pricingPlans.cadence} = ${cadence}::pricing_cadence
+      and ${pricingPlans.isActive} = true
+      and (${pricingPlans.validFrom} is null or ${pricingPlans.validFrom} <= current_date)
+      and (${pricingPlans.validUntil} is null or ${pricingPlans.validUntil} >= current_date)
+  )`;
+}
+
 function roomFilterConditions(filters: ListingFilters): SQL[] {
-  const conditions: SQL[] = [eq(roomCategories.published, true)];
+  const today = new Date().toISOString().slice(0, 10);
+  const stayStart = filters.moveInDate ?? today;
+  const defaultEnd = new Date(`${stayStart}T00:00:00.000Z`);
+  defaultEnd.setUTCDate(defaultEnd.getUTCDate() + 1);
+  const stayEnd = filters.expectedMoveOutDate ?? defaultEnd.toISOString().slice(0, 10);
+  const conditions: SQL[] = [
+    eq(roomCategories.published, true),
+    gte(roomCategories.availabilityVerifiedAt, new Date(Date.now() - availabilityFreshnessMs)),
+    exists(
+      getDatabase()
+        .select({ id: beds.id })
+        .from(beds)
+        .innerJoin(inventoryRooms, eq(inventoryRooms.id, beds.roomId))
+        .where(
+          and(
+            eq(inventoryRooms.roomCategoryId, roomCategories.id),
+            eq(inventoryRooms.status, "active"),
+            ...bedAvailableForStayConditions(getDatabase(), stayStart, stayEnd),
+          ),
+        ),
+    ),
+  ];
   const occupancies = getSelectedOccupancies(filters);
+  const rate = roomRateExpression(filters);
+
+  if (filters.stayMode && filters.stayMode !== "monthly") {
+    conditions.push(isNotNull(rate));
+  }
 
   if (filters.minRent !== undefined) {
-    conditions.push(gte(roomCategories.monthlyRentPaise, filters.minRent * 100));
+    conditions.push(gte(rate, filters.minRent * 100));
   }
 
   if (filters.maxRent !== undefined) {
-    conditions.push(lte(roomCategories.monthlyRentPaise, filters.maxRent * 100));
+    conditions.push(lte(rate, filters.maxRent * 100));
   }
 
   if (occupancies.length > 0) {
@@ -77,48 +193,6 @@ function roomFilterConditions(filters: ListingFilters): SQL[] {
 
   if (filters.furnishing) {
     conditions.push(eq(roomCategories.furnishing, filters.furnishing));
-  }
-
-  if (filters.moveInDate) {
-    const verifiedAfter = new Date(Date.now() - availabilityFreshnessMs);
-    conditions.push(
-      eq(roomCategories.availability, "verified_available"),
-      gte(roomCategories.availabilityVerifiedAt, verifiedAfter),
-      lte(roomCategories.availableFrom, filters.moveInDate),
-    );
-  }
-
-  if (filters.availableNow) {
-    const today = new Date().toISOString().slice(0, 10);
-    const verifiedAfter = new Date(Date.now() - availabilityFreshnessMs);
-    conditions.push(
-      eq(roomCategories.availability, "verified_available"),
-      gte(roomCategories.availabilityVerifiedAt, verifiedAfter),
-      lte(roomCategories.availableFrom, today),
-    );
-  }
-
-  if (filters.stayMode) {
-    // Long-term requests use monthly pricing; the property still confirms the minimum stay.
-    const cadence = filters.stayMode === "long_term" ? "monthly" : filters.stayMode;
-    conditions.push(
-      exists(
-        getDatabase()
-          .select({ id: pricingPlans.id })
-          .from(pricingPlans)
-          .where(
-            and(
-              eq(pricingPlans.propertyId, roomCategories.propertyId),
-              eq(pricingPlans.isActive, true),
-              eq(pricingPlans.cadence, cadence),
-              or(
-                isNull(pricingPlans.roomCategoryId),
-                eq(pricingPlans.roomCategoryId, roomCategories.id),
-              ),
-            ),
-          ),
-      ),
-    );
   }
 
   return conditions;
@@ -269,24 +343,22 @@ export async function searchPublishedProperties(
   }
 
   if (!isDatabaseConfigured()) {
-    if (destination) {
-      return {
-        items: [],
-        total: 0,
-        page: filters.page,
-        pageSize,
-        pageCount: 0,
-        isDemo: false as const,
-      };
-    }
-    return searchDemoProperties(filters);
+    return {
+      items: [],
+      total: 0,
+      page: filters.page,
+      pageSize,
+      pageCount: 0,
+      isDemo: false as const,
+    };
   }
 
   const db = getDatabase();
+  const rate = roomRateExpression(filters);
   const matchedCategories = db
     .select({
       propertyId: roomCategories.propertyId,
-      minRentPaise: sql<number>`min(${roomCategories.monthlyRentPaise})`.as(
+      minRentPaise: sql<number>`min(${rate})`.as(
         "min_rent_paise",
       ),
       occupancies: sql<NonNullable<ListingFilters["occupancy"]>[]>`
@@ -414,10 +486,26 @@ export async function searchPublishedProperties(
   };
 }
 
-export async function getPublishedPropertyBySlug(slug: string) {
-  if (!isDatabaseConfigured()) return getDemoPropertyBySlug(slug);
+export async function getPublishedPropertyBySlug(
+  slug: string,
+  availabilityFilters?: Pick<
+    ListingFilters,
+    "moveInDate" | "expectedMoveOutDate" | "occupancy" | "occupancies"
+  >,
+) {
+  if (!isDatabaseConfigured()) return null;
 
   const db = getDatabase();
+  const stayStart =
+    availabilityFilters?.moveInDate ?? new Date().toISOString().slice(0, 10);
+  const defaultStayEnd = new Date(`${stayStart}T00:00:00.000Z`);
+  defaultStayEnd.setUTCDate(defaultStayEnd.getUTCDate() + 1);
+  const stayEnd =
+    availabilityFilters?.expectedMoveOutDate ??
+    defaultStayEnd.toISOString().slice(0, 10);
+  const selectedOccupancies = availabilityFilters
+    ? getSelectedOccupancies(availabilityFilters)
+    : [];
   const [property] = await db
     .select({
       id: properties.id,
@@ -429,7 +517,12 @@ export async function getPublishedPropertyBySlug(slug: string) {
       foodPlan: properties.foodPlan,
       checkInFrom: properties.checkInFrom,
       checkInUntil: properties.checkInUntil,
+      checkOutTime: properties.checkOutTime,
       cancellationPolicy: properties.cancellationPolicy,
+      additionalFacilities: properties.additionalFacilities,
+      foodDetails: properties.foodDetails,
+      minimumStayValue: properties.minimumStayValue,
+      minimumStayUnit: properties.minimumStayUnit,
       houseRules: properties.houseRules,
       representativeName: properties.representativeName,
       publicEmail: properties.publicEmail,
@@ -459,10 +552,59 @@ export async function getPublishedPropertyBySlug(slug: string) {
         id: roomCategories.id,
         name: roomCategories.name,
         occupancy: roomCategories.occupancy,
+        occupancyCapacity: roomCategories.occupancyCapacity,
         furnishing: roomCategories.furnishing,
         airConditioned: roomCategories.airConditioned,
         attachedBathroom: roomCategories.attachedBathroom,
-        monthlyRentPaise: roomCategories.monthlyRentPaise,
+        monthlyRentPaise: sql<number>`coalesce(
+          (
+            select min(${beds.monthlyRentPaise})
+            from ${beds}
+            inner join ${inventoryRooms} on ${inventoryRooms.id} = ${beds.roomId}
+            where ${inventoryRooms.roomCategoryId} = ${roomCategories.id}
+              and ${inventoryRooms.status} = 'active'
+              and ${beds.status} = 'available'
+              and not exists (
+                select 1
+                from ${bedReservations}
+                where ${bedReservations.bedId} = ${beds.id}
+                  and ${bedReservations.status} in ('reserved', 'checked_in')
+                  and ${bedReservations.moveInDate} < ${stayEnd}
+                  and ${bedReservations.expectedMoveOutDate} > ${stayStart}
+              )
+          ),
+          ${roomCategories.monthlyRentPaise}
+        )`,
+        dailyRatePaise: sql<number | null>`(
+          select min(${pricingPlans.amountPaise})
+          from ${pricingPlans}
+          where ${pricingPlans.propertyId} = ${roomCategories.propertyId}
+            and (${pricingPlans.roomCategoryId} = ${roomCategories.id} or ${pricingPlans.roomCategoryId} is null)
+            and ${pricingPlans.cadence} = 'daily'
+            and ${pricingPlans.isActive} = true
+            and (${pricingPlans.validFrom} is null or ${pricingPlans.validFrom} <= current_date)
+            and (${pricingPlans.validUntil} is null or ${pricingPlans.validUntil} >= current_date)
+        )`,
+        weeklyRatePaise: sql<number | null>`(
+          select min(${pricingPlans.amountPaise})
+          from ${pricingPlans}
+          where ${pricingPlans.propertyId} = ${roomCategories.propertyId}
+            and (${pricingPlans.roomCategoryId} = ${roomCategories.id} or ${pricingPlans.roomCategoryId} is null)
+            and ${pricingPlans.cadence} = 'weekly'
+            and ${pricingPlans.isActive} = true
+            and (${pricingPlans.validFrom} is null or ${pricingPlans.validFrom} <= current_date)
+            and (${pricingPlans.validUntil} is null or ${pricingPlans.validUntil} >= current_date)
+        )`,
+        longTermRatePaise: sql<number | null>`(
+          select min(${pricingPlans.amountPaise})
+          from ${pricingPlans}
+          where ${pricingPlans.propertyId} = ${roomCategories.propertyId}
+            and (${pricingPlans.roomCategoryId} = ${roomCategories.id} or ${pricingPlans.roomCategoryId} is null)
+            and ${pricingPlans.cadence} = 'long_term'
+            and ${pricingPlans.isActive} = true
+            and (${pricingPlans.validFrom} is null or ${pricingPlans.validFrom} <= current_date)
+            and (${pricingPlans.validUntil} is null or ${pricingPlans.validUntil} >= current_date)
+        )`,
         securityDepositPaise: roomCategories.securityDepositPaise,
         availability: roomCategories.availability,
         availableFrom: roomCategories.availableFrom,
@@ -473,6 +615,26 @@ export async function getPublishedPropertyBySlug(slug: string) {
         and(
           eq(roomCategories.propertyId, property.id),
           eq(roomCategories.published, true),
+          gte(
+            roomCategories.availabilityVerifiedAt,
+            new Date(Date.now() - availabilityFreshnessMs),
+          ),
+          exists(
+            db
+              .select({ id: beds.id })
+              .from(beds)
+              .innerJoin(inventoryRooms, eq(inventoryRooms.id, beds.roomId))
+              .where(
+                and(
+                  eq(inventoryRooms.roomCategoryId, roomCategories.id),
+                  eq(inventoryRooms.status, "active"),
+                  ...bedAvailableForStayConditions(db, stayStart, stayEnd),
+                ),
+              ),
+          ),
+          ...(selectedOccupancies.length > 0
+            ? [inArray(roomCategories.occupancy, selectedOccupancies)]
+            : []),
         ),
       )
       .orderBy(asc(roomCategories.monthlyRentPaise)),
@@ -482,11 +644,12 @@ export async function getPublishedPropertyBySlug(slug: string) {
         url: propertyImages.publicUrl,
         alt: propertyImages.altText,
         sortOrder: propertyImages.sortOrder,
+        isCover: propertyImages.isCover,
         roomCategoryId: propertyImages.roomCategoryId,
       })
       .from(propertyImages)
       .where(eq(propertyImages.propertyId, property.id))
-      .orderBy(asc(propertyImages.sortOrder)),
+      .orderBy(desc(propertyImages.isCover), asc(propertyImages.sortOrder)),
     db
       .select({
         slug: amenities.slug,

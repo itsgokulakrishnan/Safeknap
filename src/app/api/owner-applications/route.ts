@@ -6,6 +6,7 @@ import {
   getRequestUser,
   managementJson,
   managementOptions,
+  requireManagementOrigin,
 } from "@/lib/management-api";
 
 const applicationSchema = z.object({
@@ -16,6 +17,9 @@ const applicationSchema = z.object({
 });
 
 export async function GET(request: Request) {
+  const originResponse = requireManagementOrigin(request);
+  if (originResponse) return originResponse;
+
   const auth = await getRequestUser(request);
   if ("response" in auth) return auth.response;
 
@@ -42,6 +46,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const originResponse = requireManagementOrigin(request);
+  if (originResponse) return originResponse;
+
   const auth = await getRequestUser(request);
   if ("response" in auth) return auth.response;
   if (!auth.user.emailVerified) {

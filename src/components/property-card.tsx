@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import { FavouriteButton } from "@/components/favourite-button";
 import { formatRupees } from "@/lib/format";
-import type { ListingFilters } from "@/lib/listing-filters";
+import type { ListingFilters, StayMode } from "@/lib/listing-filters";
 import type { searchPublishedProperties } from "@/lib/properties";
 import { Badge } from "@/components/ui/badge";
 
@@ -35,6 +35,7 @@ const occupancyLabels: Record<
 export function PropertyCard({
   property,
   stayDates,
+  stayMode,
   favouriteState,
   compact = false,
 }: {
@@ -43,6 +44,7 @@ export function PropertyCard({
     moveInDate?: string;
     expectedMoveOutDate?: string;
   };
+  stayMode?: StayMode;
   compact?: boolean;
   favouriteState: {
     authReady: boolean;
@@ -53,6 +55,14 @@ export function PropertyCard({
   const propertyHref = getPropertyHref(property.slug, stayDates);
   const distanceKm =
     "distanceKm" in property ? property.distanceKm : null;
+  const priceUnit = stayMode ?? "monthly";
+  const priceLabels: Record<StayMode, { from: string; unit: string }> = {
+    daily: { from: "Nightly rate from", unit: " / night" },
+    weekly: { from: "Weekly rate from", unit: " / week" },
+    monthly: { from: "Monthly rent from", unit: " / month" },
+    long_term: { from: "Long-term monthly rate from", unit: " / month" },
+  };
+  const priceLabel = priceLabels[priceUnit];
 
   return (
     <article className={`property-card safeknap-property-card${compact ? " property-card-compact" : ""}`}>
@@ -138,10 +148,10 @@ export function PropertyCard({
         </div>
       </Link>
       <div className="property-card-side">
-        <p className="property-card-price-label">Monthly rent from</p>
+        <p className="property-card-price-label">{priceLabel.from}</p>
         <p className="property-card-price">
           <strong>{formatRupees(property.minRentPaise)}</strong>
-          <span> / month</span>
+          <span>{priceLabel.unit}</span>
         </p>
         <p className={`availability-note${property.hasFreshVerifiedAvailability ? " is-verified" : ""}`}>
           <span aria-hidden="true" />
