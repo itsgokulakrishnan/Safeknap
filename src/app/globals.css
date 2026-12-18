@@ -16575,7 +16575,7 @@ a.stitch-type-card:hover {
 }
 
 .stitch-home .stitch-hero {
-  background: #003441;
+  background: var(--stitch-primary);
 }
 
 .stitch-home .stitch-hero-grid {
@@ -16801,7 +16801,7 @@ a.stitch-type-card:hover {
       linear-gradient(
         180deg,
         rgb(25 28 29 / 74%),
-        rgb(0 52 65 / 74%) 48%,
+        rgb(0 37 112 / 74%) 48%,
         rgb(25 28 29 / 90%)
       ),
       url("/images/stitch-current/hero.jpg") center / cover no-repeat;
@@ -16891,8 +16891,8 @@ a.stitch-type-card:hover {
   }
 
   .stitch-home .pg-search-form-home .stay-mode-selector button.is-active {
-    border-color: #003441;
-    background: #003441;
+    border-color: var(--stitch-primary);
+    background: var(--stitch-primary);
     color: #fff;
   }
 
