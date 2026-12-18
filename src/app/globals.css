@@ -21806,7 +21806,7 @@ a.stitch-type-card:hover {
     z-index: 91;
     inset: 0 0 0 auto;
     display: none;
-    width: min(420px, 92vw);
+    width: min(400px, 90vw);
     height: 100vh;
     height: 100dvh;
     max-height: none;
@@ -21827,6 +21827,9 @@ a.stitch-type-card:hover {
   }
 
   .site-header.stitch-site-header .mobile-menu-heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -21895,11 +21898,16 @@ a.stitch-type-card:hover {
   }
 
   .site-header.stitch-site-header .site-mobile-menu .main-nav {
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-content: stretch;
     gap: 5px;
   }
 
   .site-header.stitch-site-header .site-mobile-menu .main-nav > a,
   .site-header.stitch-site-header .site-mobile-menu .main-nav .nav-dropdown > summary {
+    width: 100%;
     min-height: 50px;
     gap: 11px;
     padding-inline: 9px;
@@ -22017,9 +22025,7 @@ a.stitch-type-card:hover {
 
 @media (max-width: 520px) {
   .site-header.stitch-site-header .mobile-menu-panel {
-    width: min(420px, 96vw);
     padding-inline: 12px;
-    border-radius: 20px 0 0 20px;
   }
 
   .site-header.stitch-site-header .mobile-menu-heading {
