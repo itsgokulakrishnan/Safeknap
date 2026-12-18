@@ -502,29 +502,21 @@ export default function Home() {
                     href={href}
                     key={stay.mode}
                   >
-                    <div
-                      className="stitch-duration-image"
-                      role="img"
-                      aria-label={`Illustrative ${stay.title.toLowerCase()} photography`}
-                      style={{ backgroundImage: `url("${stay.image}")` }}
-                    />
-                    <div className="stitch-duration-content">
-                      <span className="stitch-duration-icon">
-                        <Icon size={18} aria-hidden="true" />
+                    <div className="stitch-duration-media">
+                      <div
+                        className="stitch-duration-image"
+                        role="img"
+                        aria-label={`Illustrative ${stay.title.toLowerCase()} photography`}
+                        style={{ backgroundImage: `url("${stay.image}")` }}
+                      />
+                      <span className="stitch-duration-range">
+                        <Icon size={14} aria-hidden="true" />
+                        {stay.range}
                       </span>
-                      <span className="stitch-duration-range">{stay.range}</span>
+                    </div>
+                    <div className="stitch-duration-content">
                       <h3>{stay.title}</h3>
                       <p>{stay.detail}</p>
-                      <dl>
-                        <div>
-                          <dt>Pricing</dt>
-                          <dd>As listed by the property</dd>
-                        </div>
-                        <div>
-                          <dt>Availability</dt>
-                          <dd>Confirm before enquiring</dd>
-                        </div>
-                      </dl>
                       <span className="stitch-card-link">
                         Browse {stay.title.toLowerCase()}
                         <ArrowRight size={15} aria-hidden="true" />
