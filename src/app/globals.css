@@ -21715,9 +21715,9 @@ a.stitch-type-card:hover {
 
   .site-header.stitch-site-header .site-mobile-menu > summary:hover,
   .site-header.stitch-site-header .site-mobile-menu[open] > summary {
-    border-color: #b7c9cb;
-    background: #edf4f4;
-    color: #003441;
+    border-color: var(--stitch-outline);
+    background: var(--stitch-surface-low);
+    color: var(--stitch-primary);
   }
 
   .site-header.stitch-site-header .mobile-menu-open-icon,
@@ -21750,7 +21750,7 @@ a.stitch-type-card:hover {
     height: 100%;
     padding: 0;
     border: 0;
-    background: rgb(13 27 32 / 48%);
+    background: rgb(26 27 35 / 48%);
     cursor: pointer;
     animation: mobile-menu-backdrop-in 200ms ease-out both;
   }
@@ -21768,10 +21768,10 @@ a.stitch-type-card:hover {
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 0 16px calc(16px + env(safe-area-inset-bottom));
-    border-color: #dce5e7;
+    border-color: var(--stitch-outline-soft);
     border-radius: 24px 0 0 24px;
     background: #fff;
-    box-shadow: -18px 0 55px rgb(15 39 48 / 16%);
+    box-shadow: -18px 0 55px rgb(26 27 35 / 16%);
     -webkit-overflow-scrolling: touch;
   }
 
@@ -21790,7 +21790,7 @@ a.stitch-type-card:hover {
     gap: 12px;
     margin-bottom: 10px;
     padding: calc(18px + env(safe-area-inset-top)) 5px 15px;
-    border-bottom: 1px solid #edf1f2;
+    border-bottom: 1px solid var(--stitch-outline-soft);
     background: #fff;
   }
 
@@ -21805,8 +21805,8 @@ a.stitch-type-card:hover {
     flex: 0 0 42px;
     place-items: center;
     border-radius: 13px;
-    background: #eaf3f3;
-    color: #006070;
+    background: var(--stitch-surface-low);
+    color: var(--stitch-primary);
   }
 
   .site-header.stitch-site-header .mobile-menu-dismiss-button {
@@ -21815,10 +21815,10 @@ a.stitch-type-card:hover {
     height: 40px;
     flex: 0 0 40px;
     place-items: center;
-    border: 1px solid #e1e9ea;
+    border: 1px solid var(--stitch-outline-soft);
     border-radius: 12px;
     background: #fff;
-    color: #41565b;
+    color: var(--stitch-muted);
     cursor: pointer;
     transition:
       background-color 140ms ease,
@@ -21827,9 +21827,9 @@ a.stitch-type-card:hover {
   }
 
   .site-header.stitch-site-header .mobile-menu-dismiss-button:hover {
-    border-color: #c6d9db;
-    background: #edf4f4;
-    color: #003441;
+    border-color: var(--stitch-outline);
+    background: var(--stitch-surface-low);
+    color: var(--stitch-primary);
   }
 
   .site-header.stitch-site-header .mobile-menu-heading > span:nth-child(2) {
@@ -21838,14 +21838,14 @@ a.stitch-type-card:hover {
   }
 
   .site-header.stitch-site-header .mobile-menu-heading > span:nth-child(2) > span {
-    color: #78878a;
+    color: var(--stitch-muted);
     font-size: 10px;
     font-weight: 750;
     letter-spacing: 0.12em;
   }
 
   .site-header.stitch-site-header .mobile-menu-heading strong {
-    color: #17383f;
+    color: var(--stitch-ink);
     font-size: 16px;
     font-weight: 700;
     line-height: 1.3;
@@ -21866,7 +21866,7 @@ a.stitch-type-card:hover {
     gap: 11px;
     padding-inline: 9px;
     border-radius: 12px;
-    color: #293d42;
+    color: var(--stitch-ink);
     font-size: 14px;
     font-weight: 600;
     transition:
@@ -21877,18 +21877,18 @@ a.stitch-type-card:hover {
   .site-header.stitch-site-header .site-mobile-menu .main-nav > a:hover,
   .site-header.stitch-site-header .site-mobile-menu .nav-dropdown > summary:hover,
   .site-header.stitch-site-header .site-mobile-menu .nav-dropdown[open] > summary {
-    background: #f0f5f5;
-    color: #003e4a;
+    background: var(--stitch-surface-low);
+    color: var(--stitch-primary);
   }
 
   .site-header.stitch-site-header .site-mobile-menu .main-nav > .nav-explore-link {
     margin-bottom: 4px;
-    background: #003f4c;
+    background: var(--stitch-primary);
     color: #fff;
   }
 
   .site-header.stitch-site-header .site-mobile-menu .main-nav > .nav-explore-link:hover {
-    background: #075563;
+    background: var(--stitch-primary-container);
     color: #fff;
   }
 
@@ -21905,7 +21905,7 @@ a.stitch-type-card:hover {
   .site-header.stitch-site-header .site-mobile-menu .nav-dropdown-panel {
     margin: 3px 0 5px 17px;
     padding: 4px 0 4px 10px;
-    border-left: 1px solid #e3ebec;
+    border-left: 1px solid var(--stitch-outline-soft);
   }
 
   .site-header.stitch-site-header .site-mobile-menu .nav-dropdown-panel a {
@@ -21913,13 +21913,13 @@ a.stitch-type-card:hover {
     gap: 10px;
     padding: 5px 8px;
     border-radius: 10px;
-    color: #405359;
+    color: var(--stitch-muted);
     font-size: 13px;
   }
 
   .site-header.stitch-site-header .site-mobile-menu .nav-dropdown-panel a > svg {
     flex: 0 0 auto;
-    color: #849397;
+    color: #85889c;
   }
 
   .site-header.stitch-site-header .site-mobile-menu .mobile-nav-link-content {
@@ -21936,8 +21936,8 @@ a.stitch-type-card:hover {
     flex: 0 0 32px;
     place-items: center;
     border-radius: 10px;
-    background: #eef4f4;
-    color: #47717a;
+    background: var(--stitch-surface-low);
+    color: var(--stitch-primary);
   }
 
   .site-header.stitch-site-header .site-mobile-menu .nav-explore-link > svg {
@@ -21959,16 +21959,16 @@ a.stitch-type-card:hover {
     display: block;
     margin: 7px 9px 0;
     padding-top: 12px;
-    border-top: 1px solid #edf1f2;
-    color: #879396;
+    border-top: 1px solid var(--stitch-outline-soft);
+    color: var(--stitch-muted);
     font-size: 10px;
     font-weight: 750;
     letter-spacing: 0.11em;
   }
 
   .site-header.stitch-site-header .site-mobile-menu .main-nav > .stitch-owner-nav-link {
-    background: #f1f6f6;
-    color: #00505e;
+    background: var(--stitch-surface-low);
+    color: var(--stitch-primary);
   }
 
   .site-header.stitch-site-header .site-mobile-menu .main-nav > a:last-child {
