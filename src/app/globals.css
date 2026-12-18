@@ -12347,15 +12347,16 @@ a.home-type-card:hover {
   padding: 0 16px;
   border: 0;
   border-radius: 8px;
-  background: var(--stitch-accent);
-  color: var(--stitch-ink);
+  background: var(--stitch-primary);
+  color: #fff;
   font-size: 15px;
   font-weight: 650;
   white-space: nowrap;
 }
 
 .stitch-home .pg-search-form-home .pg-search-submit:hover {
-  background: #d99b24;
+  background: #002d91;
+  color: #fff;
 }
 
 .stitch-quick-search-section {
