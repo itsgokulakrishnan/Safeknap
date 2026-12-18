@@ -12257,7 +12257,7 @@ a.home-type-card:hover {
   min-width: 0;
   min-height: 54px;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
   gap: 2px;
   padding: 7px 12px;
@@ -12267,7 +12267,7 @@ a.home-type-card:hover {
   color: var(--stitch-ink);
   font-size: 14px;
   font-weight: 600;
-  text-align: left;
+  text-align: center;
   white-space: normal;
 }
 
@@ -16987,9 +16987,9 @@ a.stitch-type-card:hover {
   }
 
   .stitch-home .pg-search-form-home .stay-mode-selector button {
-    align-items: flex-start;
+    align-items: center;
     padding-inline: 10px;
-    text-align: left;
+    text-align: center;
   }
 
   .stitch-home .pg-search-form-home .stay-mode-selector button span + span {
