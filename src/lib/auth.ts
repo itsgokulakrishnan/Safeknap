@@ -5,6 +5,7 @@ import { nextCookies } from "better-auth/next-js";
 import { phoneNumber } from "better-auth/plugins";
 import * as schema from "@/db/schema";
 import { getDatabase, isDatabaseConfigured } from "@/db";
+import { getCorsOrigins } from "@/lib/management-cors";
 
 function isEmailConfigured() {
   return Boolean(process.env.RESEND_API_KEY && process.env.AUTH_EMAIL_FROM);
@@ -105,13 +106,11 @@ export function getAuth() {
 
   const emailEnabled = isEmailConfigured();
   const googleEnabled = isGoogleConfigured();
-  const managementOrigin = process.env.MANAGEMENT_APP_ORIGIN?.trim().replace(/\/+$/, "");
-
   return betterAuth({
     appName: "Safeknap",
     baseURL,
     secret,
-    trustedOrigins: [baseURL, ...(managementOrigin ? [managementOrigin] : [])],
+    trustedOrigins: getCorsOrigins(),
     database: drizzleAdapter(getDatabase(), {
       provider: "pg",
       schema,

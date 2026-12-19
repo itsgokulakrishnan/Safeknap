@@ -1,6 +1,7 @@
 import { toNextJsHandler } from "better-auth/next-js";
 import { getAuth, getAuthCapabilities } from "@/lib/auth";
 import { managementOptions } from "@/lib/management-api";
+import { managementCorsHeaders } from "@/lib/management-cors";
 
 function getHandlers() {
   if (!getAuthCapabilities().ready) return null;
@@ -8,18 +9,15 @@ function getHandlers() {
 }
 
 function withManagementCors(request: Request, response: Response) {
-  const origin = request.headers.get("origin");
-  const managementOrigin = process.env.MANAGEMENT_APP_ORIGIN?.trim().replace(/\/+$/, "");
-  if (!origin || !managementOrigin || origin !== managementOrigin) return response;
+  const headers = managementCorsHeaders(request);
+  if (!headers.has("Access-Control-Allow-Origin")) return response;
 
-  const headers = new Headers(response.headers);
-  headers.set("Access-Control-Allow-Origin", origin);
-  headers.set("Access-Control-Allow-Credentials", "true");
-  headers.set("Vary", "Origin");
+  const mergedHeaders = new Headers(response.headers);
+  for (const [key, value] of headers) mergedHeaders.set(key, value);
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
-    headers,
+    headers: mergedHeaders,
   });
 }
 

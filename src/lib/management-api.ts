@@ -7,6 +7,11 @@ import {
   organizationRoles,
   organizationStaffProfiles,
 } from "@/db/schema";
+import {
+  getManagementOrigins,
+  managementCorsHeaders,
+  normalizeOrigin,
+} from "@/lib/management-cors";
 
 export type SessionUser = {
   id: string;
@@ -76,18 +81,8 @@ export async function getRequestUser(request: Request): Promise<RequestUserResul
 }
 
 export function requireManagementOrigin(request: Request): Response | null {
-  const expectedOrigin = process.env.MANAGEMENT_APP_ORIGIN?.trim().replace(/\/+$/, "");
-  const origin = request.headers.get("origin");
-
-  if (!expectedOrigin) {
-    return managementJson(
-      request,
-      { message: "The management application origin is not configured." },
-      503,
-    );
-  }
-
-  if (!origin || origin !== expectedOrigin) {
+  const origin = normalizeOrigin(request.headers.get("origin") ?? undefined);
+  if (!origin || !getManagementOrigins().includes(origin)) {
     return managementJson(request, { message: "Management origin is not allowed." }, 403);
   }
 
@@ -266,20 +261,5 @@ export function errorResponse(
 }
 
 function corsHeaders(request: Request): Headers {
-  const headers = new Headers({ "Cache-Control": "no-store" });
-  const origin = request.headers.get("origin");
-  const managementOrigin = process.env.MANAGEMENT_APP_ORIGIN?.trim().replace(/\/+$/, "");
-
-  if (origin && managementOrigin && origin === managementOrigin) {
-    headers.set("Access-Control-Allow-Origin", origin);
-    headers.set("Access-Control-Allow-Credentials", "true");
-    headers.set(
-      "Access-Control-Allow-Headers",
-      "Content-Type, X-Organization-Id, Idempotency-Key",
-    );
-    headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
-    headers.set("Vary", "Origin");
-  }
-
-  return headers;
+  return managementCorsHeaders(request);
 }
